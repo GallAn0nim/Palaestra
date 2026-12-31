@@ -17,7 +17,7 @@ import { useSelection } from './useSelection';
 type StartPageProps = {
   settings: Settings;
   onChangeSettings: (changes: SettingsChoices) => void;
-  onStart: (stages: Stage[]) => void;
+  onStart: (stages: readonly Stage[]) => void;
 };
 
 export function StartPage({ settings, onChangeSettings, onStart }: StartPageProps) {

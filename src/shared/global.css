@@ -23,3 +23,8 @@ input {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
+
+/* Headings get the focus only to give the keyboard a new starting point. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}

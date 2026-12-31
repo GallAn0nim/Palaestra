@@ -1,0 +1,74 @@
+import { useEffect, useReducer, useRef } from 'react';
+import { getPlannedSeconds } from './buildStages';
+import {
+  getCurrentStage,
+  getElapsedSeconds,
+  type SessionEvent,
+  sessionReducer,
+  type SessionState,
+  startSession,
+} from './sessionReducer';
+import { COUNTDOWN_SIGNAL_SECONDS, TICK_MILLISECONDS } from './settings';
+import { playSignal } from './sounds';
+import type { Stage } from './types';
+
+export function useSession(stages: readonly Stage[], hasSounds: boolean) {
+  const [state, dispatch] = useReducer(sessionReducer, stages, (initial) => startSession(initial, Date.now()));
+  const remainingSeconds = getRemainingSeconds(state);
+  const isRunning = state.status === 'running';
+
+  useEffect(() => {
+    if (!isRunning) {
+      return;
+    }
+
+    const tick = () => dispatch({ type: 'tick', now: Date.now() });
+    const interval = setInterval(tick, TICK_MILLISECONDS);
+    // A hidden page ticks rarely, so the time is checked as soon as the person is back.
+    document.addEventListener('visibilitychange', tick);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [isRunning]);
+
+  useSignals(state, remainingSeconds, hasSounds);
+
+  return {
+    state,
+    remainingSeconds,
+    send: (type: SessionEvent['type']) => dispatch({ type, now: Date.now() }),
+  };
+}
+
+function useSignals(state: SessionState, remainingSeconds: number | undefined, hasSounds: boolean) {
+  const stageIndex = state.outcomes.length;
+  const signalledStageIndex = useRef(stageIndex);
+  const isFinished = state.status === 'finished';
+
+  useEffect(() => {
+    const hasStageChanged = signalledStageIndex.current !== stageIndex;
+    signalledStageIndex.current = stageIndex;
+
+    if (!hasSounds) {
+      return;
+    }
+
+    if (isFinished) {
+      playSignal('finish');
+    } else if (hasStageChanged) {
+      playSignal('stageStart');
+    } else if (remainingSeconds !== undefined && remainingSeconds <= COUNTDOWN_SIGNAL_SECONDS) {
+      playSignal('countdown');
+    }
+  }, [stageIndex, remainingSeconds, isFinished, hasSounds]);
+}
+
+/** Returns undefined when the current stage has no planned end. */
+function getRemainingSeconds(state: SessionState): number | undefined {
+  const stage = getCurrentStage(state);
+  const plannedSeconds = stage && getPlannedSeconds(stage);
+
+  return plannedSeconds === undefined ? undefined : Math.ceil(plannedSeconds - getElapsedSeconds(state));
+}

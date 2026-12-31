@@ -23,4 +23,6 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+window.scrollTo = () => {};
+
 afterEach(cleanup);
