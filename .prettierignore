@@ -1,0 +1,5 @@
+# Approved documents keep their own layout
+*.md
+.claude/
+docs/
+openspec/
