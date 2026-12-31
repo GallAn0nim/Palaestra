@@ -1,5 +1,6 @@
 import type { ExerciseId } from '@/exercises/exercises';
 import type { SessionState } from '@/session/sessionReducer';
+import { compareByStart } from './compareByStart';
 import { FIRST_REPS_MAX, REPS_AROUND_LAST, REPS_MAX } from './settings';
 import type { Workout } from './workout';
 
@@ -20,7 +21,7 @@ export function suggestReps(
   { exerciseId, number }: AskedSet,
 ): RepSuggestion {
   const countedSets = [...history]
-    .sort(compareNewestFirst)
+    .sort((first, second) => compareByStart(second, first))
     .map((workout) => workout.stages.filter((stage) => stage.exerciseId === exerciseId && stage.reps !== undefined));
   const last =
     countedSets.flat().find((set) => set.number === number)?.reps ??
@@ -44,13 +45,4 @@ function getLatestEarlierReps(session: SessionState, { exerciseId, number }: Ask
   });
 
   return counts.at(-1);
-}
-
-function compareNewestFirst(first: Workout, second: Workout): number {
-  return getSortableStart(second).localeCompare(getSortableStart(first));
-}
-
-/** A workout added by hand has no time and counts as the earliest of its day. */
-function getSortableStart({ date, startedAt = '' }: Workout): string {
-  return `${date} ${startedAt}`;
 }
