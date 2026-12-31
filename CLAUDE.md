@@ -6,11 +6,11 @@ A front-end-only web application on GitHub Pages that guides home workouts, reme
 React, Vite, TypeScript, CSS Modules, IndexedDB (`idb`), Vitest, Playwright. No back end and no external requests.
 
 ## Commands
-Available after task 1.1 of `training-session`, which creates the application:
+- Install: `npm ci`, and once `npx playwright install chromium webkit` for the end-to-end tests
 - Run: `npm run dev`
 - Build: `npm run build`
 - Test: `npm run test` (unit and component), `npm run e2e` (end-to-end)
-- Everything before a PR: `npm run check`
+- Everything before a PR: `npm run check` (format, lint, types, unit tests, build) and `npm run e2e`
 
 ## Conventions
 - Code rules: `.claude/rules/` (`general.md`, `frontend.md`). Read them for the code you are about to change.
