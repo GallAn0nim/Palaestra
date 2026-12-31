@@ -181,6 +181,11 @@
     margin: var(--space-2) 0 0;
   }
 
+  /* The titles of breaks are short, so the label fits beside them and leaves room for the question below. */
+  .isBreak .phase {
+    float: right;
+  }
+
   .repetition {
     margin-top: var(--space-1);
   }
