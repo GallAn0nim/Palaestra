@@ -2,7 +2,7 @@
 
 ## 1. Foundation
 
-- [ ] 1.1 Create the application with Vite, React and TypeScript, with Prettier, oxlint and compiler options exactly as in `.claude/rules/frontend.md` section 15, Vitest, Testing Library and Playwright (Chromium and WebKit, 375 px and desktop), and the scripts `dev`, `build`, `format:check`, `lint`, `typecheck`, `test`, `e2e`, `check`
+- [x] 1.1 Create the application with Vite, React and TypeScript, with Prettier, oxlint and compiler options exactly as in `.claude/rules/frontend.md` section 15, Vitest, Testing Library and Playwright (Chromium and WebKit, 375 px and desktop), and the scripts `dev`, `build`, `format:check`, `lint`, `typecheck`, `test`, `e2e`, `check`
   - deps: —
   - files: package.json, package-lock.json, index.html, vite.config.ts, tsconfig.json, .prettierrc.json, .prettierignore, .oxlintrc.json, .editorconfig, playwright.config.ts, src/main.tsx, src/app/App.tsx, src/app/App.test.tsx, e2e/smoke.spec.ts, README.md, CLAUDE.md
   - spec: site-publishing / Requirement: Failed checks block publishing
