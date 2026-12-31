@@ -81,6 +81,10 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('button', { name: 'Pause' })).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('button', { name: 'Skip stage' })).toBeInViewport({ ratio: 1 });
+
+      await page.reload();
+      await page.getByRole('button', { name: 'Discard', exact: true }).click();
+      await page.getByRole('button', { name: 'Discard workout' }).click();
     }
   });
 }
