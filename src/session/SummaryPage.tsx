@@ -1,18 +1,35 @@
+import { SaveFailure } from '@/history/SaveFailure';
+import type { SavingProgress } from '@/history/useWorkoutSaving';
+import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { useScreenHeading } from '@/shared/useScreenHeading';
 import { formatClock } from './formatClock';
-import type { SessionSummary } from './sessionReducer';
+import { RecordedReps } from './RecordedReps';
+import { type SessionState, summarize } from './sessionReducer';
 import styles from './SummaryPage.module.css';
 
 type SummaryPageProps = {
-  summary: SessionSummary;
+  session: SessionState;
+  /** Undefined until the history is read. */
+  earlierWorkouts: readonly Workout[] | undefined;
+  onRecordReps: (stageIndex: number, reps: number | undefined) => void;
+  saving: SavingProgress;
+  onRetrySaving: () => void;
   onClose: () => void;
 };
 
-export function SummaryPage({ summary, onClose }: SummaryPageProps) {
+export function SummaryPage({
+  session,
+  earlierWorkouts,
+  onRecordReps,
+  saving,
+  onRetrySaving,
+  onClose,
+}: SummaryPageProps) {
   const { texts } = useLanguage();
   const headingRef = useScreenHeading();
+  const summary = summarize(session);
   const { title, message } = summary.wasEndedEarly ? texts.summary.endedEarly : texts.summary.completed;
 
   return (
@@ -35,7 +52,15 @@ export function SummaryPage({ summary, onClose }: SummaryPageProps) {
           <dd>{summary.skippedCount}</dd>
         </div>
       </dl>
-      <Button variant="primary" onClick={onClose}>
+      {earlierWorkouts !== undefined && (
+        <RecordedReps session={session} earlierWorkouts={earlierWorkouts} onRecord={onRecordReps} />
+      )}
+      {saving.state === 'failed' ? (
+        <SaveFailure workout={saving.workout} onRetry={onRetrySaving} />
+      ) : (
+        <output className={styles.saving}>{texts.summary[saving.state]}</output>
+      )}
+      <Button variant="primary" disabled={saving.state === 'saving'} onClick={onClose}>
         {texts.summary.close}
       </Button>
     </section>

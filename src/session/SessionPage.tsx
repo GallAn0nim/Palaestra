@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useWorkouts, type WorkoutHistory } from '@/history/useWorkouts';
+import { useWorkoutSaving } from '@/history/useWorkoutSaving';
+import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { Icon } from '@/shared/Icon';
@@ -9,24 +12,37 @@ import { describeStage } from './describeStage';
 import { EndQuestion } from './EndQuestion';
 import { formatClock } from './formatClock';
 import styles from './SessionPage.module.css';
-import { getCurrentRepetition, getCurrentStage, getElapsedSeconds, summarize } from './sessionReducer';
+import {
+  getCurrentRepetition,
+  getCurrentStage,
+  getElapsedSeconds,
+  getSetBeforeRest,
+  type SessionState,
+} from './sessionReducer';
+import { SetRepPicker } from './SetRepPicker';
 import { unlockSounds } from './sounds';
 import { StageQueue } from './StageQueue';
 import { SummaryPage } from './SummaryPage';
-import type { Stage } from './types';
 import { useSession } from './useSession';
 import { useWakeLock } from './useWakeLock';
 
 type SessionPageProps = {
-  stages: readonly Stage[];
+  /** A new session or a resumed one. */
+  initialState: SessionState;
   hasSounds: boolean;
   onChangeSounds: (hasSounds: boolean) => void;
-  onClose: () => void;
+  /** Gives back a session that could not be saved, so that it is not lost. */
+  onClose: (unsaved?: SessionState) => void;
 };
 
-export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
+export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
   const { language, texts } = useLanguage();
-  const { state, remainingSeconds, send } = useSession(stages, hasSounds);
+  const { state, remainingSeconds, send, recordReps } = useSession(initialState, hasSounds);
+  const { stages } = state;
+  const { progress: saving, retry } = useWorkoutSaving(state);
+  const history = useWorkouts();
+  // Until the history is read, the suggested buttons are not known. Without a history the question still works.
+  const earlierWorkouts = history.state === 'loading' ? undefined : getEarlierWorkouts(history, state.id);
   const headingRef = useScreenHeading();
   const isPaused = state.status === 'paused';
   const cannotKeepScreenOn = useWakeLock(state.status === 'running');
@@ -43,7 +59,8 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
 
   useEffect(() => {
     function togglePauseWithSpace(event: KeyboardEvent) {
-      const isOnControl = event.target instanceof Element && event.target.closest('button, input, dialog') !== null;
+      const isOnControl =
+        event.target instanceof Element && event.target.closest('button, input, select, dialog') !== null;
 
       if (event.code === 'Space' && !event.repeat && !isOnControl && endQuestion === undefined) {
         event.preventDefault();
@@ -86,7 +103,16 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
   const stage = getCurrentStage(state);
 
   if (stage === undefined) {
-    return <SummaryPage summary={summarize(state)} onClose={onClose} />;
+    return (
+      <SummaryPage
+        session={state}
+        earlierWorkouts={earlierWorkouts}
+        onRecordReps={recordReps}
+        saving={saving}
+        onRetrySaving={retry}
+        onClose={() => onClose(saving.state === 'failed' ? state : undefined)}
+      />
+    );
   }
 
   const { phase, title, detail, cue, clockCaption, completeLabel } = describeStage(stage, language, texts);
@@ -94,7 +120,8 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
   const clockSeconds = remainingSeconds ?? Math.floor(getElapsedSeconds(state));
   const repetition = getCurrentRepetition(state);
   const totalCount = stages.filter(isExerciseStage).length;
-  const finishedCount = stages.slice(0, state.outcomes.length).filter(isExerciseStage).length;
+  const finishedCount = stages.slice(0, state.finishedStages.length).filter(isExerciseStage).length;
+  const setBeforeRest = getSetBeforeRest(state);
   const progressLabel = isExercise ? texts.session.currentStage : texts.session.nextStage;
 
   return (
@@ -139,6 +166,16 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
           {repetition !== undefined && (
             <p className={styles.repetition}>{texts.session.repetition(repetition.number, repetition.total)}</p>
           )}
+          {setBeforeRest !== undefined && earlierWorkouts !== undefined && (
+            <div className={styles.reps}>
+              <SetRepPicker
+                countedSet={setBeforeRest}
+                session={state}
+                earlierWorkouts={earlierWorkouts}
+                onRecord={recordReps}
+              />
+            </div>
+          )}
           <div className={styles.controls}>
             <Button onClick={togglePause}>
               <Icon name={isPaused ? 'play' : 'pause'} />
@@ -161,10 +198,15 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
             </h2>
             {cue}
           </section>
-          <StageQueue remainingStages={stages.slice(state.outcomes.length)} />
+          <StageQueue remainingStages={stages.slice(state.finishedStages.length)} />
         </div>
       </div>
       {endQuestion !== undefined && <EndQuestion onContinue={continueSession} onEnd={() => send('end')} />}
     </div>
   );
+}
+
+/** Leaves out the workout of this session, which is in the history as soon as the summary is shown. */
+function getEarlierWorkouts(history: WorkoutHistory, sessionId: string): Workout[] {
+  return history.state === 'ready' ? history.workouts.filter(({ id }) => id !== sessionId) : [];
 }

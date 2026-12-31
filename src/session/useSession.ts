@@ -1,19 +1,18 @@
 import { useEffect, useReducer, useRef } from 'react';
+import { writeSnapshot } from '@/history/sessionSnapshot';
 import { getPlannedSeconds } from './buildStages';
 import {
   getCurrentStage,
   getElapsedSeconds,
-  type SessionEvent,
+  type TimedEvent,
   sessionReducer,
   type SessionState,
-  startSession,
 } from './sessionReducer';
 import { COUNTDOWN_SIGNAL_SECONDS, TICK_MILLISECONDS } from './settings';
 import { playSignal } from './sounds';
-import type { Stage } from './types';
 
-export function useSession(stages: readonly Stage[], hasSounds: boolean) {
-  const [state, dispatch] = useReducer(sessionReducer, stages, (initial) => startSession(initial, Date.now()));
+export function useSession(initialState: SessionState, hasSounds: boolean) {
+  const [state, dispatch] = useReducer(sessionReducer, initialState);
   const remainingSeconds = getRemainingSeconds(state);
   const isRunning = state.status === 'running';
 
@@ -33,17 +32,29 @@ export function useSession(stages: readonly Stage[], hasSounds: boolean) {
     };
   }, [isRunning]);
 
+  useSnapshot(state);
+
   useSignals(state, remainingSeconds, hasSounds);
 
   return {
     state,
     remainingSeconds,
-    send: (type: SessionEvent['type']) => dispatch({ type, now: Date.now() }),
+    send: (type: TimedEvent['type']) => dispatch({ type, now: Date.now() }),
+    recordReps: (stageIndex: number, reps: number | undefined) => dispatch({ type: 'recordReps', stageIndex, reps }),
   };
 }
 
+/** Writes only when a stage is over or an answer changes, not on every tick. */
+function useSnapshot(state: SessionState) {
+  const { id, startedAt, date, stages, finishedStages, finishedMilliseconds, wasEndedEarly } = state;
+
+  useEffect(() => {
+    writeSnapshot({ id, startedAt, date, stages, finishedStages, finishedMilliseconds, wasEndedEarly });
+  }, [id, startedAt, date, stages, finishedStages, finishedMilliseconds, wasEndedEarly]);
+}
+
 function useSignals(state: SessionState, remainingSeconds: number | undefined, hasSounds: boolean) {
-  const stageIndex = state.outcomes.length;
+  const stageIndex = state.finishedStages.length;
   const signalledStageIndex = useRef(stageIndex);
   const isFinished = state.status === 'finished';
 

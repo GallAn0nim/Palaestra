@@ -1,0 +1,98 @@
+.picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.setName {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  font-weight: normal;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
+}
+
+.count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-medium);
+  background: var(--color-panel-raised);
+  font-size: var(--font-size-field);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+  cursor: pointer;
+}
+
+.isLast {
+  border-color: var(--color-accent-line);
+}
+
+.count[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.lastLabel {
+  font-size: var(--font-size-small);
+  font-weight: normal;
+}
+
+.others {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.selectBox {
+  position: relative;
+}
+
+.selectBox::after {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  content: '';
+  pointer-events: none;
+  transform: translateY(-75%) rotate(45deg);
+}
+
+/* Safari ignores the height of a list that keeps its own look. */
+.select {
+  min-width: 5rem;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-8) 0 var(--space-3);
+  appearance: none;
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-medium);
+  background: var(--color-panel-sunken);
+}

@@ -134,6 +134,12 @@
   grid-column: 1 / -1;
 }
 
+.reps {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
 .side {
   display: grid;
   gap: var(--space-4);
