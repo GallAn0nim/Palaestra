@@ -91,6 +91,14 @@ test('shows the week against its targets, with a mark for the reached ones', asy
   expect(screen.getByRole('button', { name: 'January 15, 2027, Mobility, Cardio, 2 workouts' })).toBeVisible();
 });
 
+test('puts this week before the calendar', async () => {
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openPage();
+  const week = await screen.findByRole('region', { name: 'This week' });
+
+  expect(week.compareDocumentPosition(screen.getByRole('grid'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
 test('shows the totals of the month in the calendar', async () => {
   await saveWorkout(buildWorkout('2026-12-30', [buildDoneStage('cat')], { activeSeconds: 3600 }));
   await saveWorkout(buildWorkout('2026-12-30', [buildDoneStage('run')], { activeSeconds: 1830 }));

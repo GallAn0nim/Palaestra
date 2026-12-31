@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { importWorkouts } from './importWorkouts';
 
 const MIN_TOUCH_TARGET = 44;
+const PANEL_GAP = 16;
 
 test.use({ locale: 'en-GB' });
 
@@ -70,6 +71,57 @@ test('works with the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('region', { name: 'Tuesday, January 12, 2027' }).getByRole('article')).toHaveCount(2);
+});
+
+async function getPanelBox(page: Page, name: string) {
+  const box = await page.getByRole('region', { name, exact: true }).boundingBox();
+
+  if (box === null) {
+    throw new Error(`The page does not show ${name}.`);
+  }
+
+  return { ...box, right: box.x + box.width, bottom: box.y + box.height };
+}
+
+test('starts with this week on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openHistory(page);
+  const week = await getPanelBox(page, 'This week');
+  const calendar = await getPanelBox(page, 'January 2027');
+
+  await expect(page.getByRole('region').first()).toHaveAccessibleName('This week');
+  expect(week.bottom).toBeLessThan(calendar.y);
+  expect(week.width).toBe(calendar.width);
+});
+
+test('shows the calendar and this week next to each other on a wide screen, without gaps', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openHistory(page);
+
+  async function expectTwoFullColumns() {
+    const week = await getPanelBox(page, 'This week');
+    const calendar = await getPanelBox(page, 'January 2027');
+    const progress = await getPanelBox(page, 'Progress');
+
+    expect(week.y).toBe(calendar.y);
+    expect(week.x).toBeGreaterThan(calendar.right);
+    expect(progress.y - week.bottom).toBeCloseTo(PANEL_GAP, 0);
+  }
+
+  await expectTwoFullColumns();
+  await page.locator('[data-day="2027-01-12"]').click();
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await expectTwoFullColumns();
+});
+
+test('gives the focus to today after returning to the current month', async ({ page }) => {
+  await openHistory(page);
+  await press(page, 'Previous month');
+  await page.getByRole('button', { name: 'Today', exact: true }).focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('button', { name: /^January 15, 2027/ })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeHidden();
 });
 
 for (const locale of ['en-GB', 'pl-PL']) {
