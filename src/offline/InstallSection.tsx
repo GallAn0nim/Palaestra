@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useWorkouts } from '@/history/useWorkouts';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
@@ -7,6 +8,13 @@ import { openInstallPrompt, useInstall } from './useInstall';
 export function InstallSection() {
   const { texts } = useLanguage();
   const install = useInstall();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  async function startInstalling() {
+    await openInstallPrompt();
+    // The button is gone now, and the focus has to stay in the dialog.
+    headingRef.current?.focus();
+  }
 
   if (install === 'opened') {
     return null;
@@ -14,14 +22,15 @@ export function InstallSection() {
 
   return (
     <section className={styles.section} aria-labelledby="install-title">
-      <h3 id="install-title" className={styles.title}>
+      <h3 ref={headingRef} id="install-title" className={styles.title} tabIndex={-1}>
         {texts.install.title}
       </h3>
+      {install === 'adding' && <output className={styles.text}>{texts.install.adding}</output>}
       {install === 'added' && <output className={styles.text}>{texts.install.added}</output>}
       {install === 'promptReady' && (
         <>
           <p className={styles.text}>{texts.install.benefit}</p>
-          <Button onClick={() => void openInstallPrompt()}>{texts.install.install}</Button>
+          <Button onClick={() => void startInstalling()}>{texts.install.install}</Button>
         </>
       )}
       {install === 'appleInstructions' && <AppleInstructions />}

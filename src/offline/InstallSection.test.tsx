@@ -33,7 +33,7 @@ function openSection({ userAgent = 'Firefox', maxTouchPoints = 0 } = {}) {
   );
 }
 
-function allowInstalling(prompt: () => Promise<unknown>) {
+function allowInstalling(prompt: () => Promise<{ outcome: string }>) {
   act(() => {
     window.dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt }));
   });
@@ -81,6 +81,7 @@ test('opens the install window of the browser, and gives the hint after a refusa
 
   expect(prompt).toHaveBeenCalledOnce();
   expect(screen.getByText(/choose installing or adding to the home screen in its menu/)).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Installing' })).toHaveFocus();
 });
 
 test('shows nothing in the installed application', () => {
@@ -92,11 +93,15 @@ test('shows nothing in the installed application', () => {
   expect(screen.queryByRole('heading')).not.toBeInTheDocument();
 });
 
-test('confirms the installation in the window it was started from', () => {
+test('says that installing goes on after the person agreed, and then confirms it', async () => {
   openSection();
+  allowInstalling(() => Promise.resolve({ outcome: 'accepted' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Install application' }));
+  expect(screen.getByText('Installing…')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Installing' })).toHaveFocus();
+
   act(() => {
     window.dispatchEvent(new Event('appinstalled'));
   });
-
   expect(screen.getByText(/Palaestra is installed/)).toBeVisible();
 });

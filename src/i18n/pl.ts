@@ -255,6 +255,7 @@ export const pl = {
     title: 'Instalacja',
     benefit: 'Zainstalowana aplikacja otwiera się z ekranu głównego, w osobnym oknie, także bez internetu.',
     install: 'Zainstaluj aplikację',
+    adding: 'Trwa instalacja…',
     added: 'Palaestra jest zainstalowana. Znajdziesz ją wśród swoich aplikacji.',
     general:
       'Jeśli Twoja przeglądarka to umożliwia, wybierz w jej menu instalację aplikacji lub dodanie do ekranu głównego.',

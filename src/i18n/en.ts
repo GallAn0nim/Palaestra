@@ -250,6 +250,7 @@ export const en: Dictionary = {
     title: 'Installing',
     benefit: 'The installed application opens from the home screen, in its own window, also without a connection.',
     install: 'Install application',
+    adding: 'Installing…',
     added: 'Palaestra is installed. You will find it among your applications.',
     general: 'If your browser allows it, choose installing or adding to the home screen in its menu.',
     exportFirst:
