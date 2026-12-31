@@ -56,8 +56,6 @@
   --duration-short: 150ms;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration-short: 0ms;
-  }
+:root[data-animations='off'] {
+  --duration-short: 0ms;
 }

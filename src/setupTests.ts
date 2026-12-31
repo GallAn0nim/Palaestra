@@ -16,6 +16,9 @@ HTMLDialogElement.prototype.close = function close() {
   queueMicrotask(() => this.dispatchEvent(new Event('close')));
 };
 
+// jsdom does not implement media queries.
+window.matchMedia = (query) => Object.assign(new EventTarget(), { matches: false, media: query }) as MediaQueryList;
+
 beforeEach(() => {
   localStorage.clear();
 });

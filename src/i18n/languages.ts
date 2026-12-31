@@ -1,4 +1,4 @@
-const LANGUAGES = ['pl', 'en'] as const;
+export const LANGUAGES = ['pl', 'en'] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 

@@ -11,10 +11,21 @@ export function readStorage(key: string): unknown {
   }
 }
 
-/** Returns false when the browser refused to store the value. */
-export function writeStorage(key: string, value: unknown): boolean {
+/** Does nothing when the browser refuses; `isStorageAvailable` lets the interface say so. */
+export function writeStorage(key: string, value: unknown): void {
   try {
     localStorage.setItem(KEY_PREFIX + key, JSON.stringify(value));
+  } catch {
+    return;
+  }
+}
+
+export function isStorageAvailable(): boolean {
+  const key = `${KEY_PREFIX}check`;
+
+  try {
+    localStorage.setItem(key, '');
+    localStorage.removeItem(key);
 
     return true;
   } catch {

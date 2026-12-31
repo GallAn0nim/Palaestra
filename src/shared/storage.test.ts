@@ -1,12 +1,14 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { readStorage, writeStorage } from './storage';
+import { isStorageAvailable, readStorage, writeStorage } from './storage';
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 test('returns a stored value', () => {
-  expect(writeStorage('example', { rest: 60 })).toBe(true);
+  writeStorage('example', { rest: 60 });
+
+  expect(isStorageAvailable()).toBe(true);
   expect(readStorage('example')).toEqual({ rest: 60 });
 });
 
@@ -26,12 +28,13 @@ test('treats an unreadable value as undefined', () => {
   expect(readStorage('example')).toBeUndefined();
 });
 
-test('reports that the browser refuses to store', () => {
+test('reports that the browser refuses to store and does not fail', () => {
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new DOMException('Denied', 'QuotaExceededError');
   });
 
-  expect(writeStorage('example', 1)).toBe(false);
+  expect(() => writeStorage('example', 1)).not.toThrow();
+  expect(isStorageAvailable()).toBe(false);
 });
 
 test('works when the browser refuses all access to storage', () => {
@@ -40,5 +43,6 @@ test('works when the browser refuses all access to storage', () => {
   });
 
   expect(readStorage('example')).toBeUndefined();
-  expect(writeStorage('example', 1)).toBe(false);
+  expect(() => writeStorage('example', 1)).not.toThrow();
+  expect(isStorageAvailable()).toBe(false);
 });
