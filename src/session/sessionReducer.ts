@@ -82,6 +82,19 @@ export function getElapsedSeconds(state: SessionState): number {
   return state.stageMilliseconds / MILLISECONDS_PER_SECOND;
 }
 
+/** Returns undefined when the current stage has no guided repetitions. */
+export function getCurrentRepetition(state: SessionState): { number: number; total: number } | undefined {
+  const stage = getCurrentStage(state);
+
+  if (stage?.kind !== 'exercise' || stage.timing.mode !== 'guidedReps') {
+    return undefined;
+  }
+
+  const { reps, secondsPerRep } = stage.timing;
+
+  return { number: Math.floor(getElapsedSeconds(state) / secondsPerRep) + 1, total: reps };
+}
+
 export function summarize(state: SessionState): SessionSummary {
   const outcomes = state.outcomes.filter((_, index) => state.stages[index]?.kind === 'exercise');
 

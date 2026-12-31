@@ -3,6 +3,7 @@ import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
 import { applyDefaults } from '@/settings/settings';
 import { buildStages } from './buildStages';
 import {
+  getCurrentRepetition,
   getCurrentStage,
   getElapsedSeconds,
   type SessionEvent,
@@ -59,6 +60,13 @@ test('ends a timed hold by itself', () => {
 test('ends guided repetitions after the last one', () => {
   expect(play(start(['cat']), [47.9, 'tick']).status).toBe('running');
   expect(play(start(['cat']), [48, 'tick']).status).toBe('finished');
+});
+
+test('counts guided repetitions from 1', () => {
+  expect(getCurrentRepetition(start(['cat']))).toEqual({ number: 1, total: 8 });
+  expect(getCurrentRepetition(play(start(['cat']), [13, 'tick']))).toEqual({ number: 3, total: 8 });
+  expect(getCurrentRepetition(play(start(['cat']), [47.9, 'tick']))).toEqual({ number: 8, total: 8 });
+  expect(getCurrentRepetition(start(['dog']))).toBeUndefined();
 });
 
 test('starts the next exercise at once when a break is skipped', () => {

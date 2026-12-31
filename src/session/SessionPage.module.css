@@ -89,8 +89,8 @@
 .title {
   margin: var(--space-3) 0 var(--space-1);
   font-size: var(--font-size-metric);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: var(--letter-spacing-title);
+  line-height: var(--line-height-title);
 }
 
 .detail {
@@ -104,8 +104,8 @@
   font-size: var(--font-size-clock);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-bold);
-  letter-spacing: -0.05em;
-  line-height: 1;
+  letter-spacing: var(--letter-spacing-title);
+  line-height: var(--line-height-title);
   text-align: center;
 }
 

@@ -12,24 +12,24 @@ import { PresetBar } from './PresetBar';
 import { getPresetExercises, toggleExercise } from './selection';
 import { StartBar } from './StartBar';
 import styles from './StartPage.module.css';
-import { useSelection } from './useSelection';
 
 type StartPageProps = {
+  selected: readonly Exercise[];
   settings: Settings;
+  onChangeSelection: (exercises: Exercise[]) => void;
   onChangeSettings: (changes: SettingsChoices) => void;
   onStart: (stages: readonly Stage[]) => void;
 };
 
-export function StartPage({ settings, onChangeSettings, onStart }: StartPageProps) {
+export function StartPage({ selected, settings, onChangeSelection, onChangeSettings, onStart }: StartPageProps) {
   const { language, texts } = useLanguage();
-  const { selected, changeSelection } = useSelection();
   const [detailed, setDetailed] = useState<Exercise>();
 
   const { groups } = EXERCISE_TEXTS[language];
   const stages = buildStages(selected, settings);
 
   function toggle(exercise: Exercise) {
-    changeSelection(toggleExercise(exercise.id, selected));
+    onChangeSelection(toggleExercise(exercise.id, selected));
   }
 
   return (
@@ -40,7 +40,7 @@ export function StartPage({ settings, onChangeSettings, onStart }: StartPageProp
       </div>
       <div className={styles.layout}>
         <div>
-          <PresetBar selected={selected} onChange={changeSelection} />
+          <PresetBar selected={selected} onChange={onChangeSelection} />
           {GROUPS.map((group) => (
             <section key={group} className={styles.group} aria-labelledby={`group-${group}`}>
               <div className={styles.groupHeader}>

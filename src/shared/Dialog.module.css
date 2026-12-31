@@ -27,7 +27,7 @@
 .title {
   margin: 0;
   font-size: var(--font-size-heading);
-  line-height: 1.25;
+  line-height: var(--line-height-compact);
 }
 
 .body {

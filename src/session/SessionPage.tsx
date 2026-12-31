@@ -9,7 +9,7 @@ import { describeStage } from './describeStage';
 import { EndQuestion } from './EndQuestion';
 import { formatClock } from './formatClock';
 import styles from './SessionPage.module.css';
-import { getCurrentStage, getElapsedSeconds, summarize } from './sessionReducer';
+import { getCurrentRepetition, getCurrentStage, getElapsedSeconds, summarize } from './sessionReducer';
 import { unlockSounds } from './sounds';
 import { StageQueue } from './StageQueue';
 import { SummaryPage } from './SummaryPage';
@@ -64,6 +64,12 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
     onChangeSounds(!hasSounds);
   }
 
+  /** Leaves the button, so that Space pauses the new stage instead of ending it. */
+  function leaveStage(type: 'complete' | 'skip') {
+    send(type);
+    headingRef.current?.focus({ preventScroll: true });
+  }
+
   function askToEnd() {
     setEndQuestion({ resumesAfterwards: !isPaused });
     send('pause');
@@ -85,7 +91,8 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
 
   const { phase, title, detail, cue, clockCaption, completeLabel } = describeStage(stage, language, texts);
   const isExercise = stage.kind === 'exercise';
-  const elapsedSeconds = getElapsedSeconds(state);
+  const clockSeconds = remainingSeconds ?? Math.floor(getElapsedSeconds(state));
+  const repetition = getCurrentRepetition(state);
   const totalCount = stages.filter(isExerciseStage).length;
   const finishedCount = stages.slice(0, state.outcomes.length).filter(isExerciseStage).length;
   const progressLabel = isExercise ? texts.session.currentStage : texts.session.nextStage;
@@ -126,24 +133,22 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
             <p className={styles.detail}>{detail}</p>
           </div>
           <div className={styles.clock} role="timer">
-            {formatClock(remainingSeconds ?? Math.floor(elapsedSeconds))}
+            {formatClock(clockSeconds)}
           </div>
           <p className={styles.caption}>{clockCaption}</p>
-          {isExercise && stage.timing.mode === 'guidedReps' && (
-            <p className={styles.repetition}>
-              {texts.session.repetition(Math.floor(elapsedSeconds / stage.timing.secondsPerRep) + 1, stage.timing.reps)}
-            </p>
+          {repetition !== undefined && (
+            <p className={styles.repetition}>{texts.session.repetition(repetition.number, repetition.total)}</p>
           )}
           <div className={styles.controls}>
             <Button onClick={togglePause}>
               <Icon name={isPaused ? 'play' : 'pause'} />
               {isPaused ? texts.session.resume : texts.session.pause}
             </Button>
-            <Button variant="primary" disabled={isPaused} onClick={() => send('complete')}>
+            <Button variant="primary" disabled={isPaused} onClick={() => leaveStage('complete')}>
               {completeLabel}
             </Button>
             {isExercise && (
-              <Button variant="ghost" disabled={isPaused} onClick={() => send('skip')}>
+              <Button variant="ghost" disabled={isPaused} onClick={() => leaveStage('skip')}>
                 {texts.session.skipStage}
               </Button>
             )}

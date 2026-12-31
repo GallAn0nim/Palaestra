@@ -49,9 +49,15 @@
   --font-weight-medium: 650;
   --font-weight-bold: 750;
 
+  --line-height-title: 1.1;
+  --line-height-compact: 1.35;
+  --line-height-body: 1.55;
+  --letter-spacing-title: -0.03em;
+
   --touch-target: 2.75rem;
   --content-width: 73.75rem;
   --dialog-width: 35rem;
+  --start-bar-space: 7rem;
 
   --duration-short: 150ms;
 }

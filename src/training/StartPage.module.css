@@ -6,8 +6,8 @@
   margin: 0 0 var(--space-2);
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
-  letter-spacing: -0.04em;
-  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-title);
+  line-height: var(--line-height-title);
 }
 
 .subtitle {
@@ -38,7 +38,7 @@
 .groupName {
   margin: 0;
   font-size: var(--font-size-heading);
-  line-height: 1.25;
+  line-height: var(--line-height-compact);
 }
 
 .frequency {
@@ -58,6 +58,6 @@
 @media (max-width: 760px) {
   .layout {
     display: block;
-    padding-bottom: 7rem;
+    padding-bottom: var(--start-bar-space);
   }
 }

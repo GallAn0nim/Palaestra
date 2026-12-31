@@ -11,8 +11,8 @@
 .title {
   margin: 0 0 var(--space-2);
   font-size: var(--font-size-title);
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: var(--letter-spacing-title);
+  line-height: var(--line-height-title);
 }
 
 .message {
@@ -40,7 +40,7 @@
 .result dt {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  line-height: 1.35;
+  line-height: var(--line-height-compact);
 }
 
 .result dd {

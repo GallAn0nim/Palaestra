@@ -5,12 +5,15 @@ import type { Stage } from '@/session/types';
 import { SettingsDialog } from '@/settings/SettingsDialog';
 import { useSettings } from '@/settings/useSettings';
 import { StartPage } from '@/training/StartPage';
+import { useSelection } from '@/training/useSelection';
 import styles from './App.module.css';
 import { Header } from './Header';
 
 export function App() {
   const { settings, changeSettings, restoreDefaults } = useSettings();
+  const { selected, changeSelection } = useSelection();
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
+  const [settingsClosedCount, setSettingsClosedCount] = useState(0);
   const [sessionStages, setSessionStages] = useState<readonly Stage[]>();
   const isSessionActive = sessionStages !== undefined;
 
@@ -20,6 +23,11 @@ export function App() {
     }
 
     setSessionStages(stages);
+  }
+
+  function closeSettings() {
+    setAreSettingsOpen(false);
+    setSettingsClosedCount(settingsClosedCount + 1);
   }
 
   return (
@@ -34,7 +42,15 @@ export function App() {
             onClose={() => setSessionStages(undefined)}
           />
         ) : (
-          <StartPage settings={settings} onChangeSettings={changeSettings} onStart={startSession} />
+          <StartPage
+            // A wrong number left in the plan is replaced by the value chosen in the settings.
+            key={settingsClosedCount}
+            selected={selected}
+            settings={settings}
+            onChangeSelection={changeSelection}
+            onChangeSettings={changeSettings}
+            onStart={startSession}
+          />
         )}
       </main>
       {areSettingsOpen && (
@@ -42,7 +58,7 @@ export function App() {
           settings={settings}
           onChange={changeSettings}
           onRestoreDefaults={restoreDefaults}
-          onClose={() => setAreSettingsOpen(false)}
+          onClose={closeSettings}
         />
       )}
     </>

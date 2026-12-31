@@ -10,7 +10,7 @@
 .title {
   margin: 0 0 var(--space-3);
   font-size: var(--font-size-heading);
-  line-height: 1.25;
+  line-height: var(--line-height-compact);
 }
 
 .totals {
@@ -40,7 +40,7 @@
 .name {
   flex: 1;
   min-width: 0;
-  line-height: 1.25;
+  line-height: var(--line-height-compact);
 }
 
 .length {

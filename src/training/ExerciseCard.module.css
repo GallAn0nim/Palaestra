@@ -44,7 +44,7 @@
 .name {
   display: block;
   font-weight: var(--font-weight-bold);
-  line-height: 1.25;
+  line-height: var(--line-height-compact);
 }
 
 .dose {
@@ -52,5 +52,5 @@
   margin-top: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-label);
-  line-height: 1.4;
+  line-height: var(--line-height-compact);
 }

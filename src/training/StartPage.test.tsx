@@ -4,13 +4,28 @@ import { expect, test, vi } from 'vitest';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { applyDefaults } from '@/settings/settings';
 import { StartPage } from './StartPage';
+import { useSelection } from './useSelection';
+
+function Example({ onStart }: { onStart: () => void }) {
+  const { selected, changeSelection } = useSelection();
+
+  return (
+    <StartPage
+      selected={selected}
+      settings={applyDefaults({}, false)}
+      onChangeSelection={changeSelection}
+      onChangeSettings={() => {}}
+      onStart={onStart}
+    />
+  );
+}
 
 function openStartPage(browserLanguage = 'en') {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browserLanguage]);
   const onStart = vi.fn();
   render(
     <LanguageProvider>
-      <StartPage settings={applyDefaults({}, false)} onChangeSettings={() => {}} onStart={onStart} />
+      <Example onStart={onStart} />
     </LanguageProvider>,
   );
 

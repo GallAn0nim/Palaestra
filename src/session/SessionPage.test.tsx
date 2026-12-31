@@ -115,6 +115,18 @@ test('pauses and resumes with the Space key and a button', () => {
   expect(getClock()).toBe('00:29');
 });
 
+test('Space pauses the rest after the set was ended with a click', () => {
+  openSession(['push']);
+  screen.getByRole('button', { name: 'End set' }).focus();
+  press('End set');
+
+  const heading = screen.getByRole('heading', { level: 1, name: 'Rest' });
+  expect(heading).toHaveFocus();
+
+  fireEvent.keyDown(heading, { code: 'Space' });
+  expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+});
+
 test('Space on a button does not pause', () => {
   openSession(['dog']);
   fireEvent.keyDown(screen.getByRole('button', { name: 'Skip stage' }), { code: 'Space' });
