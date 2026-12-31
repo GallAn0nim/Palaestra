@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { EXERCISES, type Group } from './exercises';
+import { EXERCISES, type Group, type Measure } from './exercises';
 import { EXERCISE_TEXTS } from './exerciseTexts';
 
 function idsOf(group: Group) {
@@ -12,12 +12,22 @@ test('has 5 strength, 7 mobility and 2 cardio exercises in the order of the desi
   expect(idsOf('cardio')).toEqual(['run', 'walk']);
 });
 
+test('counts repetitions of push-ups, rows and squats, and measures the holds', () => {
+  const idsMeasuredBy = (measure: Measure) =>
+    EXERCISES.filter((exercise) => exercise.measure === measure).map(({ id }) => id);
+
+  expect(idsMeasuredBy('reps')).toEqual(['push', 'row', 'squat']);
+  expect(idsMeasuredBy('hold')).toEqual(['hollow', 'hang']);
+});
+
 test('has unique ids', () => {
   expect(new Set(EXERCISES.map((exercise) => exercise.id)).size).toBe(14);
 });
 
 test('has the modes and lengths of the design', () => {
-  const lengths = Object.fromEntries(EXERCISES.map(({ id, group: _group, ...length }) => [id, length]));
+  const lengths = Object.fromEntries(
+    EXERCISES.map(({ id, group: _group, measure: _measure, ...length }) => [id, length]),
+  );
 
   expect(lengths).toEqual({
     push: { mode: 'openSets', sets: 3 },

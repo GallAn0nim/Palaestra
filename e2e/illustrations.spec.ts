@@ -84,3 +84,52 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     }
   });
 }
+
+for (const texts of [
+  {
+    locale: 'en-GB',
+    clear: 'Clear',
+    rows: 'Door Frame Rows',
+    start: /^Start/,
+    notice: 'Close notice',
+    skipCountdown: 'Skip countdown',
+    endSet: 'End set',
+    pause: 'Pause',
+    next: 'Next exercise',
+  },
+  {
+    locale: 'pl-PL',
+    clear: 'Wyczyść',
+    rows: 'Wiosłowanie na framudze',
+    start: /^Rozpocznij/,
+    notice: 'Zamknij informację',
+    skipCountdown: 'Pomiń odliczanie',
+    endSet: 'Zakończ serię',
+    pause: 'Pauza',
+    next: 'Następne ćwiczenie',
+  },
+]) {
+  test.describe(texts.locale, () => {
+    test.use({ locale: texts.locale });
+
+    test('the rest with a question about repetitions fits on a phone', async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.addInitScript(() => Object.defineProperty(navigator, 'wakeLock', { value: undefined }));
+      await page.goto('');
+      await page.getByRole('button', { name: texts.clear }).click();
+      await page.getByRole('checkbox', { name: texts.rows }).check();
+      await page.getByRole('button', { name: texts.start }).filter({ visible: true }).first().click();
+      await page.getByRole('button', { name: texts.skipCountdown }).click();
+      await page.getByRole('button', { name: texts.endSet }).click();
+      await expect(page.getByRole('button', { name: '15', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: texts.notice })).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+
+      await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('combobox')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('button', { name: texts.pause })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('button', { name: texts.skipCountdown })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByText(texts.next)).toBeVisible();
+    });
+  });
+}

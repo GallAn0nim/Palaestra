@@ -84,8 +84,8 @@ type StageResult = {
 
 ## Cross-cutting decisions
 - **Time:** stages are measured with the wall clock (`Date.now()`), never by counting ticks, so a locked phone or a throttled tab does not stretch a timer. Pure functions receive the current time as a parameter.
-- **Validation:** data from `localStorage`, IndexedDB, the URL and backup files is checked once, where it enters. Invalid settings fall back to defaults; an invalid backup is rejected as a whole.
-- **Storage failures** are shown to the user. A workout that could not be saved stays on the summary with "Try again" and "Export".
+- **Validation:** data from `localStorage`, IndexedDB, the URL and backup files is checked once, where it enters. Invalid settings fall back to defaults; an invalid backup is rejected as a whole. A damaged record in IndexedDB is left out of the history and of exports but stays in the database, until a backup with a good copy replaces it.
+- **Storage failures** are shown to the user. A workout that could not be saved stays on the summary with "Try again" and "Save to file".
 - **Privacy:** no analytics, no external requests, fonts or scripts. The history leaves the device only in a file the user exports.
 - **Look:** the draft's dark green theme, turned into design tokens. Dark theme only.
 - **Accessibility:** WCAG AA contrast, full keyboard use, 44 px touch targets, layout from 375 px, `prefers-reduced-motion` respected.

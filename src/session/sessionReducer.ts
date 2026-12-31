@@ -1,22 +1,39 @@
+import { isCountedInReps } from '@/exercises/exercises';
+import { formatLocalDate } from '@/shared/formatLocalDate';
 import { getPlannedSeconds, isExerciseStage } from './buildStages';
 import { LATE_COUNTDOWN_SECONDS } from './settings';
-import type { Stage } from './types';
+import type { ExerciseStage, Stage } from './types';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
-type StageOutcome = 'done' | 'skipped';
+/** A stage that is over. */
+export type FinishedStage = {
+  outcome: 'done' | 'skipped';
+  milliseconds: number;
+  reps?: number;
+};
 
 /** `now` is always the wall clock, `Date.now()`, so a sleeping phone does not stretch a timer. */
-export type SessionEvent = {
+export type TimedEvent = {
   type: 'tick' | 'complete' | 'skip' | 'pause' | 'resume' | 'end';
   now: number;
 };
 
+/** Answers for a stage that is over; `undefined` clears the answer. */
+type RecordRepsEvent = { type: 'recordReps'; stageIndex: number; reps: number | undefined };
+
+export type SessionEvent = TimedEvent | RecordRepsEvent;
+
 export type SessionState = {
+  /** Becomes the id of the saved workout, so one session never gives two workouts. */
+  id: string;
+  startedAt: number;
+  /** The calendar day, YYYY-MM-DD, on which the session started where the device was at that moment. */
+  date: string;
   status: 'running' | 'paused' | 'finished';
   stages: readonly Stage[];
   /** One entry for every stage that is over, breaks included. */
-  outcomes: readonly StageOutcome[];
+  finishedStages: readonly FinishedStage[];
   /** Time of the current stage without pauses, up to `measuredAt`. */
   stageMilliseconds: number;
   measuredAt: number;
@@ -33,11 +50,14 @@ export type SessionSummary = {
   wasEndedEarly: boolean;
 };
 
-export function startSession(stages: readonly Stage[], now: number): SessionState {
+export function startSession(id: string, stages: readonly Stage[], now: number): SessionState {
   return {
+    id,
+    startedAt: now,
+    date: formatLocalDate(new Date(now)),
     status: 'running',
     stages,
-    outcomes: [],
+    finishedStages: [],
     stageMilliseconds: 0,
     measuredAt: now,
     finishedMilliseconds: 0,
@@ -45,7 +65,29 @@ export function startSession(stages: readonly Stage[], now: number): SessionStat
   };
 }
 
+/** What has to be kept to go on with the session after the application was closed. */
+export type SessionProgress = Pick<
+  SessionState,
+  'id' | 'startedAt' | 'date' | 'stages' | 'finishedStages' | 'finishedMilliseconds' | 'wasEndedEarly'
+>;
+
+/** Waits, paused, at the beginning of the interrupted stage. A session that had already ended stays finished. */
+export function restoreSession(progress: SessionProgress): SessionState {
+  const hasEnded = progress.wasEndedEarly || progress.finishedStages.length === progress.stages.length;
+
+  return {
+    ...progress,
+    status: hasEnded ? 'finished' : 'paused',
+    stageMilliseconds: 0,
+    measuredAt: progress.startedAt,
+  };
+}
+
 export function sessionReducer(state: SessionState, event: SessionEvent): SessionState {
+  if (event.type === 'recordReps') {
+    return recordReps(state, event);
+  }
+
   if (state.status === 'finished') {
     return state;
   }
@@ -73,9 +115,30 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
   }
 }
 
+export type CountedSet = { stageIndex: number; stage: ExerciseStage; reps: number | undefined };
+
+/** Lists the finished sets that are counted in repetitions. Skipped sets are left out. */
+export function getCountedSets(state: SessionState): CountedSet[] {
+  return state.finishedStages.flatMap(({ outcome, reps }, stageIndex) => {
+    const stage = state.stages[stageIndex];
+    const isCounted = stage?.kind === 'exercise' && outcome === 'done' && isCountedInReps(stage.exerciseId);
+
+    return isCounted ? [{ stageIndex, stage, reps }] : [];
+  });
+}
+
+/** Returns the set that has just been done, for as long as the rest after it lasts. */
+export function getSetBeforeRest(state: SessionState): CountedSet | undefined {
+  if (getCurrentStage(state)?.kind !== 'break') {
+    return undefined;
+  }
+
+  return getCountedSets(state).find(({ stageIndex }) => stageIndex === state.finishedStages.length - 1);
+}
+
 /** Returns undefined once the session is over. */
 export function getCurrentStage(state: SessionState): Stage | undefined {
-  return state.status === 'finished' ? undefined : state.stages[state.outcomes.length];
+  return state.status === 'finished' ? undefined : state.stages[state.finishedStages.length];
 }
 
 export function getElapsedSeconds(state: SessionState): number {
@@ -96,18 +159,25 @@ export function getCurrentRepetition(state: SessionState): { number: number; tot
 }
 
 export function summarize(state: SessionState): SessionSummary {
-  const outcomes = state.outcomes.filter((_, index) => state.stages[index]?.kind === 'exercise');
+  const finished = state.finishedStages.filter((_, index) => state.stages[index]?.kind === 'exercise');
 
   return {
     seconds: Math.floor(state.finishedMilliseconds / MILLISECONDS_PER_SECOND),
-    doneCount: outcomes.filter((outcome) => outcome === 'done').length,
-    skippedCount: outcomes.filter((outcome) => outcome === 'skipped').length,
+    doneCount: finished.filter(({ outcome }) => outcome === 'done').length,
+    skippedCount: finished.filter(({ outcome }) => outcome === 'skipped').length,
     totalCount: state.stages.filter(isExerciseStage).length,
     wasEndedEarly: state.wasEndedEarly,
   };
 }
 
-function reducePaused(state: SessionState, event: SessionEvent): SessionState {
+function recordReps(state: SessionState, { stageIndex, reps }: RecordRepsEvent): SessionState {
+  return {
+    ...state,
+    finishedStages: state.finishedStages.map((stage, index) => (index === stageIndex ? { ...stage, reps } : stage)),
+  };
+}
+
+function reducePaused(state: SessionState, event: TimedEvent): SessionState {
   if (event.type === 'resume') {
     return { ...state, status: 'running', measuredAt: event.now };
   }
@@ -146,13 +216,13 @@ function finishEndedCountdown(state: SessionState): SessionState {
   return { ...next, status: 'paused' };
 }
 
-function finishStage(state: SessionState, outcome: StageOutcome): SessionState {
-  const outcomes = [...state.outcomes, outcome];
+function finishStage(state: SessionState, outcome: FinishedStage['outcome']): SessionState {
+  const finishedStages = [...state.finishedStages, { outcome, milliseconds: state.stageMilliseconds }];
 
   return {
     ...state,
-    status: outcomes.length === state.stages.length ? 'finished' : 'running',
-    outcomes,
+    status: finishedStages.length === state.stages.length ? 'finished' : 'running',
+    finishedStages,
     stageMilliseconds: 0,
     finishedMilliseconds: state.finishedMilliseconds + state.stageMilliseconds,
   };

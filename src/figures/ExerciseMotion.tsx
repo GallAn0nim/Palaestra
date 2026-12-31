@@ -84,7 +84,7 @@ export function ExerciseMotion({
   }
 
   return (
-    <div className={styles.motion}>
+    <div>
       {isNext && <span className={styles.next}>{texts.next}</span>}
       <div ref={viewsRef} className={styles.views}>
         {views.map((view, viewIndex) => (

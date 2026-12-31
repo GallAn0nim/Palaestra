@@ -154,9 +154,9 @@ function buildLimbSurface({ start, end, front, profile }: Limb): Surface {
   };
 }
 
-/** Slices from one position to another, both included. */
 type Slices = { count: number; from?: number; to?: number };
 
+/** Slices from one position to another, both included. */
 export function sliceSurface(surface: Surface, { count, from = surface.start, to = surface.end }: Slices): Section[] {
   return Array.from({ length: count + 1 }, (_, index) => surface.getSection(from + ((to - from) * index) / count));
 }

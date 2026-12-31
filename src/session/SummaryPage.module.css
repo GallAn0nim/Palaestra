@@ -49,3 +49,9 @@
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-bold);
 }
+
+.saving {
+  display: block;
+  margin-bottom: var(--space-6);
+  color: var(--color-text-muted);
+}

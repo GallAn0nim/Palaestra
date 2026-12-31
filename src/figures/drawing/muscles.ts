@@ -279,9 +279,9 @@ export function findMuscles(areas: readonly AreaName[], surface: MuscleSurface, 
     .filter((muscle) => muscle.surface === surface);
 }
 
-/** Draws the part of the muscle that faces the viewer. Nothing is left of a muscle on the far side. */
 type MuscleOnBody = { muscle: Muscle; surface: Surface; side: 'left' | 'right'; camera: Camera };
 
+/** Draws the part of the muscle that faces the viewer. Nothing is left of a muscle on the far side. */
 export function drawMuscle({ muscle, surface, side, camera }: MuscleOnBody): string {
   const outerEdge: ScreenPoint[] = [];
   const innerEdge: ScreenPoint[] = [];
