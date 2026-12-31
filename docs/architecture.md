@@ -108,6 +108,13 @@ Everything is calculated from the whole history each time the page is drawn. Not
 - **Workouts added by hand:** repetitions are typed into small optional fields, because the rep picker of the session is too large for several sets at once. A stage gets a time only when a run or a walk was added alone.
 - **Chart:** an own SVG line with one point for each workout, at equal distances. The same values are in a table.
 
+## Offline and installing
+The build generates a service worker that stores every file of the application in advance. There is no caching at run time, because nothing else is loaded.
+
+- **Updates:** a new version waits until the person agrees or all windows are closed. Only the window that agreed is reloaded; the others go on, for example with a running session, and make the offer themselves on the training and statistics pages.
+- **Installing:** the browser reports only once, early, that it can install the application, so `main.tsx` starts listening when the page loads. The settings use this report later, or show instructions.
+- **Tests:** the end-to-end tests block service workers, except those about offline use and updates. These serve their own builds, so they can stop the server and publish a second version.
+
 ## Testing strategy
 - **Unit (Vitest):** building stages, state machine, clock and catch-up rules, rep suggestions, statistics, backup validation and merge, bone lengths and joint limits of every pose.
 - **Component (Testing Library):** screens in all states, by role and label, in both languages.
