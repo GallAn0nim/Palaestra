@@ -69,7 +69,7 @@ test('marks today and does not offer later days or months', () => {
   expect(getDay(/^January 15, 2027/)).toHaveAttribute('aria-current', 'date');
   expect(getDay(/^January 16, 2027/)).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Today' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument();
 });
 
 test('leads to the neighbouring months and back to the current one', async () => {

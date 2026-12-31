@@ -106,6 +106,30 @@ test('shows the totals of the month in the calendar', async () => {
   expect(getFigure('Totals: December 2026', 'Training time')).toHaveTextContent('1 h 30 min');
 });
 
+test('returns to the current month with the focus on today', async () => {
+  window.location.hash = '#/statistics?month=2026-11';
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openPage();
+  (await screen.findByRole('button', { name: 'Today' })).focus();
+  await userEvent.keyboard('{Enter}');
+
+  expect(await screen.findByRole('button', { name: /^January 15, 2027/ })).toHaveFocus();
+  expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument();
+});
+
+test('does not move the focus when the current month is reached with the arrow', async () => {
+  window.location.hash = '#/statistics?month=2026-12';
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openPage();
+  await userEvent.click(await screen.findByRole('button', { name: 'Previous month' }));
+  await screen.findByRole('grid', { name: 'November 2026' });
+  await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+  await screen.findByRole('grid', { name: 'December 2026' });
+  await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+
+  expect(await screen.findByRole('button', { name: /^January 15, 2027/ })).not.toHaveFocus();
+});
+
 test('shows the totals of every exercise that was done', async () => {
   await saveWorkout(buildPushUps('2027-01-12', [14, 11, 8, undefined]));
   await saveWorkout(buildWorkout('2027-01-13', [buildDoneStage('hang', { seconds: 40 })]));
