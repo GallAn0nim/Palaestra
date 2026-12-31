@@ -103,9 +103,9 @@ test('keeps nothing from the file when the device runs out of space', async () =
   }
 
   await saveWorkout(existing);
-  const add = IDBObjectStore.prototype.add;
-  vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(function (this: IDBObjectStore, value: unknown) {
-    const request = add.call(this, value);
+  const put = IDBObjectStore.prototype.put;
+  vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value: unknown) {
+    const request = put.call(this, value);
 
     if (JSON.stringify(value) === JSON.stringify(others.at(-1))) {
       this.transaction.abort();

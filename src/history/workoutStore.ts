@@ -28,18 +28,20 @@ export async function saveWorkout(workout: Workout): Promise<void> {
 /** From the oldest day to the newest. Records that cannot be read are left out, but stay in the database. */
 export async function getAllWorkouts(): Promise<Workout[]> {
   const database = await connect();
-  const stored: unknown[] = await database.getAllFromIndex('workouts', 'date');
 
-  return stored.map(parseWorkout).filter((workout) => workout !== undefined);
+  return parseStored(await database.getAllFromIndex('workouts', 'date'));
 }
 
-/** Adds all workouts that are not in the history yet, or none when anything fails. Returns how many were added. */
+/**
+ * Adds all workouts that are not in the history yet, or none when anything fails. Returns how many were added.
+ * A record that cannot be read counts as missing, so a good copy replaces it.
+ */
 export async function addMissingWorkouts(workouts: readonly Workout[]): Promise<number> {
   const database = await connect();
   const transaction = database.transaction('workouts', 'readwrite');
-  const existingIds = new Set(await transaction.store.getAllKeys());
+  const existingIds = new Set(parseStored(await transaction.store.getAll()).map(({ id }) => id));
   const missing = workouts.filter(({ id }) => !existingIds.has(id));
-  await Promise.all([...missing.map((workout) => transaction.store.add(workout)), transaction.done]);
+  await Promise.all([...missing.map((workout) => transaction.store.put(workout)), transaction.done]);
   notifyAboutChange();
   void protectStorage();
 
@@ -57,6 +59,10 @@ export function subscribeToWorkouts(listener: () => void): () => void {
   listeners.add(listener);
 
   return () => listeners.delete(listener);
+}
+
+function parseStored(records: readonly unknown[]): Workout[] {
+  return records.map(parseWorkout).filter((workout) => workout !== undefined);
 }
 
 async function connect(): Promise<IDBPDatabase<HistoryDatabase>> {

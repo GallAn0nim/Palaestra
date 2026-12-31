@@ -46,9 +46,9 @@ test('adds only the workouts that are missing and leaves the others unchanged', 
 
 test('keeps nothing when the storage fails in the middle of adding', async () => {
   await saveWorkout(first);
-  const add = IDBObjectStore.prototype.add;
-  vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(function (this: IDBObjectStore, value: unknown) {
-    const request = add.call(this, value);
+  const put = IDBObjectStore.prototype.put;
+  vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value: unknown) {
+    const request = put.call(this, value);
 
     if (value === third) {
       this.transaction.abort();
@@ -73,7 +73,7 @@ test('works again after the database could not be opened', async () => {
   expect(await store.getAllWorkouts()).toEqual([first]);
 });
 
-test('leaves out a damaged record', async () => {
+test('leaves out a damaged record until a good copy is added', async () => {
   await saveWorkout(first);
   const database = await openDB('palaestra');
   await database.put('workouts', { ...second, date: '2027-02-30' });
@@ -81,7 +81,8 @@ test('leaves out a damaged record', async () => {
 
   expect(await getAllWorkouts()).toEqual([first]);
 
-  await deleteWorkout(second.id);
+  expect(await addMissingWorkouts([first, second])).toBe(1);
+  expect(await getAllWorkouts()).toEqual([first, second]);
 });
 
 test('reads a database written by version 1', async () => {
