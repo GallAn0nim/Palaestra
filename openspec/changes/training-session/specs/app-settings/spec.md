@@ -1,0 +1,58 @@
+# Spec Delta
+
+## Purpose
+
+Lets the person fit break lengths, cardio times, sounds and animations to themselves once, and keeps those choices on the device.
+
+## ADDED Requirements
+
+### Requirement: Adjustable durations
+The person SHALL be able to set, in whole numbers: strength rest 10–300 s (default 90), transition 0–60 s (default 8), preparation 0–30 s (default 3), run 1–180 min (default 25) and walk 1–180 min (default 5).
+
+#### Scenario: Changed rest is used
+- **WHEN** the person sets the strength rest to 60 seconds and starts a strength session
+- **THEN** rests last 60 seconds and the estimate on the start page matches
+
+#### Scenario: Value outside the limits
+- **WHEN** the person enters 5 as the strength rest and leaves the field
+- **THEN** the field explains the allowed range and the last correct value stays in use
+
+### Requirement: Sound and animation switches
+The person SHALL be able to turn sounds and animations on and off. Sounds SHALL be on by default. Animations SHALL be on by default unless the system asks for reduced motion. The person's own choice SHALL win over the system preference.
+
+#### Scenario: Reduced motion on first visit
+- **WHEN** the system asks for reduced motion and the person has never changed the switch
+- **THEN** animations are off
+
+#### Scenario: Own choice wins
+- **WHEN** the system asks for reduced motion and the person turns animations on
+- **THEN** animations are on, also after reopening the page
+
+### Requirement: Settings are remembered
+Settings SHALL be kept on the device and SHALL take effect without a separate save action.
+
+#### Scenario: Return the next day
+- **WHEN** the person turns sounds off, closes the page and opens it the next day
+- **THEN** sounds are off
+
+#### Scenario: Damaged settings
+- **WHEN** a stored setting is missing, unreadable or outside its limits
+- **THEN** its default is used and the other settings are kept
+
+#### Scenario: Storage is not available
+- **WHEN** the browser does not allow storing data
+- **THEN** the application works with the current settings until it is closed and says that they will not be remembered
+
+### Requirement: Restore defaults
+The person SHALL be able to restore the default durations, sounds and animations with one action. The language and the exercise selection SHALL stay unchanged.
+
+#### Scenario: Restore
+- **WHEN** the rest is 60 seconds, the language is English and the person restores the defaults
+- **THEN** the rest is 90 seconds and the language is still English
+
+### Requirement: No settings change during a session
+During a session only the sound switch SHALL be available, so a running plan does not change.
+
+#### Scenario: Session is running
+- **WHEN** a session is active
+- **THEN** the settings cannot be opened and the sound can still be switched

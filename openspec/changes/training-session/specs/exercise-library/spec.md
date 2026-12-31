@@ -1,0 +1,67 @@
+# Spec Delta
+
+## Purpose
+
+Lets the person browse the available exercises, learn how each one is done, and choose what the next session contains.
+
+## ADDED Requirements
+
+### Requirement: Exercise catalogue
+The start page SHALL list 14 exercises in three groups, in the order and with the names, doses and modes defined in the change's design: 5 strength, 7 mobility and 2 cardio. Each group SHALL show its recommended weekly frequency.
+
+#### Scenario: Start page shows all groups
+- **WHEN** the person opens the start page
+- **THEN** the groups Strength, Mobility and Cardio are shown with 5, 7 and 2 exercises
+- **AND** every exercise shows its name and dose
+
+### Requirement: Choosing exercises
+The person SHALL be able to add an exercise to the session and remove it, by its card, by its checkbox, from the exercise details and from the list of chosen exercises.
+
+#### Scenario: Add and remove
+- **WHEN** the person selects the Push-ups card and then selects it again
+- **THEN** Push-ups are first added to the session and then removed from it
+
+#### Scenario: Keyboard only
+- **WHEN** the person moves with the keyboard to an exercise's checkbox and presses Space
+- **THEN** the exercise is added to the session
+
+### Requirement: Presets
+The start page SHALL offer the presets Strength, Mobility, Cardio and Everything, and a Clear action. A preset SHALL replace the current selection. A preset SHALL be marked as active exactly when the selection equals it.
+
+#### Scenario: Preset replaces the selection
+- **WHEN** Push-ups are selected and the person chooses the preset Mobility
+- **THEN** exactly the 7 mobility exercises are selected and Mobility is marked as active
+
+#### Scenario: Changed preset is no longer active
+- **WHEN** the preset Mobility is active and the person removes Cat-Cow
+- **THEN** no preset is marked as active
+
+### Requirement: Session plan
+The start page SHALL show the chosen exercises in catalogue order, their number, the number of stages, and the estimated time. Stages SHALL be counted as sets for strength, sides for two-sided exercises, and one for the rest.
+
+#### Scenario: Strength plan
+- **WHEN** the 5 strength exercises are selected with the default settings
+- **THEN** the plan shows 5 exercises and 15 stages
+- **AND** the estimate covers preparation and rests and says that the time of the sets comes on top
+
+#### Scenario: Nothing selected
+- **WHEN** no exercise is selected
+- **THEN** the plan explains how to choose exercises and the session cannot be started
+
+### Requirement: Exercise details
+The person SHALL be able to open the details of an exercise with its name, dose, time in the session and three technique cues, without changing the selection.
+
+#### Scenario: Open and close details
+- **WHEN** the person opens the details of Squats and presses Escape
+- **THEN** the details close, focus returns to the control that opened them and the selection is unchanged
+
+### Requirement: Selection is remembered
+The selection SHALL be kept on the device. On the first visit the strength exercises SHALL be selected.
+
+#### Scenario: Return the next day
+- **WHEN** the person selects only Cat-Cow, closes the page and opens it again
+- **THEN** only Cat-Cow is selected
+
+#### Scenario: Damaged stored selection
+- **WHEN** the stored selection cannot be read or contains an unknown exercise
+- **THEN** the page opens normally, using the known exercises or, if nothing can be read, the first-visit selection
