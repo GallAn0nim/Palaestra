@@ -13,7 +13,10 @@ const HORSE_STANCE = buildSymmetricPose({
 
 export const horse: Figure = {
   movement: { keyPoses: [{ at: 0, pose: HORSE_STANCE }], easing: 'settling' },
-  contacts: [],
+  contacts: [
+    { part: 'foot', side: 'left', on: 'floor' },
+    { part: 'foot', side: 'right', on: 'floor' },
+  ],
   mainMoment: 0,
   hands: 'flat',
   views: [

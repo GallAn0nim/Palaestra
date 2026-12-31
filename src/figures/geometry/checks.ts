@@ -1,15 +1,31 @@
-import { BODY, FOOT, HAND, LARGEST_BEND, THICKNESS } from './body';
-import { type Arm, getOffsetFromLine, type Leg, type Skeleton, type TrunkFrame } from './skeleton';
-import { add, dot, getAngle, getDistance, move, normalize, scale, squareTo, subtract, type Vector } from './vector';
+import { BODY, HAND, LARGEST_BEND, THICKNESS } from './body';
+import { getFootPoints } from './foot';
+import { type Arm, type Leg, type Skeleton, type TrunkFrame } from './skeleton';
+import {
+  add,
+  dot,
+  getAngle,
+  getDistance,
+  getLength,
+  move,
+  normalize,
+  scale,
+  squareTo,
+  subtract,
+  type Vector,
+} from './vector';
 
 type LimbSide = 'left' | 'right';
 
-export type Contact = { part: 'hand' | 'foot' | 'knee'; side: LimbSide };
+/** A part of the body that rests on something and must not move. */
+export type Contact = { part: 'hand' | 'foot' | 'knee'; side: LimbSide; on: 'floor' | 'equipment' };
 
 const SIDES: readonly LimbSide[] = ['left', 'right'];
 const LENGTH_TOLERANCE = 0.01;
 const CONTACT_TOLERANCE = 0.5;
 const FLOOR_TOLERANCE = 0.5;
+/** A part that rests on the floor may be this far above it: the wrist of a flat hand is 0.8 cm up. */
+const FLOOR_GAP = 1.5;
 /** A joint this close to the straight line is straight, so it has no direction to judge. */
 const STRAIGHT_OFFSET = 1.5;
 /** Share of the elbow's direction that may point to the wrong side: forearms and upper arms also turn. */
@@ -18,9 +34,12 @@ const ELBOW_TURN = 0.3;
 /** Describes everything a human body could not do in these moments of one movement. */
 export function findProblems(moments: readonly Skeleton[], contacts: readonly Contact[]): string[] {
   const problems = moments.flatMap((skeleton, index) =>
-    [...findWrongLengths(skeleton), ...findWrongJoints(skeleton), ...findPartsUnderFloor(skeleton)].map(
-      (problem) => `moment ${index}: ${problem}`,
-    ),
+    [
+      ...findWrongLengths(skeleton),
+      ...findWrongJoints(skeleton),
+      ...findPartsUnderFloor(skeleton, areFeetPlanted(contacts)),
+      ...findMissedContacts(skeleton, contacts),
+    ].map((problem) => `moment ${index}: ${problem}`),
   );
 
   return [...problems, ...findSliding(moments, contacts)];
@@ -96,7 +115,7 @@ function findWrongJoints({ arms, legs, upperTrunk }: Skeleton): string[] {
 function isKneeBackwards({ hip, knee, ankle, foot, instep }: Leg): boolean {
   const front = squareTo(normalize(subtract(ankle, knee)), add(foot, instep));
 
-  return getOffsetFromLine(knee, hip, ankle, front) < -STRAIGHT_OFFSET;
+  return dot(getOffsetFromLine({ joint: knee, start: hip, end: ankle }), front) < -STRAIGHT_OFFSET;
 }
 
 /**
@@ -109,20 +128,33 @@ function isElbowBackwards({ shoulder, elbow, wrist }: Arm, { up, right, front }:
   const down = -dot(upperArm, up);
   const back = normalize(add(scale(front, -down), scale(up, -forward)));
   const outwards = scale(right, side === 'right' ? 1 : -1);
-  const line = normalize(subtract(wrist, shoulder));
-  const offset = getOffsetFromLine(elbow, shoulder, wrist, squareTo(line, upperArm));
-  const direction = squareTo(line, upperArm);
+  const offset = getOffsetFromLine({ joint: elbow, start: shoulder, end: wrist });
+  const direction = normalize(offset);
 
-  return offset > STRAIGHT_OFFSET && dot(direction, back) < -ELBOW_TURN && dot(direction, outwards) < ELBOW_TURN;
+  return (
+    getLength(offset) > STRAIGHT_OFFSET && dot(direction, back) < -ELBOW_TURN && dot(direction, outwards) < ELBOW_TURN
+  );
 }
 
-function findPartsUnderFloor(skeleton: Skeleton): string[] {
-  return getOuterPoints(skeleton)
+/** Where the joint is, seen from the nearest point of the straight line between the ends of its limb. */
+function getOffsetFromLine({ joint, start, end }: { joint: Vector; start: Vector; end: Vector }): Vector {
+  const line = normalize(subtract(end, start));
+  const fromStart = subtract(joint, start);
+
+  return move(fromStart, line, -dot(fromStart, line));
+}
+
+export function areFeetPlanted(contacts: readonly Contact[]): boolean {
+  return contacts.some(({ part }) => part === 'foot');
+}
+
+function findPartsUnderFloor(skeleton: Skeleton, hasPlantedFeet: boolean): string[] {
+  return getOuterPoints(skeleton, hasPlantedFeet)
     .filter(({ point, radius }) => point[1] - radius < -FLOOR_TOLERANCE)
     .map(({ name, point, radius }) => `${name} is ${(radius - point[1]).toFixed(1)} cm under the floor`);
 }
 
-export function getOuterPoints({ pelvis, waist, chest, head, arms, legs }: Skeleton) {
+export function getOuterPoints({ pelvis, waist, chest, head, arms, legs }: Skeleton, hasPlantedFeet: boolean) {
   const points: { name: string; point: Vector; radius: number }[] = [
     { name: 'pelvis', point: pelvis, radius: THICKNESS.hip },
     { name: 'waist', point: waist, radius: THICKNESS.waist },
@@ -133,6 +165,7 @@ export function getOuterPoints({ pelvis, waist, chest, head, arms, legs }: Skele
   for (const side of SIDES) {
     const arm = arms[side];
     const leg = legs[side];
+    const { heel, ball, toes } = getFootPoints(leg, hasPlantedFeet);
     points.push(
       { name: `${side} shoulder`, point: arm.shoulder, radius: THICKNESS.shoulder },
       { name: `${side} elbow`, point: arm.elbow, radius: THICKNESS.elbow },
@@ -140,20 +173,38 @@ export function getOuterPoints({ pelvis, waist, chest, head, arms, legs }: Skele
       { name: `${side} fingers`, point: move(arm.wrist, arm.hand, HAND.fingertips), radius: THICKNESS.fingertips },
       { name: `${side} knee`, point: leg.knee, radius: THICKNESS.knee },
       { name: `${side} ankle`, point: leg.ankle, radius: THICKNESS.ankle },
-      { name: `${side} heel`, point: getHeel(leg), radius: THICKNESS.heel },
-      { name: `${side} ball of the foot`, point: getBall(leg), radius: THICKNESS.ball },
+      { name: `${side} heel`, point: heel, radius: THICKNESS.heel },
+      { name: `${side} ball of the foot`, point: ball, radius: THICKNESS.ball },
+      { name: `${side} toes`, point: toes, radius: THICKNESS.toes },
     );
   }
 
   return points;
 }
 
-function getHeel({ ankle, foot, instep }: Leg): Vector {
-  return move(move(ankle, foot, -FOOT.heelBack), instep, -FOOT.heelDown);
+function findMissedContacts(skeleton: Skeleton, contacts: readonly Contact[]): string[] {
+  return contacts.flatMap(({ part, side, on }) => {
+    const { missedBy } = part === 'hand' ? skeleton.arms[side] : skeleton.legs[side];
+
+    if (missedBy > CONTACT_TOLERANCE) {
+      return [`${side} ${part} is ${missedBy.toFixed(1)} cm from its place`];
+    }
+
+    const gap = getHeightAboveFloor(skeleton, part, side);
+
+    return on === 'floor' && gap > FLOOR_GAP ? [`${side} ${part} is ${gap.toFixed(1)} cm above the floor`] : [];
+  });
 }
 
-function getBall({ ankle, foot, instep }: Leg): Vector {
-  return move(move(ankle, foot, FOOT.ballForward), instep, -FOOT.ballDown);
+function getHeightAboveFloor({ arms, legs }: Skeleton, part: Contact['part'], side: LimbSide): number {
+  switch (part) {
+    case 'hand':
+      return arms[side].wrist[1] - THICKNESS.wrist;
+    case 'foot':
+      return getFootPoints(legs[side], true).ball[1] - THICKNESS.ball;
+    case 'knee':
+      return legs[side].knee[1] - THICKNESS.knee;
+  }
 }
 
 function findSliding(moments: readonly Skeleton[], contacts: readonly Contact[]): string[] {
@@ -176,7 +227,7 @@ function getContactPoint({ arms, legs }: Skeleton, { part, side }: Contact): Vec
     case 'hand':
       return move(arms[side].wrist, arms[side].hand, HAND.knuckles);
     case 'foot':
-      return getBall(legs[side]);
+      return getFootPoints(legs[side], true).ball;
     case 'knee':
       return legs[side].knee;
   }

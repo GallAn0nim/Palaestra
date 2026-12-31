@@ -21,7 +21,10 @@ const STRETCHING: Pose = {
 
 export const couch: Figure = {
   movement: { keyPoses: [{ at: 0, pose: STRETCHING }], easing: 'settling' },
-  contacts: [],
+  contacts: [
+    { part: 'foot', side: 'left', on: 'floor' },
+    { part: 'knee', side: 'right', on: 'floor' },
+  ],
   mainMoment: 0,
   hands: 'relaxed',
   views: [

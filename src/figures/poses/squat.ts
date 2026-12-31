@@ -33,8 +33,8 @@ export const squat: Figure = {
     easing: 'settling',
   },
   contacts: [
-    { part: 'foot', side: 'left' },
-    { part: 'foot', side: 'right' },
+    { part: 'foot', side: 'left', on: 'floor' },
+    { part: 'foot', side: 'right', on: 'floor' },
   ],
   mainMoment: 0.5,
   hands: 'relaxed',

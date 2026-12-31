@@ -1,3 +1,4 @@
+import { areFeetPlanted } from '../geometry/checks';
 import { buildCamera, mirrorAngle } from '../geometry/camera';
 import { getPoseAt } from '../geometry/movement';
 import { mirrorPose } from '../geometry/pose';
@@ -41,7 +42,7 @@ export function prepareFigure(figure: Figure, side: TrainedSide): PreparedFigure
 
     return {
       name: view.name,
-      frame: fitFrame(framedMoments, camera),
+      frame: fitFrame({ moments: framedMoments, camera, hasPlantedFeet: areFeetPlanted(figure.contacts) }),
       equipment: figure.equipment === undefined ? [] : drawEquipment(figure.equipment, side, camera),
       draw: (moment) => drawFigure({ skeleton: moment, figure, view, camera, trainedSide: side }),
     };

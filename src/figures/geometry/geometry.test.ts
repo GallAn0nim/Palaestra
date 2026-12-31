@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { hang } from '../poses/hang';
 import { push } from '../poses/push';
 import { squat } from '../poses/squat';
 import { buildCamera, mirrorAngle, project } from './camera';
@@ -57,6 +58,22 @@ test('finds a hand that slides or cannot reach its place', () => {
 
   expect(findProblems([TOP, moved].map(buildSkeleton), push.contacts)).toContain('right hand slides by 5.0 cm');
   expect(findProblems([TOP, outOfReach].map(buildSkeleton), push.contacts).join()).toContain('right hand slides');
+});
+
+test('finds hands that do not reach the bar or float above the floor', () => {
+  const hanging = getPoseAt(hang.movement, 0);
+  const tooLow = { ...hanging, pelvis: [0, 100, 0] satisfies Vector };
+  const floating = changeRightArm(TOP, { wrist: [40, 15, 25] });
+
+  expect(findProblems([buildSkeleton(tooLow)], hang.contacts).join()).toContain('right hand is 9.9 cm from its place');
+  expect(findProblems([buildSkeleton(floating)], push.contacts).join()).toContain('right hand is 12.3 cm above');
+});
+
+test('finds toes under the floor', () => {
+  const { legs } = STANDING;
+  const tilted = { ...STANDING, legs: { ...legs, right: { ...legs.right, foot: [1, -0.2, 0] satisfies Vector } } };
+
+  expect(findProblems([buildSkeleton(tilted)], squat.contacts).join()).toContain('right toes is');
 });
 
 test('finds a limb with a wrong length', () => {

@@ -14,7 +14,10 @@ const HANGING = buildSymmetricPose({
 
 export const hang: Figure = {
   movement: { keyPoses: [{ at: 0, pose: HANGING }], easing: 'settling' },
-  contacts: [],
+  contacts: [
+    { part: 'hand', side: 'left', on: 'equipment' },
+    { part: 'hand', side: 'right', on: 'equipment' },
+  ],
   mainMoment: 0,
   hands: 'grip',
   views: [

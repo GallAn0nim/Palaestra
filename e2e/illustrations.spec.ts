@@ -6,15 +6,6 @@ const EXERCISE_COUNT = 14;
 
 test.use({ locale: 'en-GB' });
 
-/** The screen as a phone shows it: browsers in tests cannot keep the screen on, so they add a notice about it. */
-async function closeNotice(page: Page) {
-  const notice = page.getByRole('button', { name: 'Close notice' });
-
-  if (await notice.isVisible()) {
-    await notice.click();
-  }
-}
-
 async function startSession(page: Page, exercises: string[]) {
   await page.goto('');
   await page.getByRole('button', { name: 'Clear' }).click();
@@ -28,7 +19,6 @@ async function startSession(page: Page, exercises: string[]) {
     .filter({ visible: true })
     .first()
     .click();
-  await closeNotice(page);
 }
 
 function getTrunk(page: Page, picture: string) {
@@ -75,16 +65,19 @@ test('a pause stops the figure at the current moment', async ({ page }) => {
   await expect(trunk).not.toHaveAttribute('d', paused);
 });
 
+// The notice that the screen may turn off takes the most room, so it is made to appear in every browser.
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`the timer and the controls fit on a phone, reduced motion: ${reducedMotion}`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => Object.defineProperty(navigator, 'wakeLock', { value: undefined }));
 
     for (const exercise of ['Push-ups', 'Door Frame Rows', 'Cat-Cow', 'Thread the Needle', 'Couch Stretch']) {
       await startSession(page, [exercise]);
       await page.getByRole('button', { name: 'Skip countdown' }).click();
 
       await expect(page.getByRole('heading', { level: 1, name: exercise })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Close notice' })).toBeVisible();
       await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('button', { name: 'Pause' })).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('button', { name: 'Skip stage' })).toBeInViewport({ ratio: 1 });

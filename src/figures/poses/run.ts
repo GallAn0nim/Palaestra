@@ -5,7 +5,7 @@ import type { Figure } from './figure';
 const STEPS: readonly [GaitStep, ...GaitStep[]] = [
   { ankle: [20, 11], foot: [1, 0.12], wrist: [-6, 98], pelvisHeight: 92 },
   { ankle: [-2, 8], foot: [1, 0], wrist: [4, 98], pelvisHeight: 90 },
-  { ankle: [-26, 13], foot: [1, -0.35], wrist: [16, 104], pelvisHeight: 92 },
+  { ankle: [-26, 14], foot: [1, -0.35], wrist: [16, 104], pelvisHeight: 92 },
   { ankle: [-50, 30], foot: [0.6, -1], wrist: [26, 114], pelvisHeight: 95 },
   { ankle: [-52, 52], foot: [0.1, -1], wrist: [30, 118], pelvisHeight: 92 },
   { ankle: [-22, 54], foot: [0.5, -1], wrist: [20, 108], pelvisHeight: 90 },

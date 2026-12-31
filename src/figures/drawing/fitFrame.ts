@@ -8,10 +8,12 @@ export type Frame = { x: number; y: number; width: number; height: number };
 const FRAME_RATIO = 1.2;
 const MARGIN = 9;
 
+type FramedFigure = { moments: readonly Skeleton[]; camera: Camera; hasPlantedFeet: boolean };
+
 /** The smallest picture that holds the figure in all these moments, so it neither jumps nor leaves the picture. */
-export function fitFrame(moments: readonly Skeleton[], camera: Camera): Frame {
+export function fitFrame({ moments, camera, hasPlantedFeet }: FramedFigure): Frame {
   const circles = moments
-    .flatMap(getOuterPoints)
+    .flatMap((moment) => getOuterPoints(moment, hasPlantedFeet))
     .map(({ point, radius }) => ({ center: project(point, camera), radius: radius + MARGIN }));
   const left = Math.min(...circles.map(({ center, radius }) => center[0] - radius));
   const right = Math.max(...circles.map(({ center, radius }) => center[0] + radius));

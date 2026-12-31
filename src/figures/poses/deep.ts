@@ -13,7 +13,10 @@ const DEEP_SQUAT = buildSymmetricPose({
 
 export const deep: Figure = {
   movement: { keyPoses: [{ at: 0, pose: DEEP_SQUAT }], easing: 'settling' },
-  contacts: [],
+  contacts: [
+    { part: 'foot', side: 'left', on: 'floor' },
+    { part: 'foot', side: 'right', on: 'floor' },
+  ],
   mainMoment: 0,
   hands: 'flat',
   views: [

@@ -1,5 +1,6 @@
 import { FOOT, THICKNESS } from '../geometry/body';
 import { type Camera, getDepth, project } from '../geometry/camera';
+import { areFeetPlanted } from '../geometry/checks';
 import type { Arm, Leg, Skeleton } from '../geometry/skeleton';
 import { cross, dot, mix, move, normalize, type Vector } from '../geometry/vector';
 import type { AreaName, Figure, PartName, View } from '../poses/figure';
@@ -77,7 +78,7 @@ export function drawFigure({ skeleton, figure, view, camera, trainedSide }: Figu
     trainedSide,
     areas: figure.areas,
     hands: figure.hands,
-    areFeetPlanted: figure.contacts.some(({ part }) => part === 'foot'),
+    areFeetPlanted: areFeetPlanted(figure.contacts),
   };
   const parts = [
     drawTrunk(scene),
@@ -99,14 +100,14 @@ export function drawFigure({ skeleton, figure, view, camera, trainedSide }: Figu
 function drawTrunk({ skeleton, camera, areas, trainedSide }: Scene): DrawnPart {
   const surface = buildTrunkSurface(skeleton);
   const slice = (from: number, to: number) =>
-    sliceSurface(surface, TRUNK_SLICES, from, to).map((section) => projectSection(section, camera));
+    sliceSurface(surface, { count: TRUNK_SLICES, from, to }).map((section) => projectSection(section, camera));
   const body = drawSolid(slice(surface.start, surface.end));
   const neck = drawChain([
     { center: project(move(skeleton.neck, skeleton.upperTrunk.up, -4), camera), radius: 5.6 },
     { center: project(move(skeleton.neck, skeleton.headFrame.up, 4), camera), radius: 4.9 },
     { center: project(skeleton.head, camera), radius: 4.9 },
   ]);
-  const light = sliceSurface(surface, 5, 4, 42).map((section) => {
+  const light = sliceSurface(surface, { count: 5, from: 4, to: 42 }).map((section) => {
     const { center } = projectRoundSection(section, camera);
 
     return lightUp({ center, radius: section.halfDepth });
@@ -280,7 +281,7 @@ function drawMuscles({ areas, trainedSide, camera, surface, kind, sides }: Muscl
     findMuscles(areas, kind, side === trainedSide).map((muscle, index) => ({
       name: `muscle ${side} ${index}`,
       tone: 'muscle',
-      path: drawMuscle(muscle, surface, side, camera),
+      path: drawMuscle({ muscle, surface, side, camera }),
     })),
   );
 }
@@ -311,13 +312,13 @@ function placeLimb({ root, start, end, center, camera }: LimbPlace): { depth: nu
 }
 
 function drawLimb(surface: Surface, camera: Camera): { outline: string; light: string } {
-  const circles = sliceSurface(surface, LIMB_SLICES).map((section) => projectRoundSection(section, camera));
+  const circles = sliceSurface(surface, { count: LIMB_SLICES }).map((section) => projectRoundSection(section, camera));
 
   return { outline: drawChain(circles), light: drawChain(circles.slice(1, -1).map(lightUp)) };
 }
 
 function drawCloth(surface: Surface, camera: Camera, length: number): string {
-  const sections = sliceSurface(surface, LIMB_SLICES / 2, 0, length);
+  const sections = sliceSurface(surface, { count: LIMB_SLICES / 2, from: 0, to: length });
   const [top] = sections;
   const cap = top === undefined ? '' : drawCircle(projectRoundSection(top, camera, CLOTH));
 
@@ -325,7 +326,7 @@ function drawCloth(surface: Surface, camera: Camera, length: number): string {
 }
 
 function drawBareSkin(surface: Surface, camera: Camera, clothLength: number): string {
-  const sections = sliceSurface(surface, LIMB_SLICES / 2, clothLength);
+  const sections = sliceSurface(surface, { count: LIMB_SLICES / 2, from: clothLength });
 
   return drawChain(sections.map((section) => projectRoundSection(section, camera)));
 }

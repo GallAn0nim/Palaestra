@@ -36,9 +36,9 @@ export const thread: Figure = {
     easing: 'settling',
   },
   contacts: [
-    { part: 'hand', side: 'left' },
-    { part: 'knee', side: 'left' },
-    { part: 'knee', side: 'right' },
+    { part: 'hand', side: 'left', on: 'floor' },
+    { part: 'knee', side: 'left', on: 'floor' },
+    { part: 'knee', side: 'right', on: 'floor' },
   ],
   mainMoment: 0.5,
   hands: 'flat',

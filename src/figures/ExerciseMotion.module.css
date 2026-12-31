@@ -66,10 +66,20 @@
 
   /* Lower pictures leave room for the timer and the controls below them. */
   .positions .picture {
-    aspect-ratio: 2;
+    aspect-ratio: 2.4;
   }
 
   .positions .picture svg {
     height: 100%;
+  }
+
+  .positions > * {
+    position: relative;
+  }
+
+  .position {
+    position: absolute;
+    top: var(--space-1);
+    left: var(--space-2);
   }
 }

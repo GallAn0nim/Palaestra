@@ -8,10 +8,12 @@ import { drawPolygon, getConvexHull } from './shapes';
 export type DrawnBlock = { name: string; outline: string; top: string };
 
 export function drawEquipment(name: EquipmentName, side: 'left' | 'right', camera: Camera): DrawnBlock[] {
-  return EQUIPMENT[name].map((block, index) => drawBlock(`${name} ${index}`, block, side, camera));
+  return EQUIPMENT[name].map((block, index) => drawBlock({ name: `${name} ${index}`, block, side, camera }));
 }
 
-function drawBlock(name: string, { from, to }: Block, side: 'left' | 'right', camera: Camera): DrawnBlock {
+type PlacedBlock = { name: string; block: Block; side: 'left' | 'right'; camera: Camera };
+
+function drawBlock({ name, block: { from, to }, side, camera }: PlacedBlock): DrawnBlock {
   const place = (corner: Vector) => project(side === 'right' ? corner : mirror(corner), camera);
   const getLevel = (height: number): Vector[] => [
     [from[0], height, from[2]],

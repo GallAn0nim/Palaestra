@@ -9,8 +9,8 @@ const SITTING: Pose = {
   upperTrunk: { up: [0.5, 1, 0], right: RIGHT },
   head: { up: [0.3, 1, 0], face: FORWARD },
   arms: {
-    left: { wrist: [36, PLANTED_WRIST, -34], elbow: [-1, 0, -0.6], hand: [1, -0.09, -0.3], palm: DOWN },
-    right: { wrist: [34, PLANTED_WRIST, 40], elbow: [-1, 0, 0.6], hand: [1, -0.09, 0.3], palm: DOWN },
+    left: { wrist: [22, PLANTED_WRIST, -38], elbow: [-1, 0, -0.6], hand: [0.6, -0.1, -1], palm: DOWN },
+    right: { wrist: [28, PLANTED_WRIST, 32], elbow: [-1, 0, 0.6], hand: [1, -0.09, 0.3], palm: DOWN },
   },
   legs: {
     left: { ankle: [-41, 6, -51], knee: [0.3, 0.1, -1], foot: [-0.7, 0, -0.7], instep: [0.6, 0.3, -0.6] },
@@ -20,7 +20,10 @@ const SITTING: Pose = {
 
 export const ninety: Figure = {
   movement: { keyPoses: [{ at: 0, pose: SITTING }], easing: 'settling' },
-  contacts: [],
+  contacts: [
+    { part: 'hand', side: 'left', on: 'floor' },
+    { part: 'hand', side: 'right', on: 'floor' },
+  ],
   mainMoment: 0,
   hands: 'flat',
   views: [

@@ -23,6 +23,7 @@ export const THICKNESS = {
   ankle: 3.6,
   heel: 3.6,
   ball: 3,
+  toes: 2.4,
   shoulder: 6.6,
   elbow: 4.1,
   wrist: 2.7,
