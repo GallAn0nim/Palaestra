@@ -45,7 +45,7 @@ export function NumberField({ label, hint, unit, value, min, max, rangeMessage, 
   }
 
   return (
-    <div className={styles.field}>
+    <div>
       <div className={styles.row}>
         <label htmlFor={id}>
           {label}

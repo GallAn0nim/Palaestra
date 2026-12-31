@@ -54,7 +54,7 @@ export function isExerciseStage(stage: Stage): stage is ExerciseStage {
   return stage.kind === 'exercise';
 }
 
-export function buildExerciseStages(exercise: Exercise, durations: SessionDurations): ExerciseStage[] {
+function buildExerciseStages(exercise: Exercise, durations: SessionDurations): ExerciseStage[] {
   const stage = { kind: 'exercise', exerciseId: exercise.id } as const;
 
   switch (exercise.mode) {
