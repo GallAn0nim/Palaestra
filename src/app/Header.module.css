@@ -1,0 +1,36 @@
+.header {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--content-width);
+  min-height: 4.25rem;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-medium);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.name {
+  flex: 1;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+
+.tagline {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: normal;
+}

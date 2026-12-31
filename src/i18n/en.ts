@@ -4,6 +4,44 @@ import type { Dictionary } from './pl';
 export const en: Dictionary = {
   exerciseCount: (count) =>
     `${formatNumber(count, 'en')} ${selectPlural(count, 'en', { one: 'exercise', other: 'exercises' })}`,
+  stageCount: (count) => `${formatNumber(count, 'en')} ${selectPlural(count, 'en', { one: 'stage', other: 'stages' })}`,
+  length: {
+    sets: (count) => `${count} ${selectPlural(count, 'en', { one: 'set', other: 'sets' })}`,
+    seconds: (seconds) => `${seconds} s`,
+    minutes: (minutes) => `${minutes} min`,
+    reps: (reps, secondsPerRep) => `${reps} × ${secondsPerRep} s`,
+    perSide: (length) => `${length} per side`,
+  },
+  header: {
+    tagline: 'Home workouts',
+    openSettings: 'Settings',
+  },
+  start: {
+    title: 'Your workout.',
+    subtitle: 'Short. Regular. Simple.',
+    presets: 'Presets',
+    everything: 'Everything',
+    clear: 'Clear',
+    openDetails: (exercise) => `Details: ${exercise}`,
+  },
+  details: {
+    close: 'Close details',
+    dose: 'Recommended',
+    inSession: 'In the session',
+    cues: 'Technique',
+    add: 'Add to session',
+    remove: 'Remove from session',
+  },
+  plan: {
+    title: 'Session plan',
+    empty: 'Choose exercises from the list or use a preset.',
+    removeExercise: (exercise) => `Remove from session: ${exercise}`,
+    estimate: (minutes) => `About ${minutes} min with preparation and rests.`,
+    estimateWithOpenSets: (minutes) =>
+      `About ${minutes} min with preparation and rests. The time of the sets, which you end yourself, comes on top.`,
+    start: 'Start workout',
+    startShort: 'Start',
+  },
   settings: {
     title: 'Settings',
     close: 'Close settings',

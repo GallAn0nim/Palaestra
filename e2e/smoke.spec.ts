@@ -4,5 +4,5 @@ test('the built application opens', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle('Palaestra');
-  await expect(page.getByRole('heading', { level: 1, name: 'Palaestra' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
 });

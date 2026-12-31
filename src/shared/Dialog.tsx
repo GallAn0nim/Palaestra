@@ -29,8 +29,22 @@ export function Dialog({ title, closeLabel, footer, children, onClose }: DialogP
     }
   }
 
+  // Safari closes on Escape without telling a focused field that it was left, which would lose the typed value.
+  function leaveFocusedField() {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
   return (
-    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} closedby="any" onClose={reportClose}>
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      aria-labelledby={titleId}
+      closedby="any"
+      onCancel={leaveFocusedField}
+      onClose={reportClose}
+    >
       <header className={styles.header}>
         <h2 id={titleId} className={styles.title}>
           {title}
