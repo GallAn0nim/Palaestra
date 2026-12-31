@@ -40,7 +40,8 @@ export function App() {
 
   return (
     <>
-      <Header canOpenSettings={session === undefined} onOpenSettings={() => setAreSettingsOpen(true)} />
+      {/* A session needs the whole height of a phone, and has no settings to open. */}
+      {session === undefined && <Header onOpenSettings={() => setAreSettingsOpen(true)} />}
       <main className={styles.main}>
         {session !== undefined && (
           <SessionPage

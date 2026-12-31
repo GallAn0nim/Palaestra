@@ -4,11 +4,10 @@ import { IconButton } from '@/shared/IconButton';
 import styles from './Header.module.css';
 
 type HeaderProps = {
-  canOpenSettings: boolean;
   onOpenSettings: () => void;
 };
 
-export function Header({ canOpenSettings, onOpenSettings }: HeaderProps) {
+export function Header({ onOpenSettings }: HeaderProps) {
   const { texts } = useLanguage();
 
   return (
@@ -21,7 +20,7 @@ export function Header({ canOpenSettings, onOpenSettings }: HeaderProps) {
           Palaestra
           <span className={styles.tagline}>{texts.header.tagline}</span>
         </span>
-        {canOpenSettings && <IconButton icon="settings" label={texts.header.openSettings} onClick={onOpenSettings} />}
+        <IconButton icon="settings" label={texts.header.openSettings} onClick={onOpenSettings} />
       </div>
     </header>
   );

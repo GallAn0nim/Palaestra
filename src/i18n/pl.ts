@@ -73,8 +73,7 @@ export const pl = {
     skipCountdown: 'Pomiń odliczanie',
     skipStage: 'Pomiń etap',
     remainingExercises: 'Pozostałe ćwiczenia',
-    screenMayTurnOff:
-      'Ta przeglądarka nie potrafi utrzymać włączonego ekranu, więc może on zgasnąć w trakcie treningu.',
+    screenMayTurnOff: 'W tej przeglądarce ekran może zgasnąć podczas treningu.',
     closeNotice: 'Zamknij informację',
     endQuestion: {
       title: 'Zakończyć trening?',

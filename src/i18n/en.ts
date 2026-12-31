@@ -72,7 +72,7 @@ export const en: Dictionary = {
     skipCountdown: 'Skip countdown',
     skipStage: 'Skip stage',
     remainingExercises: 'Remaining exercises',
-    screenMayTurnOff: 'This browser cannot keep the screen on, so it may turn off during the workout.',
+    screenMayTurnOff: 'In this browser the screen may turn off during the workout.',
     closeNotice: 'Close notice',
     endQuestion: {
       title: 'End the workout?',
