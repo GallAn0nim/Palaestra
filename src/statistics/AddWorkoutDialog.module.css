@@ -16,6 +16,10 @@
   margin-top: var(--space-5);
 }
 
+.exercises legend {
+  padding: 0;
+}
+
 .hint,
 .error {
   margin: 0;
