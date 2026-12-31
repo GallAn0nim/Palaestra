@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const PREVIEW_PORT = 4173;
-const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}`;
+const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}/Palaestra/`;
 const PHONE = { width: 375, height: 667 };
 const DESKTOP = { width: 1280, height: 800 };
 

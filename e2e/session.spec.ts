@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const START = new Date('2027-01-15T18:00:00');
+const PAGE_OPENED = new Date('2027-01-15T18:00:00');
+const CLOCK_STOPPED = new Date('2027-01-15T19:00:00');
 
 const LANGUAGES = [
   {
@@ -37,6 +38,13 @@ const LANGUAGES = [
 
 const POLISH_LETTERS = /[ąćęłńóśźż]/i;
 
+/** From here on the time passes only with `page.clock.runFor`. */
+async function openWithStoppedClock(page: Page) {
+  await page.clock.install({ time: PAGE_OPENED });
+  await page.goto('');
+  await page.clock.pauseAt(CLOCK_STOPPED);
+}
+
 async function expectTitle(page: Page, title: string) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
 }
@@ -56,8 +64,7 @@ for (const texts of LANGUAGES) {
 
     test('a whole session from the selection to the summary', async ({ page }) => {
       const [pushUps = '', couchStretch = ''] = texts.exercises;
-      await page.clock.install({ time: START });
-      await page.goto('');
+      await openWithStoppedClock(page);
       await expectReadableScreen(page, texts.locale);
       await page.getByRole('button', { name: texts.clear }).click();
       await page.getByRole('checkbox', { name: pushUps }).check();
@@ -99,8 +106,7 @@ test.describe('a running session', () => {
   test.use({ locale: 'en-GB' });
 
   test.beforeEach(async ({ page }) => {
-    await page.clock.install({ time: START });
-    await page.goto('');
+    await openWithStoppedClock(page);
     await page.goto('#/somewhere');
     await page.getByRole('button', { name: 'Cardio' }).click();
     await page.getByRole('button', { name: /^Start/ }).click();
@@ -128,6 +134,7 @@ test.describe('a running session', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('button', { name: 'End', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
     await expect(page.getByRole('timer')).toHaveText('25:00');
 
     await page.clock.runFor('00:10');
