@@ -2,6 +2,8 @@
 
 A web application that guides home workouts. It runs entirely in the browser, with no back end and no external requests.
 
+After the first visit it also works without a connection, and it can be installed on a phone or a computer.
+
 It offers 14 exercises in three groups, leads through the chosen ones stage by stage, and speaks Polish and English. The plan is in [docs/roadmap.md](docs/roadmap.md), the vision in [docs/vision.md](docs/vision.md).
 
 ## Run it locally
@@ -38,3 +40,7 @@ npx playwright install chromium webkit
 Every pull request runs all checks. Every change of `master` runs them again and, only when they pass, publishes the application to GitHub Pages.
 
 This needs one setting, made once in the GitHub repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**. On GitHub's free plan the repository also has to be public.
+
+### Removing a faulty offline version
+
+Browsers keep the application's files in a service worker, so a faulty one could go on serving an old version. To remove it from every device, add `selfDestroying: true` to the options of `VitePWA` in `vite.config.ts` and release that. On the next visit the browser removes the service worker and the stored files, and loads the application from the network. The history of workouts, the settings and the selection stay. Remove the option in a later release to bring offline use back.
