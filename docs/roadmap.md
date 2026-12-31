@@ -3,7 +3,7 @@
 | # | Change | Summary | Depends on | Status |
 |---|---|---|---|---|
 | 1 | training-session | App foundation, exercises, selection, guided session, settings, Polish and English, publishing to GitHub Pages | — | done |
-| 2 | exercise-illustrations | Animated illustrations from one body model, two views, highlighted muscles | 1 | specified |
+| 2 | exercise-illustrations | Animated illustrations from one body model, two views, highlighted muscles | 1 | done |
 | 3 | workout-history | Saving workouts, resume after an interruption, one-tap reps, export and import | 1 | done |
 | 4 | statistics | Calendar, weekly targets, streaks, totals, progress, adding and deleting workouts | 3 | specified |
 | 5 | offline-install | Installing on a phone or computer, working offline, updates | 4 | specified |
