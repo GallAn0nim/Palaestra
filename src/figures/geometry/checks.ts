@@ -148,11 +148,11 @@ export function getOuterPoints({ pelvis, waist, chest, head, arms, legs }: Skele
   return points;
 }
 
-export function getHeel({ ankle, foot, instep }: Leg): Vector {
+function getHeel({ ankle, foot, instep }: Leg): Vector {
   return move(move(ankle, foot, -FOOT.heelBack), instep, -FOOT.heelDown);
 }
 
-export function getBall({ ankle, foot, instep }: Leg): Vector {
+function getBall({ ankle, foot, instep }: Leg): Vector {
   return move(move(ankle, foot, FOOT.ballForward), instep, -FOOT.ballDown);
 }
 

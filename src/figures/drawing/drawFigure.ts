@@ -1,8 +1,10 @@
-import { FOOT, HAND, THICKNESS } from '../geometry/body';
-import { type Camera, getDepth, project, type ScreenPoint } from '../geometry/camera';
+import { FOOT, THICKNESS } from '../geometry/body';
+import { type Camera, getDepth, project } from '../geometry/camera';
 import type { Arm, Leg, Skeleton } from '../geometry/skeleton';
 import { cross, dot, mix, move, normalize, type Vector } from '../geometry/vector';
 import type { AreaName, Figure, PartName, View } from '../poses/figure';
+import { drawFoot } from './drawFoot';
+import { drawHand } from './drawHand';
 import { drawMuscle, findMuscles, type MuscleSurface } from './muscles';
 import { drawChain, drawCircle, drawPolygon, drawSolid, getConvexHull, type ScreenCircle } from './shapes';
 import {
@@ -20,12 +22,12 @@ import {
 
 export type Tone = 'skin' | 'shirt' | 'shorts' | 'shoe' | 'sole' | 'hair' | 'line' | 'light' | 'muscle';
 
-export type DrawnLayer = { name: string; tone: Tone; path: string };
+type DrawnLayer = { name: string; tone: Tone; path: string };
 
 /** Hides the outline of a part where it continues in its neighbour. */
-export type DrawnJoint = { path: string; tone: Tone; clippedTo: PartName };
+type DrawnJoint = { path: string; tone: Tone; clippedTo: PartName };
 
-export type DrawnPart = {
+type DrawnPart = {
   name: PartName;
   /** Parts are drawn from the smallest depth to the largest. */
   depth: number;
@@ -49,6 +51,7 @@ type Scene = {
   areas: readonly AreaName[];
   hands: Figure['hands'];
   trainedSide: Side;
+  areFeetPlanted: boolean;
 };
 
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -68,7 +71,14 @@ const SHADOW = { radius: 8, points: 10 };
 type FigureScene = { skeleton: Skeleton; figure: Figure; view: View; camera: Camera; trainedSide: Side };
 
 export function drawFigure({ skeleton, figure, view, camera, trainedSide }: FigureScene): FigureDrawing {
-  const scene = { skeleton, camera, areas: figure.areas, hands: figure.hands, trainedSide };
+  const scene = {
+    skeleton,
+    camera,
+    trainedSide,
+    areas: figure.areas,
+    hands: figure.hands,
+    areFeetPlanted: figure.contacts.some(({ part }) => part === 'foot'),
+  };
   const parts = [
     drawTrunk(scene),
     drawHead(scene),
@@ -188,11 +198,11 @@ function drawThigh({ skeleton, camera, areas, trainedSide }: Scene, side: Side):
   };
 }
 
-function drawShin({ skeleton, camera, areas, trainedSide }: Scene, side: Side): DrawnPart {
+function drawShin({ skeleton, camera, areas, trainedSide, areFeetPlanted }: Scene, side: Side): DrawnPart {
   const leg = skeleton.legs[side];
   const surface = buildShinSurface(leg);
   const limb = drawLimb(surface, camera);
-  const { shoe, sole } = drawFoot(leg, camera);
+  const { shoe, sole } = drawFoot({ leg, isPlanted: areFeetPlanted, camera });
   const outline = limb.outline + shoe;
 
   return {
@@ -239,7 +249,7 @@ function drawForearm({ skeleton, camera, areas, hands, trainedSide }: Scene, sid
   const arm = skeleton.arms[side];
   const surface = buildForearmSurface(arm);
   const limb = drawLimb(surface, camera);
-  const outline = limb.outline + drawHand(arm, side, hands, camera);
+  const outline = limb.outline + drawHand({ arm, side, shape: hands, camera });
 
   return {
     name: `${side}Forearm`,
@@ -322,91 +332,6 @@ function drawBareSkin(surface: Surface, camera: Camera, clothLength: number): st
 
 function lightUp({ center: [x, y], radius }: ScreenCircle): ScreenCircle {
   return { center: [x - radius * LIGHT.left, y - radius * LIGHT.up], radius: radius * LIGHT.size };
-}
-
-function drawHand({ wrist, hand, palm }: Arm, side: Side, shape: Figure['hands'], camera: Camera): string {
-  const towardsThumb = move([0, 0, 0], cross(hand, palm), side === 'right' ? 1 : -1);
-  const at = (forward: number, aside: number, inwards = 0) =>
-    project(move(move(move(wrist, hand, forward), towardsThumb, aside), palm, inwards), camera);
-  const palmParts = [-1.7, 0, 1.7].map((aside) =>
-    drawChain([
-      { center: at(0, aside * 0.5), radius: 2.4 },
-      { center: at(HAND.knuckles, aside), radius: 1.9 },
-    ]),
-  );
-  const fingers = [-2.7, -0.9, 0.9, 2.7].map((aside) => drawFinger(shape, aside, at));
-  const thumbTip = shape === 'grip' ? at(8, 2.6, 5) : at(8.5, 5.6, 0.6);
-  const thumb = drawChain([
-    { center: at(2, 1.6), radius: 1.6 },
-    { center: at(5, 4, shape === 'grip' ? 2.4 : 0.4), radius: 1.4 },
-    { center: thumbTip, radius: 1 },
-  ]);
-
-  return [...palmParts, ...fingers, thumb].join('');
-}
-
-type PlaceOnHand = (forward: number, aside: number, inwards?: number) => ScreenPoint;
-
-function drawFinger(shape: Figure['hands'], aside: number, at: PlaceOnHand): string {
-  const length = HAND.fingertips - Math.abs(aside + 0.4) * 0.6;
-  const knuckle = { center: at(HAND.knuckles, aside), radius: 1.35 };
-
-  switch (shape) {
-    case 'flat':
-      return drawChain([knuckle, { center: at(length, aside * 1.25), radius: 0.95 }]);
-    case 'relaxed':
-      return drawChain([
-        knuckle,
-        { center: at(HAND.knuckles + 4, aside, 1), radius: 1.2 },
-        { center: at(length - 1, aside * 0.9, 3), radius: 0.95 },
-      ]);
-    case 'grip':
-      return drawChain([
-        knuckle,
-        { center: at(HAND.knuckles + 3, aside, 2.6), radius: 1.35 },
-        { center: at(HAND.knuckles + 0.6, aside, 5.6), radius: 1.3 },
-        { center: at(HAND.knuckles - 3, aside, 5), radius: 1.1 },
-      ]);
-  }
-}
-
-function drawFoot({ ankle, foot, instep }: Leg, camera: Camera): { shoe: string; sole: string } {
-  const aside = cross(instep, foot);
-  const at = (forward: number, down: number, sideways = 0): Vector =>
-    move(move(move(ankle, foot, forward), instep, -down), aside, sideways);
-  const ball = at(FOOT.ballForward, FOOT.ballDown);
-  // On tiptoe the toes stay flat on the floor while the rest of the foot is lifted.
-  const isOnToes = foot[1] < -0.6 && instep[0] > 0.6;
-  const toeLength = FOOT.toesForward - FOOT.ballForward;
-  const toes = isOnToes ? move(ball, instep, toeLength) : at(FOOT.toesForward, FOOT.toesDown);
-  const soleDirection = isOnToes ? foot : move([0, 0, 0], instep, -1);
-  const circle = (center: Vector, radius: number): ScreenCircle => ({ center: project(center, camera), radius });
-
-  const rows = [-1.6, 1.6].map((sideways) => {
-    const shift = (point: Vector) => move(point, aside, sideways);
-
-    return {
-      shoe:
-        drawChain([
-          circle(at(-FOOT.heelBack, FOOT.heelDown, sideways * 0.5), THICKNESS.heel),
-          circle(at(1, 0.5), 4.3),
-          circle(shift(at(6.5, 2.7)), 3.7),
-          circle(shift(ball), THICKNESS.ball),
-          circle(shift(toes), 2.4),
-        ]) +
-        drawChain([
-          circle(at(-FOOT.heelBack, FOOT.heelDown, sideways * 0.5), THICKNESS.heel),
-          circle(shift(ball), THICKNESS.ball),
-        ]),
-      sole: drawChain([
-        circle(move(at(-FOOT.heelBack, FOOT.heelDown, sideways * 0.5), instep, -2.9), 1.3),
-        circle(move(shift(ball), instep, -2.5), 1.3),
-        circle(move(shift(toes), soleDirection, 2), 1.2),
-      ]),
-    };
-  });
-
-  return { shoe: rows.map(({ shoe }) => shoe).join(''), sole: rows.map(({ sole }) => sole).join('') };
 }
 
 function drawShadow({ pelvis, chest, head, arms, legs }: Skeleton, camera: Camera): string {

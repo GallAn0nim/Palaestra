@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { push } from '../poses/push';
+import { run } from '../poses/run';
 import { squat } from '../poses/squat';
 import type { FigureDrawing } from './drawFigure';
 import { prepareFigure } from './prepareFigure';
@@ -34,6 +35,23 @@ test('has the same parts and layers in every moment, so an animation changes onl
 
   for (const phase of [0.2, 0.5, 0.8]) {
     expect(getNames(drawView(push, 1, phase))).toEqual(start);
+  }
+});
+
+test('the toes of a runner never jump from one frame to the next', () => {
+  const FRAMES = 200;
+  const LARGEST_STEP = 5;
+  const soles = Array.from({ length: FRAMES + 1 }, (_, frame) => {
+    const path = getDetailPath(drawView(run, 0, frame / FRAMES), 'rightShin', 'sole') ?? '';
+
+    return [...path.matchAll(/[ML](\S+) ([\d.-]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
+  });
+
+  for (const [frame, points] of soles.entries()) {
+    for (const [index, [x, y]] of points.entries()) {
+      const [previousX, previousY] = soles[frame - 1]?.[index] ?? [x, y];
+      expect(Math.hypot(x - previousX, y - previousY)).toBeLessThan(LARGEST_STEP);
+    }
   }
 });
 

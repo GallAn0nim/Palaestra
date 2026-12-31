@@ -5,7 +5,7 @@ import { cross, dot, mix, move, normalize, scale, squareTo, subtract, type Vecto
 import type { ScreenCircle } from './shapes';
 
 /** An oval slice of the body. `right` and `front` follow the body, not the screen. */
-export type Section = { center: Vector; right: Vector; front: Vector; halfWidth: number; halfDepth: number };
+type Section = { center: Vector; right: Vector; front: Vector; halfWidth: number; halfDepth: number };
 
 /** A part of the body as a stack of slices along its bone. */
 export type Surface = {

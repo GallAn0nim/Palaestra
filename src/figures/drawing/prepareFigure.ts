@@ -9,14 +9,14 @@ import { fitFrame, type Frame } from './fitFrame';
 
 export type TrainedSide = 'left' | 'right';
 
-export type PreparedView = {
+type PreparedView = {
   name: ViewName;
   frame: Frame;
   equipment: readonly DrawnBlock[];
   draw: (moment: Skeleton) => FigureDrawing;
 };
 
-export type PreparedFigure = {
+type PreparedFigure = {
   getMoment: (phase: number) => Skeleton;
   views: readonly [PreparedView, PreparedView];
 };
