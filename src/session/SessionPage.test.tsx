@@ -229,12 +229,12 @@ test('is silent with sounds off, and they can be turned on', () => {
 test('says once that the screen may turn off when the browser cannot keep it on', async () => {
   openSession(['dog', 'deep']);
   await act(async () => {});
-  expect(screen.getByText(/cannot keep the screen on/)).toBeVisible();
+  expect(screen.getByText(/screen may turn off/)).toBeVisible();
 
   press('Close notice');
   pass(60);
   await act(async () => {});
-  expect(screen.queryByText(/cannot keep the screen on/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/screen may turn off/)).not.toBeInTheDocument();
 });
 
 test('waits, paused, at the next stage after a run that ended while the phone was locked', () => {

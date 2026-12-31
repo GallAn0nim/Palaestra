@@ -2,6 +2,8 @@ import { expect, type Page, test } from '@playwright/test';
 
 const PAGE_OPENED = new Date('2027-01-15T18:00:00');
 const PHONE = { width: 375, height: 812 };
+/** A small Android phone, without the room taken by the system bars and the address bar of Chrome. */
+const SMALL_PHONE = { width: 360, height: 680 };
 const EXERCISE_COUNT = 14;
 
 test.use({ locale: 'en-GB' });
@@ -19,6 +21,12 @@ async function startSession(page: Page, exercises: string[]) {
     .filter({ visible: true })
     .first()
     .click();
+}
+
+/** Every browser keeps the screen on, so no notice about it takes room. */
+function keepScreenOn() {
+  const lock = Object.assign(new EventTarget(), { release: () => Promise.resolve() });
+  Object.defineProperty(navigator, 'wakeLock', { value: { request: () => Promise.resolve(lock) } });
 }
 
 function getTrunk(page: Page, picture: string) {
@@ -133,6 +141,26 @@ for (const texts of [
       await expect(page.getByRole('button', { name: texts.pause })).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('button', { name: texts.skipCountdown })).toBeInViewport({ ratio: 1 });
       await expect(page.getByText(texts.next)).toBeVisible();
+    });
+
+    test('the rest with a question about repetitions fits on a small phone', async ({ page }) => {
+      await page.setViewportSize(SMALL_PHONE);
+      await page.addInitScript(keepScreenOn);
+      await page.goto('');
+      await page.getByRole('button', { name: texts.clear }).click();
+      await page.getByRole('checkbox', { name: texts.rows }).check();
+      await page.getByRole('button', { name: texts.start }).filter({ visible: true }).first().click();
+      await page.getByRole('button', { name: texts.skipCountdown }).click();
+      await page.getByRole('button', { name: texts.endSet }).click();
+      await expect(page.getByRole('button', { name: '15', exact: true })).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+
+      await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('combobox')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('button', { name: texts.pause })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('button', { name: texts.skipCountdown })).toBeInViewport({ ratio: 1 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
     });
   });
 }
