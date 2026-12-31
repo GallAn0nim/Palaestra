@@ -23,25 +23,25 @@ const SAME_IN_BOTH_LANGUAGES = [
 ];
 
 /** Lists every text with its path; texts with parameters are written with example values. */
-function listTexts(value: unknown, path = ''): [string, string][] {
+function listTexts(value: unknown, path = ''): { path: string; text: string }[] {
   if (typeof value === 'function') {
-    return [[path, String(value(2, 5, 's'))]];
+    return [{ path, text: String(value(2, 5, 's')) }];
   }
 
   if (typeof value === 'object' && value !== null) {
     return Object.entries(value).flatMap(([key, child]) => listTexts(child, `${path}/${key}`));
   }
 
-  return [[path, String(value)]];
+  return [{ path, text: String(value) }];
 }
 
 test.each([
   { name: 'interface', polish: pl, english: en },
   { name: 'exercises', polish: EXERCISE_TEXTS.pl, english: EXERCISE_TEXTS.en },
 ])('every text of the $name is translated', ({ polish, english }) => {
-  const englishTexts = new Map(listTexts(english));
+  const englishTexts = new Map(listTexts(english).map(({ path, text }) => [path, text]));
   const untranslated = listTexts(polish).filter(
-    ([path, text]) => englishTexts.get(path) === text && !SAME_IN_BOTH_LANGUAGES.includes(text),
+    ({ path, text }) => englishTexts.get(path) === text && !SAME_IN_BOTH_LANGUAGES.includes(text),
   );
 
   expect(untranslated).toEqual([]);
