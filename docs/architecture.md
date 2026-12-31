@@ -97,6 +97,7 @@ One 3D body with fixed bone lengths is posed per exercise by targets for pelvis,
 ## Testing strategy
 - **Unit (Vitest):** building stages, state machine, clock and catch-up rules, rep suggestions, statistics, backup validation and merge, bone lengths and joint limits of every pose.
 - **Component (Testing Library):** screens in all states, by role and label, in both languages.
+- **Dialogs:** focus, Escape and returning focus are tested with Playwright, because jsdom has no modal dialogs.
 - **Storage:** history tests run against `fake-indexeddb`.
 - **End-to-end (Playwright, 375 px and desktop, Chromium and WebKit):** select → train → summary → reload → calendar; interrupt → resume; export → clean profile → import; offline start.
 - **By hand on a real phone:** screen staying on, installing, sharing the backup file. Browsers in tests cannot prove these.
