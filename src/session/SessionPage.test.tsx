@@ -201,7 +201,7 @@ test(
     press('End set');
 
     expect(getTitle()).toBe('Well done!');
-    expect(screen.getByText('03:30')).toBeVisible();
+    expect(screen.getByText('3 min 30 s')).toBeVisible();
     expect(screen.getByText('2 of 3')).toBeVisible();
     expect(screen.getByText('Stages skipped').nextElementSibling).toHaveTextContent('1');
 

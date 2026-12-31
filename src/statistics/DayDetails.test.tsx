@@ -55,23 +55,23 @@ test('shows the start, duration, status, holds, sides and what was skipped', () 
       '2027-01-12',
       [
         buildDoneStage('hang', { number: 1, seconds: 40 }),
-        buildDoneStage('hang', { number: 2, seconds: 35 }),
+        buildDoneStage('hang', { number: 2, seconds: 65 }),
         { exerciseId: 'hang', number: 3, result: 'skipped', seconds: 2 },
         buildDoneStage('couch', { number: 1, side: 'left', seconds: 50 }),
-        buildDoneStage('run', { seconds: 1200 }),
+        buildDoneStage('run', { seconds: 1500 }),
         { exerciseId: 'walk', number: 1, result: 'notReached' },
       ],
-      { startedAt, status: 'partial', activeSeconds: 1925 },
+      { startedAt, status: 'partial', activeSeconds: 1364 },
     ),
   ]);
 
   const title = `Workout at ${formatTime(new Date(startedAt), 'en')}`;
   expect(screen.getByRole('article')).toHaveAccessibleName(title);
-  expect(screen.getByText('32:05 · partial')).toBeVisible();
-  expect(getExercise('Bar Hang').getByText('40 s / 35 s')).toBeVisible();
+  expect(screen.getByText('22 min 44 s · partial')).toBeVisible();
+  expect(getExercise('Bar Hang').getByText('40 s / 1 min 5 s')).toBeVisible();
   expect(getExercise('Bar Hang').getByText('skipped: 1 set')).toBeVisible();
   expect(getExercise('Couch Stretch').getByText('1 side')).toBeVisible();
-  expect(getExercise('Easy Run or Run-Walk').getByText('20:00')).toBeVisible();
+  expect(getExercise('Easy Run or Run-Walk').getByText('25 min')).toBeVisible();
   expect(screen.queryByText('Walk or Treadmill')).not.toBeInTheDocument();
 });
 

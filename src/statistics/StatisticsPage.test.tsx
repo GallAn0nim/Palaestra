@@ -109,11 +109,14 @@ test('shows the totals of the month in the calendar', async () => {
 test('shows the totals of every exercise that was done', async () => {
   await saveWorkout(buildPushUps('2027-01-12', [14, 11, 8, undefined]));
   await saveWorkout(buildWorkout('2027-01-13', [buildDoneStage('hang', { seconds: 40 })]));
+  await saveWorkout(buildWorkout('2027-01-13', [buildDoneStage('walk', { seconds: 1905 })]));
+  await saveWorkout(buildWorkout('2027-01-14', [buildDoneStage('walk', { seconds: 2000 })]));
   openPage();
   const totals = within(await screen.findByRole('region', { name: 'Exercises since the beginning' }));
 
   expect(totals.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
     'Push-ups4 sets33 repetitions in totalbest set: 14',
     'Bar Hang1 setlongest 40 s',
+    'Walk or Treadmill2×1 h 5 min in total',
   ]);
 });
