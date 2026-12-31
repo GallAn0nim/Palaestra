@@ -38,6 +38,7 @@ function openSession(ids: ExerciseId[]) {
       <SessionPage
         initialState={startSession(SESSION_ID, stages, Date.now())}
         hasSounds={false}
+        hasAnimations={false}
         onChangeSounds={() => {}}
         onClose={onClose}
       />

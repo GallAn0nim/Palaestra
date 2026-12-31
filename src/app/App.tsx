@@ -46,6 +46,7 @@ export function App() {
           <SessionPage
             initialState={session}
             hasSounds={settings.hasSounds}
+            hasAnimations={settings.hasAnimations}
             onChangeSounds={(hasSounds) => changeSettings({ hasSounds })}
             onClose={closeSession}
           />

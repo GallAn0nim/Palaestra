@@ -1,5 +1,6 @@
 import type { Exercise } from '@/exercises/exercises';
 import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
+import { ExercisePicture } from '@/figures/ExercisePicture';
 import { useLanguage } from '@/i18n/useLanguage';
 import { IconButton } from '@/shared/IconButton';
 import styles from './ExerciseCard.module.css';
@@ -27,6 +28,9 @@ export function ExerciseCard({ exercise, isSelected, onToggle, onOpenDetails }: 
           checked={isSelected}
           onChange={onToggle}
         />
+        <span className={styles.picture}>
+          <ExercisePicture exerciseId={exercise.id} />
+        </span>
         <span>
           <span className={styles.name}>{name}</span>
           <span id={doseId} className={styles.dose}>

@@ -8,6 +8,8 @@ test('sends no request to any other address during a session', async ({ page, ba
   page.on('websocket', (socket) => origins.add(new URL(socket.url()).origin));
 
   await page.clock.install();
+  // Simulated time would draw thousands of frames; illustrations.spec.ts covers the animations.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('');
   await page.getByRole('button', { name: 'Details: Cat-Cow' }).click();
   await page.keyboard.press('Escape');

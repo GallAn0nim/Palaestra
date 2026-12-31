@@ -8,6 +8,8 @@ test.use({ locale: 'en-GB' });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: STARTED });
+  // Simulated time would draw thousands of frames; illustrations.spec.ts covers the animations.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('');
   await page.getByRole('button', { name: 'Clear' }).click();
   await page.getByRole('checkbox', { name: 'Push-ups' }).check();

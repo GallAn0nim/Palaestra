@@ -41,6 +41,10 @@
   cursor: pointer;
 }
 
+.picture {
+  flex: 0 0 6.5rem;
+}
+
 .name {
   display: block;
   font-weight: var(--font-weight-bold);

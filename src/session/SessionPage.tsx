@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ExerciseMotion } from '@/figures/ExerciseMotion';
 import { useWorkouts, type WorkoutHistory } from '@/history/useWorkouts';
 import { useWorkoutSaving } from '@/history/useWorkoutSaving';
 import type { Workout } from '@/history/workout';
@@ -30,12 +31,13 @@ type SessionPageProps = {
   /** A new session or a resumed one. */
   initialState: SessionState;
   hasSounds: boolean;
+  hasAnimations: boolean;
   onChangeSounds: (hasSounds: boolean) => void;
   /** Gives back a session that could not be saved, so that it is not lost. */
   onClose: (unsaved?: SessionState) => void;
 };
 
-export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
+export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSounds, onClose }: SessionPageProps) {
   const { language, texts } = useLanguage();
   const { state, remainingSeconds, send, recordReps } = useSession(initialState, hasSounds);
   const { stages } = state;
@@ -117,11 +119,29 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
 
   const { phase, title, detail, cue, clockCaption, completeLabel } = describeStage(stage, language, texts);
   const isExercise = stage.kind === 'exercise';
+  const { exerciseId, side } = isExercise ? stage : stage.next;
   const clockSeconds = remainingSeconds ?? Math.floor(getElapsedSeconds(state));
   const repetition = getCurrentRepetition(state);
   const totalCount = stages.filter(isExerciseStage).length;
   const finishedCount = stages.slice(0, state.finishedStages.length).filter(isExerciseStage).length;
   const setBeforeRest = getSetBeforeRest(state);
+  // The question and the picture do not fit a phone together, so then the picture goes below the buttons.
+  const asksForReps = setBeforeRest !== undefined;
+  const illustration = (
+    <div className={styles.illustration}>
+      <ExerciseMotion
+        exerciseId={exerciseId}
+        side={side}
+        clock={{
+          elapsedMilliseconds: state.stageMilliseconds,
+          measuredAt: state.measuredAt,
+          isRunning: state.status === 'running',
+        }}
+        hasAnimations={hasAnimations}
+        isNext={!isExercise}
+      />
+    </div>
+  );
   const progressLabel = isExercise ? texts.session.currentStage : texts.session.nextStage;
 
   return (
@@ -159,6 +179,7 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
             </h1>
             <p className={styles.detail}>{detail}</p>
           </div>
+          {!asksForReps && illustration}
           <div className={styles.clock} role="timer">
             {formatClock(clockSeconds)}
           </div>
@@ -166,7 +187,7 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
           {repetition !== undefined && (
             <p className={styles.repetition}>{texts.session.repetition(repetition.number, repetition.total)}</p>
           )}
-          {setBeforeRest !== undefined && earlierWorkouts !== undefined && (
+          {asksForReps && earlierWorkouts !== undefined && (
             <div className={styles.reps}>
               <SetRepPicker
                 countedSet={setBeforeRest}
@@ -190,6 +211,7 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
               </Button>
             )}
           </div>
+          {asksForReps && illustration}
         </section>
         <div className={styles.side}>
           <section className={styles.cue} aria-labelledby="cue-title">

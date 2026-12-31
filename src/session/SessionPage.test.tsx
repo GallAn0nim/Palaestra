@@ -30,7 +30,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function openSession(ids: ExerciseId[], { preparationSeconds = 0, hasSounds = true } = {}) {
+function openSession(ids: ExerciseId[], { preparationSeconds = 0, hasSounds = true, hasAnimations = false } = {}) {
   const exercises = EXERCISES.filter(({ id }) => ids.includes(id));
   render(
     <LanguageProvider>
@@ -41,6 +41,7 @@ function openSession(ids: ExerciseId[], { preparationSeconds = 0, hasSounds = tr
           Date.now(),
         )}
         hasSounds={hasSounds}
+        hasAnimations={hasAnimations}
         onChangeSounds={onChangeSounds}
         onClose={onClose}
       />
@@ -243,6 +244,66 @@ test('waits, paused, at the next stage after a run that ended while the phone wa
 
   expect(screen.getByText('Next: Walk or Treadmill')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+});
+
+function getPictureNames() {
+  return screen.getAllByRole('img').map((picture) => picture.getAttribute('aria-label'));
+}
+
+function getTrunk() {
+  return screen.getAllByRole('img')[0]?.querySelector('[data-part="trunk"] > path')?.getAttribute('d');
+}
+
+test('shows the next exercise during a break and marks it', () => {
+  openSession(['push', 'squat'], { hasAnimations: true });
+  press('Skip stage');
+  press('Skip countdown');
+  press('Skip stage');
+  press('Skip countdown');
+  expect(screen.queryByText('Next exercise')).not.toBeInTheDocument();
+  press('End set');
+
+  expect(getTitle()).toBe('Rest');
+  expect(screen.getByText('Next exercise')).toBeVisible();
+  expect(getPictureNames()).toEqual(['Next: Squats: from the side', 'Next: Squats: from the front, at an angle']);
+});
+
+test('keeps the question and the buttons above the picture of the next exercise', async () => {
+  openSession(['push']);
+  await readHistory();
+  press('End set');
+  const [picture] = screen.getAllByRole('img');
+  const skip = screen.getByRole('button', { name: 'Skip countdown' });
+
+  expect(picture && skip.compareDocumentPosition(picture)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test('starts the animation again with every repetition and stops it during a pause', () => {
+  openSession(['cat'], { hasAnimations: true });
+  const start = getTrunk();
+  pass(3);
+  expect(getTrunk()).not.toBe(start);
+  pass(9);
+  expect(screen.getByText('Repetition 3 of 8')).toBeVisible();
+  expect(getTrunk()).toBe(start);
+
+  pass(2);
+  press('Pause');
+  const paused = getTrunk();
+  pass(5);
+  expect(getTrunk()).toBe(paused);
+  press('Resume');
+  expect(getTrunk()).toBe(paused);
+});
+
+test('shows the side that is being trained', () => {
+  openSession(['couch']);
+  const left = getTrunk();
+  press('End stage');
+  press('Skip countdown');
+
+  expect(screen.getByText('Right side')).toBeVisible();
+  expect(getTrunk()).not.toBe(left);
 });
 
 /** The database answers in order, so after two more readings the page has received and shown its history. */

@@ -41,6 +41,8 @@ const POLISH_LETTERS = /[ąćęłńóśźż]/i;
 /** From here on the time passes only with `page.clock.runFor`. */
 async function openWithStoppedClock(page: Page) {
   await page.clock.install({ time: PAGE_OPENED });
+  // Minutes of simulated time would draw thousands of frames; illustrations.spec.ts covers the animations.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('');
   await page.clock.pauseAt(CLOCK_STOPPED);
 }

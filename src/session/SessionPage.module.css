@@ -98,6 +98,10 @@
   color: var(--color-text-muted);
 }
 
+.illustration {
+  margin-top: var(--space-4);
+}
+
 .clock {
   margin-top: var(--space-6);
   color: var(--stage-color);
@@ -161,5 +165,33 @@
 @media (max-width: 760px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    padding: var(--space-3) var(--space-5) var(--space-4);
+  }
+
+  .illustration,
+  .clock,
+  .controls {
+    margin-top: var(--space-2);
+  }
+
+  .title {
+    margin: var(--space-2) 0 0;
+  }
+
+  /* The titles of breaks are short, so the label fits beside them and leaves room for the question below. */
+  .isBreak .phase {
+    float: right;
+  }
+
+  .repetition {
+    margin-top: var(--space-1);
+  }
+
+  .reps {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
   }
 }
