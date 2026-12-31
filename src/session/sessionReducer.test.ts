@@ -19,6 +19,7 @@ function start(ids: ExerciseId[], changes: Parameters<typeof applyDefaults>[0] =
   const settings = applyDefaults({ preparationSeconds: 0, ...changes }, false);
 
   return startSession(
+    'a3bb189e-8bf9-4f1c-9d5a-6f0f1b2c3d4e',
     buildStages(
       EXERCISES.filter(({ id }) => ids.includes(id)),
       settings,
@@ -38,21 +39,21 @@ function play(state: SessionState, ...events: { second: number; type: SessionEve
 test('counts a strength set as done when the person ends it, and starts the rest', () => {
   const state = play(start(['squat']), { second: 40, type: 'complete' });
 
-  expect(state.outcomes).toEqual(['done']);
+  expect(state.finishedStages).toMatchObject([{ outcome: 'done' }]);
   expect(getCurrentStage(state)).toMatchObject({ kind: 'break', seconds: 90, next: { number: 2 } });
 });
 
 test('never ends a strength set by itself', () => {
   const state = play(start(['squat']), { second: 3600, type: 'tick' });
 
-  expect(state.outcomes).toEqual([]);
+  expect(state.finishedStages).toEqual([]);
   expect(getElapsedSeconds(state)).toBe(3600);
 });
 
 test('ends a timed hold by itself', () => {
   const state = play(start(['dog', 'deep']), { second: 49, type: 'tick' }, { second: 50, type: 'tick' });
 
-  expect(state.outcomes).toEqual(['done']);
+  expect(state.finishedStages).toMatchObject([{ outcome: 'done' }]);
   expect(getCurrentStage(state)).toMatchObject({ kind: 'break', seconds: 8 });
   expect(state.status).toBe('running');
 });
@@ -119,14 +120,22 @@ test('follows real time while the phone is locked', () => {
 test('moves on normally when a countdown ended up to 5 seconds ago', () => {
   const state = play(start(['dog', 'deep']), { second: 55, type: 'tick' });
 
-  expect(state).toMatchObject({ status: 'running', outcomes: ['done'], finishedMilliseconds: 50_000 });
+  expect(state).toMatchObject({
+    status: 'running',
+    finishedStages: [{ outcome: 'done' }],
+    finishedMilliseconds: 50_000,
+  });
   expect(getElapsedSeconds(state)).toBe(0);
 });
 
 test('waits, paused, at the next stage when a countdown ended more than 5 seconds ago', () => {
   const state = play(start(['run', 'walk']), { second: 25 * 60 + 10 * 60, type: 'tick' });
 
-  expect(state).toMatchObject({ status: 'paused', outcomes: ['done'], finishedMilliseconds: 25 * 60 * 1000 });
+  expect(state).toMatchObject({
+    status: 'paused',
+    finishedStages: [{ outcome: 'done' }],
+    finishedMilliseconds: 25 * 60 * 1000,
+  });
   expect(getElapsedSeconds(state)).toBe(0);
 });
 
@@ -146,13 +155,13 @@ test('finishes when the last countdown ended while the phone was locked', () => 
 test.each(['complete', 'skip'] as const)('does not use "%s" on the stage after a missed countdown', (type) => {
   const state = play(start(['dog', 'deep']), { second: 51, type });
 
-  expect(state.outcomes).toEqual(['done']);
+  expect(state.finishedStages).toMatchObject([{ outcome: 'done' }]);
 });
 
 test('can be paused in the same moment in which a countdown ends', () => {
   const state = play(start(['dog', 'deep']), { second: 51, type: 'pause' });
 
-  expect(state).toMatchObject({ status: 'paused', outcomes: ['done'] });
+  expect(state).toMatchObject({ status: 'paused', finishedStages: [{ outcome: 'done' }] });
 });
 
 test('ends early with the stages done so far', () => {

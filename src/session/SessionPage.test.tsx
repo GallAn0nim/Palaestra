@@ -5,10 +5,13 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { applyDefaults } from '@/settings/settings';
 import { buildStages } from './buildStages';
 import { SessionPage } from './SessionPage';
+import { startSession } from './sessionReducer';
 import { TICK_MILLISECONDS } from './settings';
 import { playSignal } from './sounds';
 
 vi.mock('./sounds');
+
+const SESSION_ID = 'a3bb189e-8bf9-4f1c-9d5a-6f0f1b2c3d4e';
 
 const onClose = vi.fn();
 const onChangeSounds = vi.fn();
@@ -29,7 +32,11 @@ function openSession(ids: ExerciseId[], { preparationSeconds = 0, hasSounds = tr
   render(
     <LanguageProvider>
       <SessionPage
-        stages={buildStages(exercises, applyDefaults({ preparationSeconds }, false))}
+        initialState={startSession(
+          SESSION_ID,
+          buildStages(exercises, applyDefaults({ preparationSeconds }, false)),
+          Date.now(),
+        )}
         hasSounds={hasSounds}
         onChangeSounds={onChangeSounds}
         onClose={onClose}

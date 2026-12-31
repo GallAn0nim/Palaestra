@@ -6,14 +6,12 @@ import {
   type SessionEvent,
   sessionReducer,
   type SessionState,
-  startSession,
 } from './sessionReducer';
 import { COUNTDOWN_SIGNAL_SECONDS, TICK_MILLISECONDS } from './settings';
 import { playSignal } from './sounds';
-import type { Stage } from './types';
 
-export function useSession(stages: readonly Stage[], hasSounds: boolean) {
-  const [state, dispatch] = useReducer(sessionReducer, stages, (initial) => startSession(initial, Date.now()));
+export function useSession(initialState: SessionState, hasSounds: boolean) {
+  const [state, dispatch] = useReducer(sessionReducer, initialState);
   const remainingSeconds = getRemainingSeconds(state);
   const isRunning = state.status === 'running';
 
@@ -43,7 +41,7 @@ export function useSession(stages: readonly Stage[], hasSounds: boolean) {
 }
 
 function useSignals(state: SessionState, remainingSeconds: number | undefined, hasSounds: boolean) {
-  const stageIndex = state.outcomes.length;
+  const stageIndex = state.finishedStages.length;
   const signalledStageIndex = useRef(stageIndex);
   const isFinished = state.status === 'finished';
 

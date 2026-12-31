@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SessionPage } from '@/session/SessionPage';
+import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
 import type { Stage } from '@/session/types';
 import { SettingsDialog } from '@/settings/SettingsDialog';
@@ -14,15 +15,15 @@ export function App() {
   const { selected, changeSelection } = useSelection();
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
   const [settingsClosedCount, setSettingsClosedCount] = useState(0);
-  const [sessionStages, setSessionStages] = useState<readonly Stage[]>();
-  const isSessionActive = sessionStages !== undefined;
+  const [session, setSession] = useState<SessionState>();
+  const isSessionActive = session !== undefined;
 
-  function startSession(stages: readonly Stage[]) {
+  function startWorkout(stages: readonly Stage[]) {
     if (settings.hasSounds) {
       void unlockSounds();
     }
 
-    setSessionStages(stages);
+    setSession(startSession(crypto.randomUUID(), stages, Date.now()));
   }
 
   function closeSettings() {
@@ -36,10 +37,10 @@ export function App() {
       <main className={styles.main}>
         {isSessionActive ? (
           <SessionPage
-            stages={sessionStages}
+            initialState={session}
             hasSounds={settings.hasSounds}
             onChangeSounds={(hasSounds) => changeSettings({ hasSounds })}
-            onClose={() => setSessionStages(undefined)}
+            onClose={() => setSession(undefined)}
           />
         ) : (
           <StartPage
@@ -49,7 +50,7 @@ export function App() {
             settings={settings}
             onChangeSelection={changeSelection}
             onChangeSettings={changeSettings}
-            onStart={startSession}
+            onStart={startWorkout}
           />
         )}
       </main>

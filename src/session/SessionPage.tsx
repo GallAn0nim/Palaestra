@@ -9,24 +9,31 @@ import { describeStage } from './describeStage';
 import { EndQuestion } from './EndQuestion';
 import { formatClock } from './formatClock';
 import styles from './SessionPage.module.css';
-import { getCurrentRepetition, getCurrentStage, getElapsedSeconds, summarize } from './sessionReducer';
+import {
+  getCurrentRepetition,
+  getCurrentStage,
+  getElapsedSeconds,
+  type SessionState,
+  summarize,
+} from './sessionReducer';
 import { unlockSounds } from './sounds';
 import { StageQueue } from './StageQueue';
 import { SummaryPage } from './SummaryPage';
-import type { Stage } from './types';
 import { useSession } from './useSession';
 import { useWakeLock } from './useWakeLock';
 
 type SessionPageProps = {
-  stages: readonly Stage[];
+  /** A new session or a resumed one. */
+  initialState: SessionState;
   hasSounds: boolean;
   onChangeSounds: (hasSounds: boolean) => void;
   onClose: () => void;
 };
 
-export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
+export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
   const { language, texts } = useLanguage();
-  const { state, remainingSeconds, send } = useSession(stages, hasSounds);
+  const { state, remainingSeconds, send } = useSession(initialState, hasSounds);
+  const { stages } = state;
   const headingRef = useScreenHeading();
   const isPaused = state.status === 'paused';
   const cannotKeepScreenOn = useWakeLock(state.status === 'running');
@@ -94,7 +101,7 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
   const clockSeconds = remainingSeconds ?? Math.floor(getElapsedSeconds(state));
   const repetition = getCurrentRepetition(state);
   const totalCount = stages.filter(isExerciseStage).length;
-  const finishedCount = stages.slice(0, state.outcomes.length).filter(isExerciseStage).length;
+  const finishedCount = stages.slice(0, state.finishedStages.length).filter(isExerciseStage).length;
   const progressLabel = isExercise ? texts.session.currentStage : texts.session.nextStage;
 
   return (
@@ -161,7 +168,7 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
             </h2>
             {cue}
           </section>
-          <StageQueue remainingStages={stages.slice(state.outcomes.length)} />
+          <StageQueue remainingStages={stages.slice(state.finishedStages.length)} />
         </div>
       </div>
       {endQuestion !== undefined && <EndQuestion onContinue={continueSession} onEnd={() => send('end')} />}
