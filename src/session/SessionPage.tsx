@@ -166,6 +166,16 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
           {repetition !== undefined && (
             <p className={styles.repetition}>{texts.session.repetition(repetition.number, repetition.total)}</p>
           )}
+          {setBeforeRest !== undefined && earlierWorkouts !== undefined && (
+            <div className={styles.reps}>
+              <SetRepPicker
+                countedSet={setBeforeRest}
+                session={state}
+                earlierWorkouts={earlierWorkouts}
+                onRecord={recordReps}
+              />
+            </div>
+          )}
           <div className={styles.controls}>
             <Button onClick={togglePause}>
               <Icon name={isPaused ? 'play' : 'pause'} />
@@ -180,16 +190,6 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
               </Button>
             )}
           </div>
-          {setBeforeRest !== undefined && earlierWorkouts !== undefined && (
-            <div className={styles.reps}>
-              <SetRepPicker
-                countedSet={setBeforeRest}
-                session={state}
-                earlierWorkouts={earlierWorkouts}
-                onRecord={recordReps}
-              />
-            </div>
-          )}
         </section>
         <div className={styles.side}>
           <section className={styles.cue} aria-labelledby="cue-title">
