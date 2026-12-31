@@ -1,0 +1,41 @@
+.section {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-field);
+}
+
+.text {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.success,
+.problem {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  font-size: var(--font-size-label);
+}
+
+.success {
+  background: var(--color-accent-surface);
+  color: var(--color-accent);
+}
+
+.problem {
+  background: var(--color-attention-surface);
+  color: var(--color-attention);
+}

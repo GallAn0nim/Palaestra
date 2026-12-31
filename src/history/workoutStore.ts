@@ -1,5 +1,6 @@
 import { type DBSchema, type IDBPDatabase, openDB } from 'idb';
 import { parseWorkout } from './parseWorkout';
+import { protectStorage } from './protectStorage';
 import type { Workout } from './workout';
 
 const DATABASE_NAME = 'palaestra';
@@ -21,6 +22,7 @@ export async function saveWorkout(workout: Workout): Promise<void> {
   const database = await connect();
   await database.put('workouts', workout);
   notifyAboutChange();
+  void protectStorage();
 }
 
 /** From the oldest day to the newest. Records that cannot be read are left out, but stay in the database. */
@@ -39,6 +41,7 @@ export async function addMissingWorkouts(workouts: readonly Workout[]): Promise<
   const missing = workouts.filter(({ id }) => !existingIds.has(id));
   await Promise.all([...missing.map((workout) => transaction.store.add(workout)), transaction.done]);
   notifyAboutChange();
+  void protectStorage();
 
   return missing.length;
 }

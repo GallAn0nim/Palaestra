@@ -104,9 +104,36 @@ export const pl = {
     summaryTitle: 'Powtórzenia',
     notRecorded: 'Nie zapisano',
   },
+  backup: {
+    title: 'Twoje dane',
+    location: 'Historia treningów jest tylko w tej przeglądarce, na tym urządzeniu.',
+    howTo: 'Aby ją przenieść lub zabezpieczyć, zapisz tu plik kopii i zaimportuj go na drugim urządzeniu.',
+    protected: 'Przeglądarka chroni te dane przed automatycznym usunięciem.',
+    notProtected: 'Przeglądarka może usunąć te dane, gdy zabraknie miejsca, dlatego regularnie zapisuj kopię.',
+    save: 'Zapisz kopię',
+    share: 'Udostępnij kopię',
+    import: 'Importuj kopię',
+    importing: 'Importuję…',
+    chooseFile: 'Plik kopii',
+    empty: 'Nie ma jeszcze żadnych treningów, więc nie ma czego kopiować.',
+    unreadable: 'Przeglądarka nie daje dostępu do historii, więc nie można teraz zrobić kopii. Odśwież stronę.',
+    shareFailed: 'Udostępnianie się nie udało. Zapisz kopię do pliku.',
+    imported: (addedCount: number, existingCount: number) =>
+      `Import zakończony. Dodane: ${addedCount}. Były już wcześniej: ${existingCount}.`,
+    refusals: {
+      tooLarge: 'Ten plik ma ponad 20 MB, więc nie jest kopią z Palaestry. Wybierz inny plik.',
+      notBackup: 'To nie jest kopia z Palaestry. Wybierz plik o nazwie takiej jak palaestra-2027-01-15.json.',
+      newerVersion:
+        'Tę kopię zrobiła nowsza wersja Palaestry. Zaktualizuj aplikację na tym urządzeniu i spróbuj ponownie.',
+      damaged: 'Ta kopia jest uszkodzona, więc nic nie zostało zaimportowane. Zrób nową na drugim urządzeniu.',
+      storageFailed:
+        'Przeglądarka nie zapisała treningów, więc nic nie zostało zaimportowane. Zwolnij miejsce i spróbuj ponownie.',
+    },
+  },
   saveFailure: {
     message: 'Przeglądarka nie zapisała treningu. Zwolnij miejsce na urządzeniu i spróbuj ponownie.',
     retry: 'Spróbuj ponownie',
+    saveToFile: 'Zapisz do pliku',
   },
   unfinishedSession: {
     title: 'Niedokończony trening',

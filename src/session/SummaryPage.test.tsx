@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { importBackup } from '@/backup/backupFile';
+import { saveFile } from '@/backup/saveFile';
 import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
 import { readSnapshot } from '@/history/sessionSnapshot';
 import { deleteWorkout, getAllWorkouts } from '@/history/workoutStore';
@@ -11,6 +13,7 @@ import { SessionPage } from './SessionPage';
 import { startSession } from './sessionReducer';
 
 vi.mock('./sounds');
+vi.mock('@/backup/saveFile');
 
 const SESSION_ID = 'a3bb189e-8bf9-4f1c-9d5a-6f0f1b2c3d4e';
 const onClose = vi.fn();
@@ -87,6 +90,19 @@ test('keeps the workout when the browser refuses to store it, and saves it on th
   expect(await screen.findByText('The workout is saved on this device.')).toBeVisible();
   expect(await getAllWorkouts()).toHaveLength(1);
   expect(readSnapshot()).toBeUndefined();
+});
+
+test('saves a workout that the browser does not store to a file, which can be imported', async () => {
+  const put = refuseToStore();
+  openSession(['push']);
+  await press('End set', 'End', 'End workout');
+  await screen.findByRole('alert');
+  await press('Save to file');
+
+  const file = vi.mocked(saveFile).mock.lastCall?.[0];
+  put.mockRestore();
+  expect(file && (await importBackup(file))).toMatchObject({ state: 'imported', addedCount: 1 });
+  expect(await getAllWorkouts()).toMatchObject([{ id: SESSION_ID, status: 'partial' }]);
 });
 
 test('gives back the workout that is still not saved when the summary is closed', async () => {

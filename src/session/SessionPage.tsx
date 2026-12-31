@@ -110,7 +110,7 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
         onRecordReps={recordReps}
         saving={saving}
         onRetrySaving={retry}
-        onClose={() => onClose(saving === 'failed' ? state : undefined)}
+        onClose={() => onClose(saving.state === 'failed' ? state : undefined)}
       />
     );
   }

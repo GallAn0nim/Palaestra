@@ -61,7 +61,7 @@ export function UnfinishedSession({ session, onResume, onClose }: UnfinishedSess
         {texts.unfinishedSession.startedAt(formatDateAndTime(new Date(session.startedAt), language))}
       </p>
       <p className={styles.detail}>{texts.unfinishedSession.done(doneCount, totalCount)}</p>
-      {saving === 'failed' && <SaveFailure onRetry={() => void save()} />}
+      {saving === 'failed' && workout !== undefined && <SaveFailure workout={workout} onRetry={() => void save()} />}
       <div className={styles.actions}>
         {canResume && (
           <Button variant="primary" disabled={isSaving} onClick={onResume}>

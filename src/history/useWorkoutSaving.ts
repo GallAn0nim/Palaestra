@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { SessionState } from '@/session/sessionReducer';
 import { createWorkout } from './createWorkout';
 import { removeSnapshot } from './sessionSnapshot';
+import type { Workout } from './workout';
 import { saveWorkout } from './workoutStore';
 
-export type SavingProgress = 'saving' | 'saved' | 'failed' | 'nothingToSave';
+export type SavingProgress = { state: 'saving' | 'saved' | 'nothingToSave' } | { state: 'failed'; workout: Workout };
 
 /** Saves the session as soon as it is finished, and again after every later change. */
 export function useWorkoutSaving(session: SessionState) {
-  const [progress, setProgress] = useState<SavingProgress>('saving');
+  const [progress, setProgress] = useState<SavingProgress>({ state: 'saving' });
   const latestSaving = useRef(0);
 
   async function save(finished: SessionState) {
@@ -20,7 +21,7 @@ export function useWorkoutSaving(session: SessionState) {
       return;
     }
 
-    if (result !== 'failed') {
+    if (result.state !== 'failed') {
       removeSnapshot(finished.id);
     }
 
@@ -34,7 +35,7 @@ export function useWorkoutSaving(session: SessionState) {
   }, [session]);
 
   function retry() {
-    setProgress('saving');
+    setProgress({ state: 'saving' });
     void save(session);
   }
 
@@ -45,14 +46,14 @@ async function keepWorkout(session: SessionState): Promise<SavingProgress> {
   const workout = createWorkout(session);
 
   if (workout === undefined) {
-    return 'nothingToSave';
+    return { state: 'nothingToSave' };
   }
 
   try {
     await saveWorkout(workout);
 
-    return 'saved';
+    return { state: 'saved' };
   } catch {
-    return 'failed';
+    return { state: 'failed', workout };
   }
 }

@@ -55,10 +55,10 @@ export function SummaryPage({
       {earlierWorkouts !== undefined && (
         <RecordedReps session={session} earlierWorkouts={earlierWorkouts} onRecord={onRecordReps} />
       )}
-      {saving === 'failed' ? (
-        <SaveFailure onRetry={onRetrySaving} />
+      {saving.state === 'failed' ? (
+        <SaveFailure workout={saving.workout} onRetry={onRetrySaving} />
       ) : (
-        <output className={styles.saving}>{texts.summary[saving]}</output>
+        <output className={styles.saving}>{texts.summary[saving.state]}</output>
       )}
       <Button variant="primary" onClick={onClose}>
         {texts.summary.close}
