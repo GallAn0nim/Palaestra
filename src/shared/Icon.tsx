@@ -10,6 +10,7 @@ const ICON_SHAPES = {
       <path d="M12 11v5M12 8v.01" />
     </>
   ),
+  forward: <path d="m9 6 6 6-6 6" />,
   logo: <path d="M4 9l8-5 8 5zM6 12v6M12 12v6M18 12v6M4 21h16" />,
   pause: <path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor" stroke="none" />,
   play: <path d="M8 5v14l11-7z" fill="currentColor" stroke="none" />,

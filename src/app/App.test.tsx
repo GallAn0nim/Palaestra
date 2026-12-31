@@ -5,6 +5,7 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { App } from './App';
 
 beforeEach(() => {
+  window.location.hash = '';
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
 });
 
@@ -13,7 +14,7 @@ afterEach(() => {
 });
 
 function openApp() {
-  render(
+  return render(
     <LanguageProvider>
       <App />
     </LanguageProvider>,
@@ -77,4 +78,41 @@ test('offers a workout that could not be saved instead of the start page', async
   await press('Back to the plan');
 
   expect(screen.getByRole('heading', { level: 1, name: 'Unfinished workout' })).toBeVisible();
+});
+
+test('leads to the statistics and back to training', async () => {
+  openApp();
+  await userEvent.click(screen.getByRole('link', { name: 'Statistics' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Your statistics' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Statistics' })).toHaveAttribute('aria-current', 'page');
+
+  await userEvent.click(screen.getByRole('link', { name: 'Training' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
+});
+
+test('keeps a session on the screen when the address changes, and leads back to training after it', async () => {
+  openApp();
+  await press('Start workout');
+  window.location.hash = '#/statistics';
+  await press('Skip countdown');
+  expect(screen.getByRole('button', { name: 'End set' })).toBeVisible();
+
+  await press('End');
+  await press('End workout');
+  await press('Back to the plan');
+  expect(screen.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
+});
+
+test('offers an unfinished workout before the statistics, without a way around it', async () => {
+  const { unmount } = openApp();
+  await press('Start workout');
+  unmount();
+  window.location.hash = '#/statistics';
+  openApp();
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Unfinished workout' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Statistics' })).not.toBeInTheDocument();
+
+  await press('Discard');
+  expect(screen.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
 });

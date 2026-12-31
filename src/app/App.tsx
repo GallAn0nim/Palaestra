@@ -6,14 +6,18 @@ import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
 import { SettingsDialog } from '@/settings/SettingsDialog';
 import { useSettings } from '@/settings/useSettings';
+import { replaceHash, useHash } from '@/shared/useHash';
+import { StatisticsPage } from '@/statistics/StatisticsPage';
 import { StartPage } from '@/training/StartPage';
 import { useSelection } from '@/training/useSelection';
 import styles from './App.module.css';
 import { Header } from './Header';
+import { getPage, PAGE_HASHES } from './pages';
 
 export function App() {
   const { settings, changeSettings, restoreDefaults } = useSettings();
   const { selected, changeSelection } = useSelection();
+  const page = getPage(useHash());
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
   const [settingsClosedCount, setSettingsClosedCount] = useState(0);
   const [session, setSession] = useState<SessionState>();
@@ -28,7 +32,9 @@ export function App() {
     setSession(opened);
   }
 
+  /** Back may have changed the address during the session, but the way out always leads to training. */
   function closeSession(unsaved?: SessionState) {
+    replaceHash(PAGE_HASHES.training);
     setSession(undefined);
     setUnfinished(unsaved);
   }
@@ -41,7 +47,9 @@ export function App() {
   return (
     <>
       {/* A session needs the whole height of a phone, and has no settings to open. */}
-      {session === undefined && <Header onOpenSettings={() => setAreSettingsOpen(true)} />}
+      {session === undefined && (
+        <Header page={unfinished === undefined ? page : undefined} onOpenSettings={() => setAreSettingsOpen(true)} />
+      )}
       <main className={styles.main}>
         {session !== undefined && (
           <SessionPage
@@ -56,10 +64,11 @@ export function App() {
           <UnfinishedSession
             session={unfinished}
             onResume={() => openSession(unfinished)}
-            onClose={() => setUnfinished(undefined)}
+            onClose={() => closeSession()}
           />
         )}
-        {session === undefined && unfinished === undefined && (
+        {session === undefined && unfinished === undefined && page === 'statistics' && <StatisticsPage />}
+        {session === undefined && unfinished === undefined && page === 'training' && (
           <StartPage
             // A wrong number left in the plan is replaced by the value chosen in the settings.
             key={settingsClosedCount}

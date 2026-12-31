@@ -1,0 +1,107 @@
+.calendar {
+  min-width: 0;
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-compact);
+}
+
+.title::first-letter {
+  text-transform: uppercase;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.weekday {
+  padding: var(--space-1) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: normal;
+}
+
+.cell {
+  padding: 0;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 3rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  line-height: var(--line-height-compact);
+  cursor: pointer;
+}
+
+.day:hover:not(:disabled) {
+  background: var(--color-panel-raised);
+}
+
+.day:focus-visible {
+  outline-offset: -2px;
+}
+
+.day:disabled {
+  color: var(--color-text-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cell[aria-selected='true'] .day {
+  border-color: var(--color-accent);
+  background: var(--color-accent-surface);
+}
+
+.number {
+  min-width: 1.75rem;
+  border-radius: var(--radius-pill);
+}
+
+.day[aria-current='date'] .number {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.marks {
+  display: flex;
+  gap: var(--space-1);
+  height: 0.625rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}

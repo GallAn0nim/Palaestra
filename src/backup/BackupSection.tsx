@@ -1,20 +1,20 @@
-import { type ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isStorageProtected } from '@/history/protectStorage';
 import { useWorkouts } from '@/history/useWorkouts';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
-import { createBackupFile, importBackup, type ImportResult } from './backupFile';
+import { createBackupFile } from './backupFile';
 import styles from './BackupSection.module.css';
+import { ImportButton, type ImportProgress } from './ImportButton';
 import { saveFile } from './saveFile';
 import { canShareFile, shareFile } from './shareFile';
 
-type Activity = { state: 'none' } | { state: 'importing' } | { state: 'shareFailed' } | ImportResult;
+type Activity = { state: 'none' } | { state: 'shareFailed' } | ImportProgress;
 
 export function BackupSection() {
   const { texts } = useLanguage();
   const history = useWorkouts();
   const isProtected = useStorageProtection();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [activity, setActivity] = useState<Activity>({ state: 'none' });
   const workouts = history.state === 'ready' ? history.workouts : [];
   const [canShare] = useState(canShareBackups);
@@ -32,20 +32,6 @@ export function BackupSection() {
     if ((await shareFile(createBackupFile(workouts, new Date()))) === 'failed') {
       setActivity({ state: 'shareFailed' });
     }
-  }
-
-  async function importChosenFile(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target;
-    const file = input.files?.[0];
-
-    if (file === undefined) {
-      return;
-    }
-
-    setActivity({ state: 'importing' });
-    setActivity(await importBackup(file));
-    // Without this, choosing the same file again would not be reported.
-    input.value = '';
   }
 
   return (
@@ -68,17 +54,7 @@ export function BackupSection() {
             {texts.backup.share}
           </Button>
         )}
-        <Button disabled={isImporting} onClick={() => fileInputRef.current?.click()}>
-          {isImporting ? texts.backup.importing : texts.backup.import}
-        </Button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".json,application/json"
-          aria-label={texts.backup.chooseFile}
-          hidden
-          onChange={(event) => void importChosenFile(event)}
-        />
+        <ImportButton isImporting={isImporting} onProgress={setActivity} />
       </div>
       {history.state === 'ready' && workouts.length === 0 && <p className={styles.text}>{texts.backup.empty}</p>}
       {history.state === 'failed' && <p className={styles.problem}>{texts.backup.unreadable}</p>}

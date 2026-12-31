@@ -1,0 +1,17 @@
+.mark {
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+.strength {
+  fill: var(--color-strength);
+}
+
+.mobility {
+  fill: var(--color-mobility);
+}
+
+.cardio {
+  fill: var(--color-cardio);
+}

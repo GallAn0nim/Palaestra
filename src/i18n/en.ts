@@ -5,7 +5,10 @@ export const en: Dictionary = {
   exerciseCount: (count) =>
     `${formatNumber(count, 'en')} ${selectPlural(count, 'en', { one: 'exercise', other: 'exercises' })}`,
   stageCount: (count) => `${formatNumber(count, 'en')} ${selectPlural(count, 'en', { one: 'stage', other: 'stages' })}`,
+  workoutCount: (count) =>
+    `${formatNumber(count, 'en')} ${selectPlural(count, 'en', { one: 'workout', other: 'workouts' })}`,
   length: {
+    times: (count) => `${count}×`,
     sets: (count) => `${count} ${selectPlural(count, 'en', { one: 'set', other: 'sets' })}`,
     seconds: (seconds) => `${seconds} s`,
     minutes: (minutes) => `${minutes} min`,
@@ -15,6 +18,8 @@ export const en: Dictionary = {
   header: {
     tagline: 'Home workouts',
     openSettings: 'Settings',
+    navigation: 'Pages',
+    pages: { training: 'Training', statistics: 'Statistics' },
   },
   start: {
     title: 'Your workout.',
@@ -145,6 +150,30 @@ export const en: Dictionary = {
       keep: 'Keep',
       confirm: 'Discard workout',
     },
+  },
+  statistics: {
+    title: 'Your statistics',
+    loading: 'Reading the history…',
+    unreadable: 'The browser does not give access to the history of workouts, so it cannot be shown now.',
+    retry: 'Try again',
+    empty: 'There are no workouts yet. When you finish one, you will see it here in the calendar and the statistics.',
+    startTraining: 'Go to training',
+    chooseDay: 'Choose a day to see its details.',
+  },
+  calendar: {
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    currentMonth: 'Today',
+    legend: 'Marks',
+    noWorkouts: 'no workouts',
+  },
+  day: {
+    empty: 'There is no workout on this day.',
+    workout: 'Workout',
+    workoutAt: (time) => `Workout at ${time}`,
+    statuses: { complete: 'complete', partial: 'partial' },
+    manual: 'added by hand',
+    skipped: (stages) => `skipped: ${stages}`,
   },
   settings: {
     title: 'Settings',

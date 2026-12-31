@@ -5,7 +5,10 @@ export const pl = {
     `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'ćwiczenie', few: 'ćwiczenia', other: 'ćwiczeń' })}`,
   stageCount: (count: number) =>
     `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'etap', few: 'etapy', other: 'etapów' })}`,
+  workoutCount: (count: number) =>
+    `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'trening', few: 'treningi', other: 'treningów' })}`,
   length: {
+    times: (count: number) => `${count}×`,
     sets: (count: number) => `${count} ${selectPlural(count, 'pl', { one: 'seria', few: 'serie', other: 'serii' })}`,
     seconds: (seconds: number) => `${seconds} s`,
     minutes: (minutes: number) => `${minutes} min`,
@@ -15,6 +18,8 @@ export const pl = {
   header: {
     tagline: 'Trening w domu',
     openSettings: 'Ustawienia',
+    navigation: 'Strony',
+    pages: { training: 'Trening', statistics: 'Statystyki' },
   },
   start: {
     title: 'Twój trening.',
@@ -149,6 +154,30 @@ export const pl = {
       keep: 'Zostaw',
       confirm: 'Odrzuć trening',
     },
+  },
+  statistics: {
+    title: 'Twoje statystyki',
+    loading: 'Wczytuję historię…',
+    unreadable: 'Przeglądarka nie daje dostępu do historii treningów, więc nie można jej teraz pokazać.',
+    retry: 'Spróbuj ponownie',
+    empty: 'Nie ma jeszcze żadnych treningów. Gdy jakiś zakończysz, zobaczysz go tutaj w kalendarzu i statystykach.',
+    startTraining: 'Przejdź do treningu',
+    chooseDay: 'Wybierz dzień, aby zobaczyć jego szczegóły.',
+  },
+  calendar: {
+    previousMonth: 'Poprzedni miesiąc',
+    nextMonth: 'Następny miesiąc',
+    currentMonth: 'Dzisiaj',
+    legend: 'Oznaczenia',
+    noWorkouts: 'bez treningu',
+  },
+  day: {
+    empty: 'W tym dniu nie ma treningu.',
+    workout: 'Trening',
+    workoutAt: (time: string) => `Trening o ${time}`,
+    statuses: { complete: 'pełny', partial: 'częściowy' },
+    manual: 'dodany ręcznie',
+    skipped: (stages: string) => `pominięte: ${stages}`,
   },
   settings: {
     title: 'Ustawienia',
