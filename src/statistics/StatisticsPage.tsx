@@ -1,4 +1,5 @@
 import { useWorkouts } from '@/history/useWorkouts';
+import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { useScreenHeading } from '@/shared/useScreenHeading';
@@ -16,7 +17,12 @@ import { useToday } from './useToday';
 import { getStreaks, getWeekProgress } from './weeklyTargets';
 import { WeekPanel } from './WeekPanel';
 
-export function StatisticsPage() {
+type StatisticsPageProps = {
+  /** Fails when the browser refuses to delete the workout. */
+  onDelete: (workout: Workout) => Promise<void>;
+};
+
+export function StatisticsPage({ onDelete }: StatisticsPageProps) {
   const { texts } = useLanguage();
   const headingRef = useScreenHeading();
   const history = useWorkouts();
@@ -50,7 +56,11 @@ export function StatisticsPage() {
             {view.day === undefined ? (
               <p className={styles.hint}>{texts.statistics.chooseDay}</p>
             ) : (
-              <DayDetails day={view.day} workouts={history.workouts.filter(({ date }) => date === view.day)} />
+              <DayDetails
+                day={view.day}
+                workouts={history.workouts.filter(({ date }) => date === view.day)}
+                onDelete={onDelete}
+              />
             )}
             <MonthPanel month={view.month} totals={getMonthTotals(history.workouts, view.month)} />
           </div>

@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Workout } from '@/history/workout';
 import { formatTime } from '@/i18n/formatting';
@@ -14,10 +15,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function openDetails(workouts: Workout[]) {
+function openDetails(workouts: Workout[], onDelete: (workout: Workout) => Promise<void> = () => Promise.resolve()) {
   render(
     <LanguageProvider>
-      <DayDetails day="2027-01-12" workouts={workouts} />
+      <DayDetails day="2027-01-12" workouts={workouts} onDelete={onDelete} />
     </LanguageProvider>,
   );
 }
@@ -86,4 +87,24 @@ test('says that there was no training', () => {
   openDetails([]);
 
   expect(screen.getByText('There is no workout on this day.')).toBeVisible();
+});
+
+test('deletes only the chosen workout of the day', async () => {
+  const onDelete = vi.fn(() => Promise.resolve());
+  const morning = buildPushUps('2027-01-12', [12]);
+  const evening = { ...buildPushUps('2027-01-12', [10]), startedAt: '2027-01-12T17:30:00.000Z' };
+  openDetails([morning, evening], onDelete);
+  const eveningTime = formatTime(new Date(evening.startedAt), 'en');
+  await userEvent.click(screen.getByRole('button', { name: `Delete: Workout at ${eveningTime}` }));
+
+  expect(onDelete.mock.calls).toEqual([[evening]]);
+});
+
+test('keeps the workout and says so when deleting fails', async () => {
+  openDetails([buildPushUps('2027-01-12', [12])], () => Promise.reject(new DOMException('Denied', 'UnknownError')));
+  await userEvent.click(screen.getByRole('button', { name: /^Delete/ }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('did not delete the workout');
+  expect(screen.getByRole('article')).toBeVisible();
+  expect(screen.getByRole('button', { name: /^Delete/ })).toBeEnabled();
 });

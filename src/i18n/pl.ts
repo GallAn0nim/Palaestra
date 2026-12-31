@@ -215,6 +215,14 @@ export const pl = {
     statuses: { complete: 'pełny', partial: 'częściowy' },
     manual: 'dodany ręcznie',
     skipped: (stages: string) => `pominięte: ${stages}`,
+    delete: (workout: string) => `Usuń: ${workout}`,
+    deletingFailed: 'Przeglądarka nie usunęła treningu. Spróbuj ponownie.',
+  },
+  undo: {
+    deleted: (day: string) => `Usunięto trening: ${day}.`,
+    failed: 'Przeglądarka nie przywróciła treningu. Zwolnij miejsce na urządzeniu i spróbuj ponownie.',
+    undo: 'Cofnij',
+    close: 'Zamknij wiadomość',
   },
   settings: {
     title: 'Ustawienia',

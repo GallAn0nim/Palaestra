@@ -24,7 +24,7 @@ afterEach(() => {
 function openPage() {
   render(
     <LanguageProvider>
-      <StatisticsPage />
+      <StatisticsPage onDelete={({ id }) => deleteWorkout(id)} />
     </LanguageProvider>,
   );
 }

@@ -210,6 +210,14 @@ export const en: Dictionary = {
     statuses: { complete: 'complete', partial: 'partial' },
     manual: 'added by hand',
     skipped: (stages) => `skipped: ${stages}`,
+    delete: (workout) => `Delete: ${workout}`,
+    deletingFailed: 'The browser did not delete the workout. Try again.',
+  },
+  undo: {
+    deleted: (day) => `Workout deleted: ${day}.`,
+    failed: 'The browser did not bring the workout back. Free some space on the device and try again.',
+    undo: 'Undo',
+    close: 'Close message',
   },
   settings: {
     title: 'Settings',

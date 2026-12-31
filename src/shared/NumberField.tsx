@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useId, useState } from 'react';
 import styles from './NumberField.module.css';
+import { parseWithinRange } from './parseWithinRange';
 
 type NumberFieldProps = {
   label: string;
@@ -11,8 +12,6 @@ type NumberFieldProps = {
   rangeMessage: string;
   onChange: (value: number) => void;
 };
-
-const WHOLE_NUMBER = /^\d+$/;
 
 /** Reports a new value when the person leaves the field, so a half-typed number is never used. */
 export function NumberField({ label, hint, unit, value, min, max, rangeMessage, onChange }: NumberFieldProps) {
@@ -77,16 +76,4 @@ export function NumberField({ label, hint, unit, value, min, max, rangeMessage, 
       )}
     </div>
   );
-}
-
-function parseWithinRange(text: string, min: number, max: number): number | undefined {
-  const trimmed = text.trim();
-
-  if (!WHOLE_NUMBER.test(trimmed)) {
-    return undefined;
-  }
-
-  const number = Number(trimmed);
-
-  return number >= min && number <= max ? number : undefined;
 }

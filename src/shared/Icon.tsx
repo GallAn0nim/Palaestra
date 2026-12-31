@@ -4,6 +4,7 @@ import styles from './Icon.module.css';
 const ICON_SHAPES = {
   back: <path d="m15 6-6 6 6 6" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
+  delete: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />,
   details: (
     <>
       <circle cx="12" cy="12" r="9" />

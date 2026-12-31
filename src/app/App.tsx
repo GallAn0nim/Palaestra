@@ -8,6 +8,8 @@ import { SettingsDialog } from '@/settings/SettingsDialog';
 import { useSettings } from '@/settings/useSettings';
 import { replaceHash, useHash } from '@/shared/useHash';
 import { StatisticsPage } from '@/statistics/StatisticsPage';
+import { UndoMessage } from '@/statistics/UndoMessage';
+import { useDeletedWorkouts } from '@/statistics/useDeletedWorkouts';
 import { StartPage } from '@/training/StartPage';
 import { useSelection } from '@/training/useSelection';
 import styles from './App.module.css';
@@ -21,6 +23,7 @@ export function App() {
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
   const [settingsClosedCount, setSettingsClosedCount] = useState(0);
   const [session, setSession] = useState<SessionState>();
+  const { deletedWorkouts, removeWorkout, forgetWorkout, forgetAll } = useDeletedWorkouts();
   const [unfinished, setUnfinished] = useState(readSnapshot);
 
   function openSession(opened: SessionState) {
@@ -28,6 +31,7 @@ export function App() {
       void unlockSounds();
     }
 
+    forgetAll();
     setUnfinished(undefined);
     setSession(opened);
   }
@@ -67,7 +71,9 @@ export function App() {
             onClose={() => closeSession()}
           />
         )}
-        {session === undefined && unfinished === undefined && page === 'statistics' && <StatisticsPage />}
+        {session === undefined && unfinished === undefined && page === 'statistics' && (
+          <StatisticsPage onDelete={removeWorkout} />
+        )}
         {session === undefined && unfinished === undefined && page === 'training' && (
           <StartPage
             // A wrong number left in the plan is replaced by the value chosen in the settings.
@@ -80,6 +86,13 @@ export function App() {
           />
         )}
       </main>
+      {deletedWorkouts.length > 0 && (
+        <div className={`${styles.messages} ${page === 'training' ? styles.isAboveStartBar : ''}`}>
+          {deletedWorkouts.map((workout) => (
+            <UndoMessage key={workout.id} workout={workout} onClose={() => forgetWorkout(workout)} />
+          ))}
+        </div>
+      )}
       {areSettingsOpen && (
         <SettingsDialog
           settings={settings}
