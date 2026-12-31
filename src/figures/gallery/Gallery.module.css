@@ -1,0 +1,28 @@
+.gallery {
+  padding: var(--space-4);
+}
+
+.title {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-heading);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.item {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--figure-background);
+}
+
+.caption {
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

@@ -1,0 +1,76 @@
+.view {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shadow {
+  fill: var(--figure-shadow);
+}
+
+.equipment {
+  fill: var(--figure-equipment);
+  stroke: var(--figure-line);
+  stroke-linejoin: round;
+}
+
+.equipmentTop {
+  fill: var(--figure-equipment-top);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--figure-line);
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+.skin,
+.shirt,
+.shorts,
+.shoe,
+.sole,
+.hair,
+.line,
+.muscle {
+  fill: color-mix(in srgb, var(--tone), var(--figure-distance) calc(var(--shade) * 100%));
+}
+
+.skin {
+  --tone: var(--figure-skin);
+}
+
+.shirt {
+  --tone: var(--figure-shirt);
+}
+
+.shorts {
+  --tone: var(--figure-shorts);
+}
+
+.shoe {
+  --tone: var(--figure-shoe);
+}
+
+.sole {
+  --tone: var(--figure-sole);
+}
+
+.hair {
+  --tone: var(--figure-hair);
+}
+
+.line {
+  --tone: var(--figure-line);
+}
+
+.muscle {
+  --tone: var(--figure-muscle);
+
+  opacity: 0.92;
+}
+
+.light {
+  fill: var(--figure-light);
+  opacity: calc(0.3 * (1 - var(--shade)));
+}

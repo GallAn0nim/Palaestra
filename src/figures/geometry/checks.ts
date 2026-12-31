@@ -122,7 +122,7 @@ function findPartsUnderFloor(skeleton: Skeleton): string[] {
     .map(({ name, point, radius }) => `${name} is ${(radius - point[1]).toFixed(1)} cm under the floor`);
 }
 
-function getOuterPoints({ pelvis, waist, chest, head, arms, legs }: Skeleton) {
+export function getOuterPoints({ pelvis, waist, chest, head, arms, legs }: Skeleton) {
   const points: { name: string; point: Vector; radius: number }[] = [
     { name: 'pelvis', point: pelvis, radius: THICKNESS.hip },
     { name: 'waist', point: waist, radius: THICKNESS.waist },

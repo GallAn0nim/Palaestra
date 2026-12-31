@@ -4,8 +4,25 @@ import { cross, dot, getDistance, move, normalize, squareTo, subtract, type Vect
 
 export type TrunkFrame = { up: Vector; right: Vector; front: Vector };
 
-export type Arm = { shoulder: Vector; elbow: Vector; wrist: Vector; hand: Vector; palm: Vector };
-export type Leg = { hip: Vector; knee: Vector; ankle: Vector; foot: Vector; instep: Vector };
+export type Arm = {
+  shoulder: Vector;
+  elbow: Vector;
+  wrist: Vector;
+  hand: Vector;
+  palm: Vector;
+  /** Where the elbow points: the side of the triceps. */
+  back: Vector;
+};
+
+export type Leg = {
+  hip: Vector;
+  knee: Vector;
+  ankle: Vector;
+  foot: Vector;
+  instep: Vector;
+  /** Where the knee points: the side of the front of the thigh. */
+  front: Vector;
+};
 
 export type Skeleton = {
   pelvis: Vector;
@@ -34,19 +51,19 @@ export function buildSkeleton(pose: Pose): Skeleton {
   function buildArm(target: ArmTarget, direction: 1 | -1): Arm {
     const middle = move(chest, upperTrunk.up, BODY.shoulderAboveChest);
     const shoulder = move(middle, upperTrunk.right, direction * BODY.shoulderHalfWidth);
-    const { joint, end } = bendLimb(shoulder, target.wrist, target.elbow, BODY.upperArm, BODY.forearm);
+    const { joint, end, side } = bendLimb(shoulder, target.wrist, target.elbow, BODY.upperArm, BODY.forearm);
     const hand = normalize(target.hand);
 
-    return { shoulder, elbow: joint, wrist: end, hand, palm: squareTo(hand, target.palm) };
+    return { shoulder, elbow: joint, wrist: end, hand, palm: squareTo(hand, target.palm), back: side };
   }
 
   function buildLeg(target: LegTarget, direction: 1 | -1): Leg {
     const middle = move(pose.pelvis, lowerTrunk.up, -BODY.hipBelowPelvis);
     const hip = move(middle, lowerTrunk.right, direction * BODY.hipHalfWidth);
-    const { joint, end } = bendLimb(hip, target.ankle, target.knee, BODY.thigh, BODY.shin);
+    const { joint, end, side } = bendLimb(hip, target.ankle, target.knee, BODY.thigh, BODY.shin);
     const foot = normalize(target.foot);
 
-    return { hip, knee: joint, ankle: end, foot, instep: squareTo(foot, target.instep) };
+    return { hip, knee: joint, ankle: end, foot, instep: squareTo(foot, target.instep), front: side };
   }
 
   return {
@@ -81,6 +98,7 @@ function bendLimb(start: Vector, target: Vector, pole: Vector, upperLength: numb
   return {
     joint: move(move(start, direction, along), side, aside),
     end: move(start, direction, distance),
+    side,
   };
 }
 

@@ -46,7 +46,7 @@ export const push: Figure = {
   hands: 'flat',
   views: [
     { name: 'side', angle: { turn: 0, rise: 5 } },
-    { name: 'threeQuarterFront', angle: { turn: 48, rise: 22 } },
+    { name: 'threeQuarterFront', angle: { turn: 54, rise: 13 } },
   ],
   areas: ['chest', 'triceps', 'frontShoulders'],
 };

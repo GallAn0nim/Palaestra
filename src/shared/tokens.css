@@ -20,6 +20,22 @@
   --color-attention-surface: #3a3123;
   --color-on-attention: #251b0f;
   --color-backdrop: #070c09cf;
+
+  --figure-background: radial-gradient(ellipse at 50% 35%, #2a402d, #17251c 72%);
+  --figure-distance: #17251c;
+  --figure-shadow: #0c130e8c;
+  --figure-line: #14211a;
+  --figure-skin: #ced8c9;
+  --figure-hair: #526256;
+  --figure-shirt: #5c7a62;
+  --figure-shorts: #3e5246;
+  --figure-shoe: #e8eee2;
+  --figure-sole: #93a294;
+  --figure-light: #fff;
+  --figure-muscle: #c3ef79;
+  --figure-equipment: #3a4a3f;
+  --figure-equipment-top: #4b5e51;
+
   --shadow-raised: 0 25px 100px #0009;
 
   --space-1: 0.25rem;

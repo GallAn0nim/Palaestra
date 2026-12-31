@@ -18,6 +18,7 @@ export type AreaName =
   | 'forearms'
   | 'abdomen'
   | 'buttocks'
+  | 'buttock'
   | 'outerHip'
   | 'frontHip'
   | 'thighs'
