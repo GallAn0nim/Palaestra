@@ -2,12 +2,12 @@
 
 ## 1. Body and movement
 
-- [ ] 1.1 Implement the body model: bone lengths, inverse kinematics, poses, interpolation, projection, and the checks for lengths, joint range, contact and floor
+- [x] 1.1 Implement the body model: bone lengths, inverse kinematics, poses, interpolation, projection, and the checks for lengths, joint range, contact and floor
   - deps: —
   - files: src/figures/geometry/
   - spec: exercise-illustrations / Requirements: Believable body, Steady contact, Two matching views
   - accept: unit tests with a push-up and a squat cover "Constant proportions", "Joint range", "Push-up"; a deliberately wrong pose fails the checks
-- [ ] 1.2 Implement drawing: shaped limbs, trunk, head, hands, feet, clothing, light, depth, shadow, highlighted muscles, equipment, and the development-only gallery
+- [x] 1.2 Implement drawing: shaped limbs, trunk, head, hands, feet, clothing, light, depth, shadow, highlighted muscles, equipment, and the development-only gallery
   - deps: 1.1
   - files: src/figures/drawing/, src/figures/gallery/, src/shared/tokens.css, vite.config.ts
   - spec: exercise-illustrations / Requirements: Believable body, Highlighted muscles, Readable everywhere
@@ -15,12 +15,12 @@
 
 ## 2. Exercises
 
-- [ ] 2.1 Pose Push-ups, Squats and Hollow Hold, and compare them with the accepted sample
+- [x] 2.1 Pose Push-ups, Squats and Hollow Hold, and compare them with the accepted sample
   - deps: 1.2
   - files: src/figures/poses/push.ts, src/figures/poses/squat.ts, src/figures/poses/hollow.ts, src/figures/poses/index.ts, src/figures/poses/poses.test.ts
   - spec: exercise-illustrations / Requirements: Believable body, Steady contact, Highlighted muscles
   - accept: all geometry checks pass; Hollow Hold lies on its back; the gallery matches the style of `docs/reference/illustration-sample.png`
-- [ ] 2.2 Pose the remaining 11 exercises with their views, areas and equipment
+- [x] 2.2 Pose the remaining 11 exercises with their views, areas and equipment
   - deps: 2.1
   - files: src/figures/poses/
   - spec: exercise-illustrations / Requirements: Every exercise is illustrated, Correct side, Steady contact
@@ -28,12 +28,12 @@
 
 ## 3. Use in the application
 
-- [ ] 3.1 Add the still and the animated illustration components, with names of views, tips, areas and descriptions in both languages
+- [x] 3.1 Add the still and the animated illustration components, with names of views, tips, areas and descriptions in both languages
   - deps: 2.1
   - files: src/figures/ExercisePicture.tsx, src/figures/ExercisePicture.module.css, src/figures/ExerciseMotion.tsx, src/figures/ExerciseMotion.module.css, src/figures/ExerciseMotion.test.tsx, src/figures/texts.ts
   - spec: exercise-illustrations / Requirements: Movement, Animations turned off, Two matching views, Readable everywhere
   - accept: scenarios "Pause", "Squats without animation", "Screen reader", "Lowest point of a push-up"; nothing is scheduled while hidden or paused
-- [ ] 3.2 Show illustrations on the cards, in the details and in the session, including breaks and sides
+- [x] 3.2 Show illustrations on the cards, in the details and in the session, including breaks and sides
   - deps: 2.2, 3.1
   - files: src/training/, src/session/SessionPage.tsx, src/session/SessionPage.module.css, src/session/SessionPage.test.tsx, e2e/illustrations.spec.ts
   - spec: exercise-illustrations / Requirements: Every exercise is illustrated, Correct side, Movement, Highlighted muscles

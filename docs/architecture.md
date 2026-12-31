@@ -11,7 +11,7 @@ A static single-page application. Everything runs in the browser; there is no ba
 | History storage | IndexedDB through `idb` | One record per workout, transactions, no practical size limit, two tabs do not overwrite each other | `localStorage` for everything: one growing text, about 5 MB, last tab wins |
 | Settings, selection, unfinished session | `localStorage` | Small, and written synchronously, so it survives a tab being closed | IndexedDB: a write may not finish while the page closes |
 | Languages | Typed dictionaries, `Intl` for dates, numbers and plurals | Two languages and a fixed set of texts; a missing translation fails the build | i18next: more machinery than needed |
-| Illustrations | SVG drawn from one posed 3D body model | See "Illustrations" | See `exercise-illustrations/design.md` |
+| Illustrations | SVG drawn from one posed 3D body model | See "Illustrations" | See `openspec/changes/archive/2026-12-31-exercise-illustrations/design.md` |
 | Offline | `vite-plugin-pwa` | Generates the manifest and a correct precache | Hand-written service worker: easy to get cache updates wrong |
 | Hosting | GitHub Pages, published by GitHub Actions from `master` | The user's requirement; `master` is the release branch | A `gh-pages` branch: build output in git |
 | Tests | Vitest with Testing Library, Playwright | The user's default | — |
@@ -93,6 +93,11 @@ type StageResult = {
 
 ## Illustrations
 One 3D body with fixed bone lengths is posed per exercise by targets for pelvis, trunk, hands and feet. Inverse kinematics finds the elbows and knees. Every view is a projection of that same pose, so views cannot contradict each other and planted hands and feet do not slide. The result is drawn as layered SVG: shaped limbs, clothing, soft light, depth, highlighted muscles.
+
+- **Poses:** two-sided exercises are posed for the right side and mirrored for the left. A figure lists the hands, feet and knees that must stay in place, and the tests check that they reach their place and do not slide.
+- **Animation:** React renders the figure once; after that a frame changes only the SVG paths. The moment comes from the session clock, so a pause needs no extra state. Nothing is drawn while the page is hidden.
+- **Place in the session:** the picture stands above the countdown. During a rest that asks for repetitions it goes below the buttons, because both do not fit a phone.
+- **Gallery:** `src/figures/gallery/` shows all poses during development and is not part of the build.
 
 ## Testing strategy
 - **Unit (Vitest):** building stages, state machine, clock and catch-up rules, rep suggestions, statistics, backup validation and merge, bone lengths and joint limits of every pose.
