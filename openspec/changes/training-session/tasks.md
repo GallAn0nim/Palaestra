@@ -74,5 +74,6 @@
 
 ## Workflow follow-up
 
-- After the first release: switch the Pages source to "GitHub Actions" and check the public address.
+- Before the first release: make the repository public with `my-github make-public`, because GitHub Pages needs it on the free plan, and switch the Pages source to "GitHub Actions".
+- After the first release: check the public address.
 - On a real phone: check that the screen stays on for a whole rest and a timed hold.

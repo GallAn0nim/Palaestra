@@ -78,4 +78,4 @@ The draft's colours, radii and spacing become tokens in `src/shared/tokens.css`.
 - [GitHub Pages addresses are case-sensitive] → `base` must match the repository name exactly.
 
 ## Migration Plan
-First release: merge to `master`, set the Pages source to "GitHub Actions", check the public address. Rollback: revert on `master`; the previous version is published again.
+First release: make the repository public (it starts private), set the Pages source to "GitHub Actions", merge to `master`, check the public address. Rollback: revert on `master`; the previous version is published again.
