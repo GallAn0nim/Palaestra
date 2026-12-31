@@ -134,6 +134,9 @@ function drawHead({ skeleton, camera }: Scene): DrawnPart {
   const skull = [circle(at(3, -0.6), 8.7), circle(at(-1, 0.8), 7.6), circle(at(-6, 2.6), 5)];
   const nose = [circle(at(1, 7), 1.6), circle(at(-1.6, 8.8), 1.4)];
   const hair = [circle(at(7, -1.5), 7.4), circle(at(3.5, -4.5), 7.2), circle(at(-2, -6.2), 5)];
+  // The hair grows at the back of the head, so the face hides it when it is turned to the viewer.
+  const isFaceVisible = dot(face, camera.towards) > -0.1;
+  const visibleFace = [circle(at(-0.4, 3.2), 6.3), circle(at(-6, 2.6), 5)];
   // An eye or an ear is drawn only when its side of the head is turned to the viewer.
   const drawDetail = (center: Vector, facing: Vector, radius: number) =>
     dot(normalize(facing), camera.towards) > 0.2 ? drawCircle(circle(center, radius)) : '';
@@ -153,6 +156,7 @@ function drawHead({ skeleton, camera }: Scene): DrawnPart {
     details: [
       { name: 'light', tone: 'light', path: drawChain(skull.map(lightUp)) },
       { name: 'hair', tone: 'hair', path: drawChain(hair) },
+      { name: 'face', tone: 'skin', path: isFaceVisible ? drawChain(visibleFace) : '' },
       { name: 'ears', tone: 'skin', path: ears.join('') },
       { name: 'eyes', tone: 'line', path: eyes.join('') },
     ],

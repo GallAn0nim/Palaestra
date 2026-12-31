@@ -61,3 +61,7 @@ export type Figure = {
   areas: readonly AreaName[];
   equipment?: EquipmentName;
 };
+
+export function isHold({ movement }: Figure): boolean {
+  return movement.keyPoses.length === 1;
+}

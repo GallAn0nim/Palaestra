@@ -1,7 +1,7 @@
 import { FigureView } from '../drawing/FigureView';
 import { prepareFigure } from '../drawing/prepareFigure';
 import { FIGURES } from '../poses';
-import type { Figure } from '../poses/figure';
+import { type Figure, isHold } from '../poses/figure';
 import styles from './Gallery.module.css';
 
 const MOVEMENT_MOMENTS = [
@@ -30,7 +30,7 @@ export function Gallery() {
 
 function GalleryRow({ id, figure }: { id: string; figure: Figure }) {
   const { getMoment, views } = prepareFigure(figure, 'right');
-  const moments = figure.movement.keyPoses.length > 1 ? MOVEMENT_MOMENTS : HOLD_MOMENTS;
+  const moments = isHold(figure) ? HOLD_MOMENTS : MOVEMENT_MOMENTS;
 
   return (
     <div className={styles.row}>
