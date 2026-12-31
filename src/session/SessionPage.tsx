@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ExerciseMotion } from '@/figures/ExerciseMotion';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { Icon } from '@/shared/Icon';
@@ -20,11 +21,12 @@ import { useWakeLock } from './useWakeLock';
 type SessionPageProps = {
   stages: readonly Stage[];
   hasSounds: boolean;
+  hasAnimations: boolean;
   onChangeSounds: (hasSounds: boolean) => void;
   onClose: () => void;
 };
 
-export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
+export function SessionPage({ stages, hasSounds, hasAnimations, onChangeSounds, onClose }: SessionPageProps) {
   const { language, texts } = useLanguage();
   const { state, remainingSeconds, send } = useSession(stages, hasSounds);
   const headingRef = useScreenHeading();
@@ -91,6 +93,7 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
 
   const { phase, title, detail, cue, clockCaption, completeLabel } = describeStage(stage, language, texts);
   const isExercise = stage.kind === 'exercise';
+  const { exerciseId, side } = isExercise ? stage : stage.next;
   const clockSeconds = remainingSeconds ?? Math.floor(getElapsedSeconds(state));
   const repetition = getCurrentRepetition(state);
   const totalCount = stages.filter(isExerciseStage).length;
@@ -131,6 +134,19 @@ export function SessionPage({ stages, hasSounds, onChangeSounds, onClose }: Sess
               {title}
             </h1>
             <p className={styles.detail}>{detail}</p>
+          </div>
+          <div className={styles.illustration}>
+            <ExerciseMotion
+              exerciseId={exerciseId}
+              side={side}
+              clock={{
+                elapsedMilliseconds: state.stageMilliseconds,
+                measuredAt: state.measuredAt,
+                isRunning: state.status === 'running',
+              }}
+              hasAnimations={hasAnimations}
+              isNext={!isExercise}
+            />
           </div>
           <div className={styles.clock} role="timer">
             {formatClock(clockSeconds)}

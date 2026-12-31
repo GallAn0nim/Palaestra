@@ -33,12 +33,15 @@
 
 .positions {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
 }
 
 .position {
+  display: block;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
+  line-height: var(--line-height-compact);
 }
 
 .caption {
@@ -54,4 +57,19 @@
 
 .tip {
   color: var(--color-text-muted);
+}
+
+@media (max-width: 760px) {
+  .positions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Lower pictures leave room for the timer and the controls below them. */
+  .positions .picture {
+    aspect-ratio: 2;
+  }
+
+  .positions .picture svg {
+    height: 100%;
+  }
 }

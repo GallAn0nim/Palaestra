@@ -98,6 +98,10 @@
   color: var(--color-text-muted);
 }
 
+.illustration {
+  margin-top: var(--space-4);
+}
+
 .clock {
   margin-top: var(--space-6);
   color: var(--stage-color);
@@ -155,5 +159,19 @@
 @media (max-width: 760px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .illustration,
+  .clock,
+  .controls {
+    margin-top: var(--space-3);
+  }
+
+  .repetition {
+    margin-top: var(--space-1);
   }
 }

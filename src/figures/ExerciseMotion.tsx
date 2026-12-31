@@ -89,7 +89,7 @@ export function ExerciseMotion({
       <div ref={viewsRef} className={styles.views}>
         {views.map((view, viewIndex) => (
           <figure key={view.name} className={styles.view}>
-            <div className={styles.positions}>
+            <div className={showsBothEnds ? styles.positions : undefined}>
               {view.drawings.map((drawing, index) => (
                 <div key={positions[index] ?? 'current'}>
                   <div className={styles.picture}>

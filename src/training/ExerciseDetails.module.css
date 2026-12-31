@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-1) var(--space-4);
-  margin: 0;
+  margin: var(--space-4) 0 0;
 }
 
 .facts dt {

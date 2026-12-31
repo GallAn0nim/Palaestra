@@ -38,6 +38,7 @@ export function App() {
           <SessionPage
             stages={sessionStages}
             hasSounds={settings.hasSounds}
+            hasAnimations={settings.hasAnimations}
             onChangeSounds={(hasSounds) => changeSettings({ hasSounds })}
             onClose={() => setSessionStages(undefined)}
           />
