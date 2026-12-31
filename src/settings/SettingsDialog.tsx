@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BackupSection } from '@/backup/BackupSection';
 import { useLanguage } from '@/i18n/useLanguage';
+import { InstallSection } from '@/offline/InstallSection';
 import { Button } from '@/shared/Button';
 import { Dialog } from '@/shared/Dialog';
 import { Switch } from '@/shared/Switch';
@@ -83,6 +84,7 @@ export function SettingsDialog({ settings, onChange, onRestoreDefaults, onClose 
       </div>
       <LanguageChoice />
       <p className={styles.hint}>{texts.settings.hint}</p>
+      <InstallSection />
       <BackupSection />
     </Dialog>
   );

@@ -7,7 +7,8 @@ const DESKTOP = { width: 1280, height: 800 };
 
 export default defineConfig({
   testDir: 'e2e',
-  use: { baseURL: PREVIEW_URL },
+  // Stored files would hide requests from the tests; offline.spec.ts and update.spec.ts allow service workers.
+  use: { baseURL: PREVIEW_URL, serviceWorkers: 'block' },
   projects: [
     { name: 'chromium-phone', use: { browserName: 'chromium', viewport: PHONE } },
     { name: 'chromium-desktop', use: { browserName: 'chromium', viewport: DESKTOP } },

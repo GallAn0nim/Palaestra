@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { readSnapshot } from '@/history/sessionSnapshot';
 import { UnfinishedSession } from '@/history/UnfinishedSession';
 import type { Workout } from '@/history/workout';
+import { UpdateNotice } from '@/offline/UpdateNotice';
 import { SessionPage } from '@/session/SessionPage';
 import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
@@ -82,6 +83,7 @@ export function App() {
             onClose={() => closeSession()}
           />
         )}
+        {session === undefined && unfinished === undefined && <UpdateNotice />}
         {session === undefined && unfinished === undefined && page === 'statistics' && (
           <StatisticsPage onDelete={removeWorkout} />
         )}

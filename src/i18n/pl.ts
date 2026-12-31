@@ -247,6 +247,27 @@ export const pl = {
     undo: 'Cofnij',
     close: 'Zamknij wiadomość',
   },
+  update: {
+    ready: 'Nowa wersja Palaestry jest gotowa.',
+    load: 'Wczytaj nową wersję',
+  },
+  install: {
+    title: 'Instalacja',
+    benefit: 'Zainstalowana aplikacja otwiera się z ekranu głównego, w osobnym oknie, także bez internetu.',
+    install: 'Zainstaluj aplikację',
+    adding: 'Trwa instalacja…',
+    added: 'Palaestra jest zainstalowana. Znajdziesz ją wśród swoich aplikacji.',
+    general:
+      'Jeśli Twoja przeglądarka to umożliwia, wybierz w jej menu instalację aplikacji lub dodanie do ekranu głównego.',
+    exportFirst:
+      'Zainstalowana aplikacja nie widzi treningów zapisanych w Safari. Najpierw zapisz tu kopię zapasową, w części „Twoje dane”.',
+    appleSteps: [
+      'Otwórz menu „Udostępnij”. W nowszych wersjach Safari jest pod przyciskiem z trzema kropkami.',
+      'Wybierz „Do ekranu początkowego”.',
+      'Potwierdź przyciskiem „Dodaj”.',
+    ],
+    importAfter: 'W zainstalowanej aplikacji otwórz ustawienia i zaimportuj kopię.',
+  },
   settings: {
     title: 'Ustawienia',
     close: 'Zamknij ustawienia',

@@ -242,6 +242,26 @@ export const en: Dictionary = {
     undo: 'Undo',
     close: 'Close message',
   },
+  update: {
+    ready: 'A new version of Palaestra is ready.',
+    load: 'Load new version',
+  },
+  install: {
+    title: 'Installing',
+    benefit: 'The installed application opens from the home screen, in its own window, also without a connection.',
+    install: 'Install application',
+    adding: 'Installing…',
+    added: 'Palaestra is installed. You will find it among your applications.',
+    general: 'If your browser allows it, choose installing or adding to the home screen in its menu.',
+    exportFirst:
+      'The installed application does not see the workouts kept in Safari. Save a backup here first, under “Your data”.',
+    appleSteps: [
+      'Open the Share menu. In newer versions of Safari it is under the button with three dots.',
+      'Choose “Add to Home Screen”.',
+      'Confirm with “Add”.',
+    ],
+    importAfter: 'In the installed application, open the settings and import the backup.',
+  },
   settings: {
     title: 'Settings',
     close: 'Close settings',
