@@ -58,6 +58,27 @@ test.describe('deleting', () => {
   });
 });
 
+test('leaves the focus on the newer undo message when the older one disappears', async ({ page }) => {
+  await importWorkouts(page, [
+    { date: '2027-01-12', stages: [{ exerciseId: 'push', number: 1, result: 'done' }] },
+    { date: '2027-01-12', stages: [{ exerciseId: 'cat', number: 1, result: 'done' }] },
+  ]);
+  const undoButtons = page.getByRole('button', { name: 'Undo' });
+  await page.getByRole('button', { name: /^January 12, 2027/ }).click();
+  await page
+    .getByRole('button', { name: /^Delete/ })
+    .first()
+    .click();
+  await expect(undoButtons).toHaveCount(1);
+  await page.clock.fastForward(10_000);
+  await page.getByRole('button', { name: /^Delete/ }).click();
+  await expect(undoButtons).toHaveCount(2);
+  await page.clock.fastForward(6_000);
+
+  await expect(undoButtons).toHaveCount(1);
+  await expect(undoButtons).toBeFocused();
+});
+
 test.describe('adding by hand', () => {
   test('adds a run from yesterday to an empty history', async ({ page }) => {
     await page.goto('#/statistics');

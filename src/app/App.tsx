@@ -21,7 +21,6 @@ export function App() {
   const { settings, changeSettings, restoreDefaults } = useSettings();
   const { selected, changeSelection } = useSelection();
   const mainRef = useRef<HTMLElement>(null);
-  const messagesRef = useRef<HTMLDivElement>(null);
   const page = getPage(useHash());
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
   const [settingsClosedCount, setSettingsClosedCount] = useState(0);
@@ -46,9 +45,9 @@ export function App() {
     setUnfinished(unsaved);
   }
 
-  function closeUndoMessage(workout: Workout) {
+  function closeUndoMessage(workout: Workout, hadFocus: boolean) {
     // The focus goes back to the page instead of disappearing together with the message.
-    if (messagesRef.current?.contains(document.activeElement)) {
+    if (hadFocus) {
       mainRef.current?.focus({ preventScroll: true });
     }
 
@@ -99,9 +98,13 @@ export function App() {
         )}
       </main>
       {deletedWorkouts.length > 0 && (
-        <div ref={messagesRef} className={`${styles.messages} ${page === 'training' ? styles.isAboveStartBar : ''}`}>
+        <div className={`${styles.messages} ${page === 'training' ? styles.isAboveStartBar : ''}`}>
           {deletedWorkouts.map((workout) => (
-            <UndoMessage key={workout.id} workout={workout} onClose={() => closeUndoMessage(workout)} />
+            <UndoMessage
+              key={workout.id}
+              workout={workout}
+              onClose={(hadFocus) => closeUndoMessage(workout, hadFocus)}
+            />
           ))}
         </div>
       )}

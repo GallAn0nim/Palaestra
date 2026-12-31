@@ -11,15 +11,16 @@ import styles from './UndoMessage.module.css';
 type UndoMessageProps = {
   workout: Workout;
   /** Called when the workout is back, or when undoing is no longer offered. */
-  onClose: () => void;
+  onClose: (hadFocus: boolean) => void;
 };
 
 export function UndoMessage({ workout, onClose }: UndoMessageProps) {
   const { language, texts } = useLanguage();
   const messageId = useId();
+  const messageRef = useRef<HTMLDivElement>(null);
   const undoRef = useRef<HTMLButtonElement>(null);
   const [restoring, setRestoring] = useState<'notStarted' | 'running' | 'failed'>('notStarted');
-  const close = useEffectEvent(onClose);
+  const closeAfterTime = useEffectEvent(close);
 
   // The deleted workout had the focus, so without this the keyboard would start from the top of the page.
   useEffect(() => undoRef.current?.focus({ preventScroll: true }), []);
@@ -29,10 +30,14 @@ export function UndoMessage({ workout, onClose }: UndoMessageProps) {
       return;
     }
 
-    const timer = setTimeout(() => close(), UNDO_MILLISECONDS);
+    const timer = setTimeout(() => closeAfterTime(), UNDO_MILLISECONDS);
 
     return () => clearTimeout(timer);
   }, [restoring]);
+
+  function close() {
+    onClose(messageRef.current?.contains(document.activeElement) ?? false);
+  }
 
   // The button is not really disabled while it works, because that would take the focus away from it.
   async function restore() {
@@ -50,11 +55,11 @@ export function UndoMessage({ workout, onClose }: UndoMessageProps) {
       return;
     }
 
-    onClose();
+    close();
   }
 
   return (
-    <div className={styles.message}>
+    <div ref={messageRef} className={styles.message}>
       <output id={messageId} className={styles.text}>
         {restoring === 'failed' ? texts.undo.failed : texts.undo.deleted(formatDay(workout.date, language))}
       </output>
@@ -66,7 +71,7 @@ export function UndoMessage({ workout, onClose }: UndoMessageProps) {
       >
         {texts.undo.undo}
       </Button>
-      <IconButton icon="close" label={texts.undo.close} disabled={restoring === 'running'} onClick={onClose} />
+      <IconButton icon="close" label={texts.undo.close} disabled={restoring === 'running'} onClick={close} />
     </div>
   );
 }
