@@ -1,4 +1,4 @@
-import { type CSSProperties, type RefObject, useId } from 'react';
+import { type CSSProperties, useId } from 'react';
 import type { DrawnBlock } from './drawEquipment';
 import type { FigureDrawing, Tone } from './drawFigure';
 import styles from './FigureView.module.css';
@@ -9,8 +9,6 @@ type FigureViewProps = {
   equipment: readonly DrawnBlock[];
   frame: Frame;
   label: string;
-  /** Lets `paintFigure` change the picture without rendering it again. */
-  svgRef?: RefObject<SVGSVGElement | null>;
 };
 
 const TONE_STYLES: Record<Tone, string | undefined> = {
@@ -25,14 +23,14 @@ const TONE_STYLES: Record<Tone, string | undefined> = {
   muscle: styles.muscle,
 };
 
-export function FigureView({ drawing, equipment, frame, label, svgRef }: FigureViewProps) {
+/** `paintFigure` can later show another moment in the same picture. */
+export function FigureView({ drawing, equipment, frame, label }: FigureViewProps) {
   const id = useId();
   const parts = drawing.parts.toSorted((a, b) => a.depth - b.depth);
   const filters: Partial<Record<Tone, string>> = { light: `url(#${id}-light)`, muscle: `url(#${id}-muscle)` };
 
   return (
     <svg
-      ref={svgRef}
       className={styles.view}
       viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
       role="img"

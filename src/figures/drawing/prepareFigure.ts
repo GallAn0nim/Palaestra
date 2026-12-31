@@ -2,7 +2,7 @@ import { buildCamera, mirrorAngle } from '../geometry/camera';
 import { getPoseAt } from '../geometry/movement';
 import { mirrorPose } from '../geometry/pose';
 import { buildSkeleton, type Skeleton } from '../geometry/skeleton';
-import type { Figure, ViewName } from '../poses/figure';
+import type { Figure, View, ViewName } from '../poses/figure';
 import { type DrawnBlock, drawEquipment } from './drawEquipment';
 import { drawFigure, type FigureDrawing } from './drawFigure';
 import { fitFrame, type Frame } from './fitFrame';
@@ -18,7 +18,7 @@ export type PreparedView = {
 
 export type PreparedFigure = {
   getMoment: (phase: number) => Skeleton;
-  views: readonly PreparedView[];
+  views: readonly [PreparedView, PreparedView];
 };
 
 /** Moments of the cycle that decide how large the picture must be. */
@@ -36,19 +36,20 @@ export function prepareFigure(figure: Figure, side: TrainedSide): PreparedFigure
 
   const framedMoments = FRAMED_PHASES.map(getMoment);
 
-  return {
-    getMoment,
-    views: sided.views.map((view) => {
-      const camera = buildCamera(view.angle);
+  function prepareView(view: View): PreparedView {
+    const camera = buildCamera(view.angle);
 
-      return {
-        name: view.name,
-        frame: fitFrame(framedMoments, camera),
-        equipment: figure.equipment === undefined ? [] : drawEquipment(figure.equipment, side, camera),
-        draw: (moment) => drawFigure({ skeleton: moment, figure, view, camera, trainedSide: side }),
-      };
-    }),
-  };
+    return {
+      name: view.name,
+      frame: fitFrame(framedMoments, camera),
+      equipment: figure.equipment === undefined ? [] : drawEquipment(figure.equipment, side, camera),
+      draw: (moment) => drawFigure({ skeleton: moment, figure, view, camera, trainedSide: side }),
+    };
+  }
+
+  const [first, second] = sided.views;
+
+  return { getMoment, views: [prepareView(first), prepareView(second)] };
 }
 
 function mirrorFigure(figure: Figure): Figure {
@@ -57,7 +58,7 @@ function mirrorFigure(figure: Figure): Figure {
   return { ...figure, views: [mirrorView(first), mirrorView(second)] };
 }
 
-function mirrorView(view: Figure['views'][number]): Figure['views'][number] {
+function mirrorView(view: View): View {
   const closer = Object.entries(view.closer ?? {}).map(([part, distance]) => [mirrorName(part), distance]);
 
   return { ...view, angle: mirrorAngle(view.angle), closer: Object.fromEntries(closer) };
