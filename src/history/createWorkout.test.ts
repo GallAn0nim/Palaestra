@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
 import { buildStages } from '@/session/buildStages';
-import { type SessionEvent, sessionReducer, startSession } from '@/session/sessionReducer';
+import { type TimedEvent, sessionReducer, startSession } from '@/session/sessionReducer';
 import { applyDefaults } from '@/settings/settings';
 import { createWorkout } from './createWorkout';
 import { parseWorkout } from './parseWorkout';
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 /** Every action takes place 10 seconds after the previous one. Without preparation, breaks come after each stage. */
-function train(ids: ExerciseId[], actions: SessionEvent['type'][], start = START) {
+function train(ids: ExerciseId[], actions: TimedEvent['type'][], start = START) {
   const exercises = EXERCISES.filter(({ id }) => ids.includes(id));
   const session = startSession(
     SESSION_ID,

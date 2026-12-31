@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useWorkouts, type WorkoutHistory } from '@/history/useWorkouts';
 import { useWorkoutSaving } from '@/history/useWorkoutSaving';
+import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { Icon } from '@/shared/Icon';
@@ -14,9 +16,10 @@ import {
   getCurrentRepetition,
   getCurrentStage,
   getElapsedSeconds,
+  getSetBeforeRest,
   type SessionState,
-  summarize,
 } from './sessionReducer';
+import { SetRepPicker } from './SetRepPicker';
 import { unlockSounds } from './sounds';
 import { StageQueue } from './StageQueue';
 import { SummaryPage } from './SummaryPage';
@@ -34,9 +37,12 @@ type SessionPageProps = {
 
 export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
   const { language, texts } = useLanguage();
-  const { state, remainingSeconds, send } = useSession(initialState, hasSounds);
+  const { state, remainingSeconds, send, recordReps } = useSession(initialState, hasSounds);
   const { stages } = state;
   const { progress: saving, retry } = useWorkoutSaving(state);
+  const history = useWorkouts();
+  // Until the history is read, the suggested buttons are not known. Without a history the question still works.
+  const earlierWorkouts = history.state === 'loading' ? undefined : getEarlierWorkouts(history, state.id);
   const headingRef = useScreenHeading();
   const isPaused = state.status === 'paused';
   const cannotKeepScreenOn = useWakeLock(state.status === 'running');
@@ -53,7 +59,8 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
 
   useEffect(() => {
     function togglePauseWithSpace(event: KeyboardEvent) {
-      const isOnControl = event.target instanceof Element && event.target.closest('button, input, dialog') !== null;
+      const isOnControl =
+        event.target instanceof Element && event.target.closest('button, input, select, dialog') !== null;
 
       if (event.code === 'Space' && !event.repeat && !isOnControl && endQuestion === undefined) {
         event.preventDefault();
@@ -98,7 +105,9 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
   if (stage === undefined) {
     return (
       <SummaryPage
-        summary={summarize(state)}
+        session={state}
+        earlierWorkouts={earlierWorkouts}
+        onRecordReps={recordReps}
         saving={saving}
         onRetrySaving={retry}
         onClose={() => onClose(saving === 'failed' ? state : undefined)}
@@ -112,6 +121,7 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
   const repetition = getCurrentRepetition(state);
   const totalCount = stages.filter(isExerciseStage).length;
   const finishedCount = stages.slice(0, state.finishedStages.length).filter(isExerciseStage).length;
+  const setBeforeRest = getSetBeforeRest(state);
   const progressLabel = isExercise ? texts.session.currentStage : texts.session.nextStage;
 
   return (
@@ -170,6 +180,16 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
               </Button>
             )}
           </div>
+          {setBeforeRest !== undefined && earlierWorkouts !== undefined && (
+            <div className={styles.reps}>
+              <SetRepPicker
+                countedSet={setBeforeRest}
+                session={state}
+                earlierWorkouts={earlierWorkouts}
+                onRecord={recordReps}
+              />
+            </div>
+          )}
         </section>
         <div className={styles.side}>
           <section className={styles.cue} aria-labelledby="cue-title">
@@ -184,4 +204,9 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
       {endQuestion !== undefined && <EndQuestion onContinue={continueSession} onEnd={() => send('end')} />}
     </div>
   );
+}
+
+/** Leaves out the workout of this session, which is in the history as soon as the summary is shown. */
+function getEarlierWorkouts(history: WorkoutHistory, sessionId: string): Workout[] {
+  return history.state === 'ready' ? history.workouts.filter(({ id }) => id !== sessionId) : [];
 }

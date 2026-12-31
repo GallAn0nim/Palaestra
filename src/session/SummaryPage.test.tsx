@@ -98,3 +98,40 @@ test('gives back the workout that is still not saved when the summary is closed'
 
   expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ id: SESSION_ID }));
 });
+
+async function finishSquats() {
+  openSession(['squat']);
+  await press('End set');
+  await userEvent.click(await screen.findByRole('button', { name: '13' }));
+  await press('Skip countdown', 'Skip stage', 'Skip countdown', 'End set');
+  await screen.findByText('The workout is saved on this device.');
+}
+
+async function getSavedReps() {
+  const [workout] = await getAllWorkouts();
+
+  return workout?.stages.map(({ reps }) => reps);
+}
+
+test('asks for the repetitions of the last set, because no rest follows it', async () => {
+  await finishSquats();
+  expect(screen.getByRole('group', { name: 'How many repetitions? Squats · Set 3 of 3' })).toBeVisible();
+  await press('11');
+
+  expect(screen.getByRole('button', { name: 'Squats · Set 3 of 3 11' })).toBeVisible();
+  await vi.waitFor(async () => expect(await getSavedReps()).toEqual([13, undefined, 11]));
+});
+
+test('corrects and clears an earlier count, also in the history', async () => {
+  await finishSquats();
+  expect(screen.queryByRole('button', { name: /Squats · Set 2 of 3/ })).not.toBeInTheDocument();
+
+  await press('Squats · Set 1 of 3 13', '12');
+  await vi.waitFor(async () => expect(await getSavedReps()).toEqual([12, undefined, undefined]));
+  expect(screen.queryByText('last')).not.toBeInTheDocument();
+
+  await press('Clear count');
+  expect(screen.getByRole('button', { name: 'Squats · Set 1 of 3 Not recorded' })).toBeVisible();
+  await vi.waitFor(async () => expect(await getSavedReps()).toEqual([undefined, undefined, undefined]));
+  await vi.waitFor(() => expect(readSnapshot()).toBeUndefined());
+});

@@ -4,7 +4,7 @@ import { getPlannedSeconds } from './buildStages';
 import {
   getCurrentStage,
   getElapsedSeconds,
-  type SessionEvent,
+  type TimedEvent,
   sessionReducer,
   type SessionState,
 } from './sessionReducer';
@@ -39,7 +39,8 @@ export function useSession(initialState: SessionState, hasSounds: boolean) {
   return {
     state,
     remainingSeconds,
-    send: (type: SessionEvent['type']) => dispatch({ type, now: Date.now() }),
+    send: (type: TimedEvent['type']) => dispatch({ type, now: Date.now() }),
+    recordReps: (stageIndex: number, reps: number | undefined) => dispatch({ type: 'recordReps', stageIndex, reps }),
   };
 }
 

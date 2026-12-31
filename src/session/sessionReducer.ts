@@ -1,7 +1,8 @@
+import { isCountedInReps } from '@/exercises/exercises';
 import { formatLocalDate } from '@/shared/formatLocalDate';
 import { getPlannedSeconds, isExerciseStage } from './buildStages';
 import { LATE_COUNTDOWN_SECONDS } from './settings';
-import type { Stage } from './types';
+import type { ExerciseStage, Stage } from './types';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -13,10 +14,15 @@ export type FinishedStage = {
 };
 
 /** `now` is always the wall clock, `Date.now()`, so a sleeping phone does not stretch a timer. */
-export type SessionEvent = {
+export type TimedEvent = {
   type: 'tick' | 'complete' | 'skip' | 'pause' | 'resume' | 'end';
   now: number;
 };
+
+/** Answers for a stage that is over; `undefined` clears the answer. */
+type RecordRepsEvent = { type: 'recordReps'; stageIndex: number; reps: number | undefined };
+
+export type SessionEvent = TimedEvent | RecordRepsEvent;
 
 export type SessionState = {
   /** Becomes the id of the saved workout, so one session never gives two workouts. */
@@ -78,6 +84,10 @@ export function restoreSession(progress: SessionProgress): SessionState {
 }
 
 export function sessionReducer(state: SessionState, event: SessionEvent): SessionState {
+  if (event.type === 'recordReps') {
+    return recordReps(state, event);
+  }
+
   if (state.status === 'finished') {
     return state;
   }
@@ -103,6 +113,27 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
     case 'resume':
       return current;
   }
+}
+
+export type CountedSet = { stageIndex: number; stage: ExerciseStage; reps: number | undefined };
+
+/** Lists the finished sets that are counted in repetitions. Skipped sets are left out. */
+export function getCountedSets(state: SessionState): CountedSet[] {
+  return state.finishedStages.flatMap(({ outcome, reps }, stageIndex) => {
+    const stage = state.stages[stageIndex];
+    const isCounted = stage?.kind === 'exercise' && outcome === 'done' && isCountedInReps(stage.exerciseId);
+
+    return isCounted ? [{ stageIndex, stage, reps }] : [];
+  });
+}
+
+/** Returns the set that has just been done, for as long as the rest after it lasts. */
+export function getSetBeforeRest(state: SessionState): CountedSet | undefined {
+  if (getCurrentStage(state)?.kind !== 'break') {
+    return undefined;
+  }
+
+  return getCountedSets(state).find(({ stageIndex }) => stageIndex === state.finishedStages.length - 1);
 }
 
 /** Returns undefined once the session is over. */
@@ -139,7 +170,14 @@ export function summarize(state: SessionState): SessionSummary {
   };
 }
 
-function reducePaused(state: SessionState, event: SessionEvent): SessionState {
+function recordReps(state: SessionState, { stageIndex, reps }: RecordRepsEvent): SessionState {
+  return {
+    ...state,
+    finishedStages: state.finishedStages.map((stage, index) => (index === stageIndex ? { ...stage, reps } : stage)),
+  };
+}
+
+function reducePaused(state: SessionState, event: TimedEvent): SessionState {
   if (event.type === 'resume') {
     return { ...state, status: 'running', measuredAt: event.now };
   }

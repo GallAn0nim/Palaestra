@@ -94,6 +94,14 @@ export const en: Dictionary = {
     saved: 'The workout is saved on this device.',
     nothingToSave: 'No stage was done, so there is nothing to save.',
   },
+  reps: {
+    question: 'How many repetitions?',
+    last: 'last',
+    other: 'Other count',
+    clear: 'Clear count',
+    summaryTitle: 'Repetitions',
+    notRecorded: 'Not recorded',
+  },
   saveFailure: {
     message: 'The browser did not store the workout. Free some space on the device and try again.',
     retry: 'Try again',

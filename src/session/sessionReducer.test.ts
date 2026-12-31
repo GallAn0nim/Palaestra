@@ -4,10 +4,12 @@ import { applyDefaults } from '@/settings/settings';
 import { buildStages } from './buildStages';
 import {
   getCurrentRepetition,
+  getCountedSets,
   getCurrentStage,
   getElapsedSeconds,
+  getSetBeforeRest,
   restoreSession,
-  type SessionEvent,
+  type TimedEvent,
   sessionReducer,
   type SessionState,
   startSession,
@@ -30,7 +32,7 @@ function start(ids: ExerciseId[], changes: Parameters<typeof applyDefaults>[0] =
 }
 
 /** `second` counts from the start of the session. */
-function play(state: SessionState, ...events: { second: number; type: SessionEvent['type'] }[]) {
+function play(state: SessionState, ...events: { second: number; type: TimedEvent['type'] }[]) {
   return events.reduce(
     (current, { second, type }) => sessionReducer(current, { type, now: START + second * 1000 }),
     state,
@@ -230,4 +232,34 @@ test('a session that had ended stays finished after it is restored', () => {
   const ended = play(start(['push']), { second: 30, type: 'complete' }, { second: 40, type: 'end' });
 
   expect(restoreSession(ended)).toMatchObject({ status: 'finished', finishedMilliseconds: 40_000 });
+});
+
+test('records repetitions during the rest without touching the countdown', () => {
+  const resting = play(start(['push']), { second: 30, type: 'complete' }, { second: 50, type: 'tick' });
+  expect(getSetBeforeRest(resting)).toMatchObject({ stageIndex: 0, stage: { exerciseId: 'push', number: 1 } });
+
+  const answered = sessionReducer(resting, { type: 'recordReps', stageIndex: 0, reps: 12 });
+  expect(getSetBeforeRest(answered)?.reps).toBe(12);
+  expect(answered).toEqual({ ...resting, finishedStages: [{ outcome: 'done', milliseconds: 30_000, reps: 12 }] });
+});
+
+test('repetitions can be changed and cleared after the end', () => {
+  const ended = play(start(['push']), { second: 30, type: 'complete' }, { second: 40, type: 'end' });
+  const answered = sessionReducer(ended, { type: 'recordReps', stageIndex: 0, reps: 13 });
+  expect(getCountedSets(answered)).toMatchObject([{ reps: 13 }]);
+
+  const cleared = sessionReducer(answered, { type: 'recordReps', stageIndex: 0, reps: undefined });
+  expect(getCountedSets(cleared)).toMatchObject([{ reps: undefined }]);
+});
+
+test.each([
+  { name: 'a skipped set', ids: ['push'], type: 'skip' },
+  { name: 'a hold', ids: ['hollow'], type: 'complete' },
+  { name: 'guided repetitions', ids: ['cat', 'dog'], type: 'complete' },
+] as const)('does not ask about $name', ({ ids, type }) => {
+  const state = play(start([...ids]), { second: 30, type });
+
+  expect(getCurrentStage(state)?.kind).toBe('break');
+  expect(getSetBeforeRest(state)).toBeUndefined();
+  expect(getCountedSets(state)).toEqual([]);
 });

@@ -96,6 +96,14 @@ export const pl = {
     saved: 'Trening jest zapisany na tym urządzeniu.',
     nothingToSave: 'Żaden etap nie został wykonany, więc nie ma czego zapisać.',
   },
+  reps: {
+    question: 'Ile powtórzeń?',
+    last: 'ostatnio',
+    other: 'Inna liczba',
+    clear: 'Usuń liczbę',
+    summaryTitle: 'Powtórzenia',
+    notRecorded: 'Nie zapisano',
+  },
   saveFailure: {
     message: 'Przeglądarka nie zapisała treningu. Zwolnij miejsce na urządzeniu i spróbuj ponownie.',
     retry: 'Spróbuj ponownie',

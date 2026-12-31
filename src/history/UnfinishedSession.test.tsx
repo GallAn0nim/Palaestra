@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { EXERCISES } from '@/exercises/exercises';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { buildStages } from '@/session/buildStages';
-import { type SessionEvent, sessionReducer, startSession } from '@/session/sessionReducer';
+import { type TimedEvent, sessionReducer, startSession } from '@/session/sessionReducer';
 import { applyDefaults } from '@/settings/settings';
 import { readSnapshot, writeSnapshot } from './sessionSnapshot';
 import { UnfinishedSession } from './UnfinishedSession';
@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 /** Without preparation, a break comes after each of the 15 stages. */
-function offerSession(actions: SessionEvent['type'][]) {
+function offerSession(actions: TimedEvent['type'][]) {
   const strength = EXERCISES.filter(({ group }) => group === 'strength');
   const stages = buildStages(strength, applyDefaults({ preparationSeconds: 0 }, false));
   const session = actions.reduce(

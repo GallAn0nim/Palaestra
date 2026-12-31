@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
+import { readSnapshot } from '@/history/sessionSnapshot';
+import { getAllWorkouts } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { applyDefaults } from '@/settings/settings';
 import { buildStages } from './buildStages';
@@ -17,7 +19,8 @@ const onClose = vi.fn();
 const onChangeSounds = vi.fn();
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // The database of the tests works with setImmediate, so that one stays real.
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
 });
 
@@ -239,4 +242,59 @@ test('waits, paused, at the next stage after a run that ended while the phone wa
 
   expect(screen.getByText('Next: Walk or Treadmill')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+});
+
+/** The database answers in order, so after two more readings the page has received and shown its history. */
+async function readHistory() {
+  await act(async () => {
+    await getAllWorkouts();
+    await getAllWorkouts();
+  });
+}
+
+test('asks for the repetitions during the rest, which goes on unchanged', async () => {
+  openSession(['push']);
+  await readHistory();
+  pass(30);
+  press('End set');
+  expect(screen.getByRole('group', { name: 'How many repetitions? Push-ups · Set 1 of 3' })).toBeVisible();
+  pass(10);
+  press('12');
+  expect(getClock()).toBe('01:20');
+  pass(10);
+  expect(getClock()).toBe('01:10');
+  expect(readSnapshot()?.finishedStages[0]?.reps).toBe(12);
+
+  press('Skip countdown');
+  expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  press('End set');
+  expect(screen.getByRole('button', { name: '12 last' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('starts the next set without an answer', async () => {
+  openSession(['push']);
+  await readHistory();
+  press('End set');
+  pass(90);
+
+  expect(screen.getByText('Set 2 of 3')).toBeVisible();
+  expect(readSnapshot()?.finishedStages[0]?.reps).toBeUndefined();
+});
+
+test('does not ask for repetitions after a hold', async () => {
+  openSession(['hollow']);
+  await readHistory();
+  press('End set');
+
+  expect(getTitle()).toBe('Rest');
+  expect(screen.queryByRole('group')).not.toBeInTheDocument();
+});
+
+test('Space on the list of counts does not pause', async () => {
+  openSession(['push']);
+  await readHistory();
+  press('End set');
+  fireEvent.keyDown(screen.getByRole('combobox', { name: 'Other count' }), { code: 'Space' });
+
+  expect(screen.getByRole('button', { name: 'Pause' })).toBeVisible();
 });
