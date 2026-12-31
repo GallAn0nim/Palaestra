@@ -65,6 +65,21 @@ test('keeps the title and the saving button of a long form in view on a computer
   ]);
 });
 
+test('shows a failed save also when the form was saved from its top', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  const dialog = await openWorkoutForm(page);
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('No space left', 'QuotaExceededError');
+    };
+  });
+  await dialog.getByRole('textbox', { name: 'Total time (min)' }).fill('30');
+  await dialog.getByRole('checkbox', { name: 'Push-ups' }).check();
+  await dialog.getByRole('button', { name: 'Add workout' }).click();
+
+  await expect(dialog.getByRole('alert')).toBeInViewport({ ratio: 1 });
+});
+
 test('makes a short dialog only as high as its content', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('');
