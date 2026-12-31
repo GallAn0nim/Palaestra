@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const PREVIEW_URL = 'http://localhost:4173';
+const PREVIEW_PORT = 4173;
+const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}`;
 const PHONE = { width: 375, height: 667 };
 const DESKTOP = { width: 1280, height: 800 };
 
@@ -14,7 +15,7 @@ export default defineConfig({
     { name: 'webkit-desktop', use: { browserName: 'webkit', viewport: DESKTOP } },
   ],
   webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    command: `npm run build && npx vite preview --port ${PREVIEW_PORT} --strictPort`,
     url: PREVIEW_URL,
   },
 });
