@@ -44,3 +44,7 @@ This needs one setting, made once in the GitHub repository: **Settings → Pages
 ### Removing a faulty offline version
 
 Browsers keep the application's files in a service worker, so a faulty one could go on serving an old version. To remove it from every device, add `selfDestroying: true` to the options of `VitePWA` in `vite.config.ts` and release that. On the next visit the browser removes the service worker and the stored files, and loads the application from the network. All open windows are reloaded at once, so a running session is interrupted and then offered as an unfinished workout. The history of workouts, the settings and the selection stay. Remove the option in a later release to bring offline use back.
+
+## License
+
+[MIT](LICENSE)
