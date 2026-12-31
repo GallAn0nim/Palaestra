@@ -242,6 +242,10 @@ export const en: Dictionary = {
     undo: 'Undo',
     close: 'Close message',
   },
+  update: {
+    ready: 'A new version of Palaestra is ready.',
+    load: 'Load new version',
+  },
   settings: {
     title: 'Settings',
     close: 'Close settings',

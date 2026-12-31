@@ -247,6 +247,10 @@ export const pl = {
     undo: 'Cofnij',
     close: 'Zamknij wiadomość',
   },
+  update: {
+    ready: 'Nowa wersja Palaestry jest gotowa.',
+    load: 'Wczytaj nową wersję',
+  },
   settings: {
     title: 'Ustawienia',
     close: 'Zamknij ustawienia',
