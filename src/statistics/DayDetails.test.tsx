@@ -18,7 +18,7 @@ afterEach(() => {
 function openDetails(workouts: Workout[], onDelete: (workout: Workout) => Promise<void> = () => Promise.resolve()) {
   render(
     <LanguageProvider>
-      <DayDetails day="2027-01-12" workouts={workouts} onDelete={onDelete} />
+      <DayDetails day="2027-01-12" workouts={workouts} onAdd={() => {}} onDelete={onDelete} />
     </LanguageProvider>,
   );
 }

@@ -56,3 +56,53 @@ test.describe('deleting', () => {
     expect(await readWorkouts(page)).toHaveLength(1);
   });
 });
+
+test.describe('adding by hand', () => {
+  test('adds a run from yesterday to an empty history', async ({ page }) => {
+    await page.goto('#/statistics');
+    await page.getByRole('button', { name: 'Add workout' }).click();
+    const form = page.getByRole('dialog', { name: 'Add a workout by hand' });
+    await form.getByLabel('Day').fill('2027-01-14');
+    await form.getByLabel('Total time').fill('30');
+    await form.getByRole('checkbox', { name: 'Easy Run or Run-Walk' }).check();
+    await form.getByRole('button', { name: 'Add workout' }).click();
+
+    await expect(form).toBeHidden();
+    await expect(page.getByRole('button', { name: 'January 14, 2027, Cardio, 1 workout' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Totals: January 2027' })).toContainText('30 min');
+    await expect(page.getByRole('article', { name: 'Workout', exact: true })).toContainText('added by hand');
+    await expect(getWeek(page)).toContainText('1 of 1 days');
+  });
+
+  test('shows repetitions typed for a day in the details, totals and progress', async ({ page }) => {
+    await importWorkouts(page, [
+      { date: '2027-01-12', stages: [{ exerciseId: 'push', number: 1, result: 'done', reps: 10 }] },
+    ]);
+    await page.getByRole('button', { name: /^January 13, 2027/ }).click();
+    await page.getByRole('button', { name: 'Add workout on this day' }).click();
+    const form = page.getByRole('dialog', { name: 'Add a workout by hand' });
+    await expect(form.getByLabel('Day')).toHaveValue('2027-01-13');
+    await form.getByLabel('Total time').fill('20');
+    await form.getByRole('checkbox', { name: 'Push-ups' }).check();
+
+    for (const [index, count] of ['12', '10', '9'].entries()) {
+      await form.getByLabel(`Set ${index + 1}`).fill(count);
+    }
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('article')).toContainText('12 / 10 / 9');
+    await expect(page.getByRole('region', { name: 'Exercises since the beginning' })).toContainText('best set: 12');
+    await expect(page.getByRole('region', { name: 'Progress' })).toContainText('12 repetitions');
+  });
+
+  test('is not closed by a click outside, so nothing typed is lost', async ({ page }) => {
+    await page.goto('#/statistics');
+    await page.getByRole('button', { name: 'Add workout' }).click();
+    await page.getByLabel('Total time').fill('30');
+    await page.mouse.click(5, 5);
+    await expect(page.getByLabel('Total time')).toHaveValue('30');
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+});

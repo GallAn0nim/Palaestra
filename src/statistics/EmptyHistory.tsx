@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { ImportButton, type ImportProgress } from '@/backup/ImportButton';
 import { useLanguage } from '@/i18n/useLanguage';
+import { Button } from '@/shared/Button';
 import styles from './EmptyHistory.module.css';
 
-export function EmptyHistory() {
+export function EmptyHistory({ onAdd }: { onAdd: () => void }) {
   const { texts } = useLanguage();
   const [importProgress, setImportProgress] = useState<ImportProgress>();
 
@@ -14,6 +15,7 @@ export function EmptyHistory() {
         <a className={styles.training} href="#/">
           {texts.statistics.startTraining}
         </a>
+        <Button onClick={onAdd}>{texts.manual.open}</Button>
         <ImportButton isImporting={importProgress?.state === 'importing'} onProgress={setImportProgress} />
       </div>
       {importProgress?.state === 'refused' && (

@@ -7,11 +7,13 @@ type DialogProps = {
   closeLabel: string;
   footer?: ReactNode;
   children: ReactNode;
+  /** With 'closerequest' a tap outside does not close the dialog, so that a form is not lost by accident. */
+  closedBy?: 'any' | 'closerequest';
   onClose: () => void;
 };
 
 /** Open for as long as it is rendered. The browser keeps the focus inside and gives it back afterwards. */
-export function Dialog({ title, closeLabel, footer, children, onClose }: DialogProps) {
+export function Dialog({ title, closeLabel, footer, children, closedBy = 'any', onClose }: DialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -41,7 +43,7 @@ export function Dialog({ title, closeLabel, footer, children, onClose }: DialogP
       ref={dialogRef}
       className={styles.dialog}
       aria-labelledby={titleId}
-      closedby="any"
+      closedby={closedBy}
       onCancel={leaveFocusedField}
       onClose={reportClose}
     >

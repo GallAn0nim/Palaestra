@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useWorkouts } from '@/history/useWorkouts';
 import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { useScreenHeading } from '@/shared/useScreenHeading';
+import { AddWorkoutDialog } from './AddWorkoutDialog';
 import { DayDetails } from './DayDetails';
 import { EmptyHistory } from './EmptyHistory';
 import { ExerciseTotalsPanel } from './ExerciseTotalsPanel';
@@ -28,6 +30,13 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
   const history = useWorkouts();
   const today = useToday();
   const { view, openMonth, chooseDay } = useStatisticsAddress(today);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const openForm = () => setIsFormOpen(true);
+
+  function showSavedWorkout(day: string) {
+    setIsFormOpen(false);
+    chooseDay(day);
+  }
 
   return (
     <>
@@ -41,7 +50,7 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
           <Button onClick={history.retry}>{texts.statistics.retry}</Button>
         </div>
       )}
-      {history.state === 'ready' && history.workouts.length === 0 && <EmptyHistory />}
+      {history.state === 'ready' && history.workouts.length === 0 && <EmptyHistory onAdd={openForm} />}
       {history.state === 'ready' && history.workouts.length > 0 && (
         <div className={styles.layout}>
           <div className={styles.column}>
@@ -54,11 +63,15 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
               onOpenMonth={openMonth}
             />
             {view.day === undefined ? (
-              <p className={styles.hint}>{texts.statistics.chooseDay}</p>
+              <div className={styles.noDay}>
+                <p className={styles.hint}>{texts.statistics.chooseDay}</p>
+                <Button onClick={openForm}>{texts.manual.open}</Button>
+              </div>
             ) : (
               <DayDetails
                 day={view.day}
                 workouts={history.workouts.filter(({ date }) => date === view.day)}
+                onAdd={openForm}
                 onDelete={onDelete}
               />
             )}
@@ -73,6 +86,14 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
             <ExerciseTotalsPanel totals={getExerciseTotals(history.workouts)} />
           </div>
         </div>
+      )}
+      {isFormOpen && (
+        <AddWorkoutDialog
+          initialDay={view.day ?? today}
+          today={today}
+          onSaved={showSavedWorkout}
+          onClose={() => setIsFormOpen(false)}
+        />
       )}
     </>
   );
