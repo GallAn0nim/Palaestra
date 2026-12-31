@@ -84,7 +84,6 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
 
       await page.reload();
       await page.getByRole('button', { name: 'Discard', exact: true }).click();
-      await page.getByRole('button', { name: 'Discard workout' }).click();
     }
   });
 }
