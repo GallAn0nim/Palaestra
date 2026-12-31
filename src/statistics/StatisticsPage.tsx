@@ -4,11 +4,17 @@ import { Button } from '@/shared/Button';
 import { useScreenHeading } from '@/shared/useScreenHeading';
 import { DayDetails } from './DayDetails';
 import { EmptyHistory } from './EmptyHistory';
+import { ExerciseTotalsPanel } from './ExerciseTotalsPanel';
 import { MonthCalendar } from './MonthCalendar';
 import { getMonthMarks } from './monthMarks';
+import { MonthPanel } from './MonthPanel';
+import { ProgressPanel } from './ProgressPanel';
 import styles from './StatisticsPage.module.css';
+import { getExerciseTotals, getMonthTotals } from './totals';
 import { useStatisticsAddress } from './useStatisticsAddress';
 import { useToday } from './useToday';
+import { getStreaks, getWeekProgress } from './weeklyTargets';
+import { WeekPanel } from './WeekPanel';
 
 export function StatisticsPage() {
   const { texts } = useLanguage();
@@ -46,6 +52,15 @@ export function StatisticsPage() {
             ) : (
               <DayDetails day={view.day} workouts={history.workouts.filter(({ date }) => date === view.day)} />
             )}
+            <MonthPanel month={view.month} totals={getMonthTotals(history.workouts, view.month)} />
+          </div>
+          <div className={styles.column}>
+            <WeekPanel
+              progress={getWeekProgress(history.workouts, today)}
+              streaks={getStreaks(history.workouts, today)}
+            />
+            <ProgressPanel workouts={history.workouts} />
+            <ExerciseTotalsPanel totals={getExerciseTotals(history.workouts)} />
           </div>
         </div>
       )}

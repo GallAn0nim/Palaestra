@@ -10,6 +10,7 @@ const SAME_IN_BOTH_LANGUAGES = [
   '2 min',
   '2 × 5 s',
   '2×',
+  '2 h',
   'Cardio',
   '45–60 s',
   '30–60 s',

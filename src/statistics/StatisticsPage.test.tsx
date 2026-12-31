@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { buildDoneStage, buildWorkout } from './fixtures/buildWorkout';
+import { buildDoneStage, buildPushUps, buildWorkout } from './fixtures/buildWorkout';
 import { StatisticsPage } from './StatisticsPage';
 
 beforeEach(async () => {
@@ -67,4 +67,53 @@ test('does not show an unreadable history as an empty one, and reads it again on
   reading.mockRestore();
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('grid', { name: 'January 2027' })).toBeVisible();
+});
+
+function getFigure(region: string, label: string) {
+  return within(screen.getByRole('region', { name: region })).getByText(label).nextElementSibling;
+}
+
+test('shows the week against its targets, with a mark for the reached ones', async () => {
+  for (const day of ['11', '12', '13', '14', '15']) {
+    await saveWorkout(buildWorkout(`2027-01-${day}`, [buildDoneStage('cat')]));
+  }
+
+  await saveWorkout(buildWorkout('2027-01-15', [buildDoneStage('walk')]));
+  openPage();
+  const week = within(await screen.findByRole('region', { name: 'This week' }));
+
+  expect(week.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    'Strength0 of 2 days',
+    'MobilityTarget reached5 of 3 days',
+    'Cardio0 of 1 days',
+  ]);
+  expect(getFigure('This week', 'Now')).toHaveTextContent('0 weeks');
+  expect(screen.getByRole('button', { name: 'January 15, 2027, Mobility, Cardio, 2 workouts' })).toBeVisible();
+});
+
+test('shows the totals of the month in the calendar', async () => {
+  await saveWorkout(buildWorkout('2026-12-30', [buildDoneStage('cat')], { activeSeconds: 3600 }));
+  await saveWorkout(buildWorkout('2026-12-30', [buildDoneStage('run')], { activeSeconds: 1830 }));
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')], { activeSeconds: 600 }));
+  openPage();
+  await screen.findByRole('region', { name: 'Totals: January 2027' });
+  expect(getFigure('Totals: January 2027', 'Training time')).toHaveTextContent('10 min');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+  await screen.findByRole('region', { name: 'Totals: December 2026' });
+  expect(getFigure('Totals: December 2026', 'Workouts')).toHaveTextContent('2');
+  expect(getFigure('Totals: December 2026', 'Training days')).toHaveTextContent('1');
+  expect(getFigure('Totals: December 2026', 'Training time')).toHaveTextContent('1 h 30 min');
+});
+
+test('shows the totals of every exercise that was done', async () => {
+  await saveWorkout(buildPushUps('2027-01-12', [14, 11, 8, undefined]));
+  await saveWorkout(buildWorkout('2027-01-13', [buildDoneStage('hang', { seconds: 40 })]));
+  openPage();
+  const totals = within(await screen.findByRole('region', { name: 'Exercises since the beginning' }));
+
+  expect(totals.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    'Push-ups4 sets33 repetitions in totalbest set: 14',
+    'Bar Hang1 setlongest 40 s',
+  ]);
 });

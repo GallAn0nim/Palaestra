@@ -23,34 +23,6 @@
   list-style: none;
 }
 
-.exercise {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  line-height: var(--line-height-compact);
-}
-
-.name {
-  min-width: 0;
-}
-
-.results {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  max-width: 60%;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-label);
-  text-align: right;
-}
-
-.values {
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
-}
-
 .skipped {
   color: var(--color-attention);
 }

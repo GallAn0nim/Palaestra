@@ -4,6 +4,7 @@ import { formatTime } from '@/i18n/formatting';
 import { useLanguage } from '@/i18n/useLanguage';
 import { formatClock } from '@/session/formatClock';
 import { describeStageCount, describeStageValues } from './describeStages';
+import { ExerciseRow } from './ExerciseRow';
 import { summarizeExercises } from './summarizeExercises';
 import styles from './WorkoutDetails.module.css';
 
@@ -29,24 +30,20 @@ export function WorkoutDetails({ workout }: WorkoutDetailsProps) {
         ].join(' · ')}
       </p>
       <ul className={styles.exercises}>
-        {summarizeExercises(workout).map(({ exercise, doneStages, skippedCount }) => {
-          const values = describeStageValues(exercise, doneStages, texts);
-
-          return (
-            <li key={exercise.id} className={styles.exercise}>
-              <span className={styles.name}>{exercises[exercise.id].name}</span>
-              <span className={styles.results}>
-                {doneStages.length > 0 && <span>{describeStageCount(exercise, doneStages.length, texts)}</span>}
-                {values !== undefined && <span className={styles.values}>{values}</span>}
-                {skippedCount > 0 && (
-                  <span className={styles.skipped}>
-                    {texts.day.skipped(describeStageCount(exercise, skippedCount, texts))}
-                  </span>
-                )}
+        {summarizeExercises(workout).map(({ exercise, doneStages, skippedCount }) => (
+          <ExerciseRow
+            key={exercise.id}
+            name={exercises[exercise.id].name}
+            count={doneStages.length > 0 ? describeStageCount(exercise, doneStages.length, texts) : undefined}
+            value={describeStageValues(exercise, doneStages, texts)}
+          >
+            {skippedCount > 0 && (
+              <span className={styles.skipped}>
+                {texts.day.skipped(describeStageCount(exercise, skippedCount, texts))}
               </span>
-            </li>
-          );
-        })}
+            )}
+          </ExerciseRow>
+        ))}
       </ul>
     </article>
   );

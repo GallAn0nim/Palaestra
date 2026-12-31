@@ -9,6 +9,9 @@ export const pl = {
     `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'trening', few: 'treningi', other: 'treningów' })}`,
   length: {
     times: (count: number) => `${count}×`,
+    hours: (hours: number) => `${hours} h`,
+    repCount: (count: number) =>
+      `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'powtórzenie', few: 'powtórzenia', other: 'powtórzeń' })}`,
     sets: (count: number) => `${count} ${selectPlural(count, 'pl', { one: 'seria', few: 'serie', other: 'serii' })}`,
     seconds: (seconds: number) => `${seconds} s`,
     minutes: (minutes: number) => `${minutes} min`,
@@ -170,6 +173,40 @@ export const pl = {
     currentMonth: 'Dzisiaj',
     legend: 'Oznaczenia',
     noWorkouts: 'bez treningu',
+  },
+  week: {
+    title: 'Ten tydzień',
+    days: (count: number, target: number) => `${count} z ${target} ${target === 1 ? 'dnia' : 'dni'}`,
+    reached: 'Cel osiągnięty',
+    streakTitle: 'Tygodnie z rzędu ze wszystkimi celami',
+    currentStreak: 'Teraz',
+    longestStreak: 'Najdłużej',
+    weekCount: (count: number) =>
+      `${count} ${selectPlural(count, 'pl', { one: 'tydzień', few: 'tygodnie', other: 'tygodni' })}`,
+  },
+  totals: {
+    month: (month: string) => `Podsumowanie: ${month}`,
+    workouts: 'Treningi',
+    days: 'Dni z treningiem',
+    time: 'Czas treningu',
+    exercises: 'Ćwiczenia od początku',
+    repetitions: (count: string) => `razem ${count}`,
+    bestSet: (reps: number) => `najlepsza seria: ${reps}`,
+    longestHold: (time: string) => `najdłużej ${time}`,
+    totalTime: (time: string) => `razem ${time}`,
+  },
+  progress: {
+    title: 'Postępy',
+    exercise: 'Ćwiczenie',
+    bestSet: 'Najlepsza seria każdego treningu.',
+    longestHold: 'Najdłuższe utrzymanie pozycji w każdym treningu.',
+    noValues: 'Nie ma jeszcze zapisanych wyników tego ćwiczenia.',
+    afterNextWorkout: 'Postęp pojawi się po następnym treningu z tym ćwiczeniem.',
+    chart: (exercise: string, firstDate: string, lastDate: string) =>
+      `Wykres postępów: ${exercise}, od ${firstDate} do ${lastDate}. Wartości są w tabeli poniżej.`,
+    showValues: 'Pokaż wartości',
+    day: 'Dzień',
+    value: 'Wynik',
   },
   day: {
     empty: 'W tym dniu nie ma treningu.',
