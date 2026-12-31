@@ -1,0 +1,23 @@
+.button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid transparent;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-line);
+  background: var(--color-panel-raised);
+  color: var(--color-text);
+}
+
+.button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}

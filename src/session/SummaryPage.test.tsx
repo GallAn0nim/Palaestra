@@ -1,0 +1,177 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { importBackup } from '@/backup/backupFile';
+import { saveFile } from '@/backup/saveFile';
+import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
+import { readSnapshot } from '@/history/sessionSnapshot';
+import * as workoutStore from '@/history/workoutStore';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { applyDefaults } from '@/settings/settings';
+import { buildStages } from './buildStages';
+import { SessionPage } from './SessionPage';
+import { startSession } from './sessionReducer';
+
+vi.mock('./sounds');
+vi.mock('@/history/workoutStore', { spy: true });
+vi.mock('@/backup/saveFile');
+
+const SESSION_ID = 'a3bb189e-8bf9-4f1c-9d5a-6f0f1b2c3d4e';
+const { deleteWorkout, getAllWorkouts } = workoutStore;
+const onClose = vi.fn();
+
+beforeEach(async () => {
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
+  await deleteWorkout(SESSION_ID);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+function openSession(ids: ExerciseId[]) {
+  const exercises = EXERCISES.filter(({ id }) => ids.includes(id));
+  const stages = buildStages(exercises, applyDefaults({ preparationSeconds: 0 }, false));
+  render(
+    <LanguageProvider>
+      <SessionPage
+        initialState={startSession(SESSION_ID, stages, Date.now())}
+        hasSounds={false}
+        hasAnimations={false}
+        onChangeSounds={() => {}}
+        onClose={onClose}
+      />
+    </LanguageProvider>,
+  );
+}
+
+async function press(...names: string[]) {
+  for (const name of names) {
+    await userEvent.click(screen.getByRole('button', { name }));
+  }
+}
+
+function refuseToStore() {
+  return vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+    throw new DOMException('No space left', 'QuotaExceededError');
+  });
+}
+
+test('saves the workout without any action and then says so', async () => {
+  openSession(['push']);
+  await press('End set', 'End', 'End workout');
+
+  expect(await screen.findByText('The workout is saved on this device.')).toBeVisible();
+  expect(await getAllWorkouts()).toMatchObject([{ id: SESSION_ID, status: 'partial' }]);
+  expect(readSnapshot()).toBeUndefined();
+
+  await press('Back to the plan');
+  expect(onClose).toHaveBeenCalledWith(undefined);
+});
+
+test('saves nothing and says so when every stage was skipped', async () => {
+  openSession(['dog']);
+  await press('Skip stage');
+
+  expect(await screen.findByText('No stage was done, so there is nothing to save.')).toBeVisible();
+  expect(await getAllWorkouts()).toEqual([]);
+  expect(readSnapshot()).toBeUndefined();
+});
+
+test('keeps the workout when the browser refuses to store it, and saves it on the next try', async () => {
+  const put = refuseToStore();
+  openSession(['push']);
+  await press('End set', 'End', 'End workout');
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('The browser did not store the workout.');
+  expect(screen.queryByText('The workout is saved on this device.')).not.toBeInTheDocument();
+  expect(readSnapshot()).toMatchObject({ id: SESSION_ID, status: 'finished' });
+
+  put.mockRestore();
+  await press('Try again');
+  expect(await screen.findByText('The workout is saved on this device.')).toBeVisible();
+  expect(await getAllWorkouts()).toHaveLength(1);
+  expect(readSnapshot()).toBeUndefined();
+});
+
+test('saves a workout that the browser does not store to a file, which can be imported', async () => {
+  const put = refuseToStore();
+  openSession(['push']);
+  await press('End set', 'End', 'End workout');
+  await screen.findByRole('alert');
+  await press('Save to file');
+
+  const file = vi.mocked(saveFile).mock.lastCall?.[0];
+  put.mockRestore();
+  expect(file && (await importBackup(file))).toMatchObject({ state: 'imported', addedCount: 1 });
+  expect(await getAllWorkouts()).toMatchObject([{ id: SESSION_ID, status: 'partial' }]);
+});
+
+test('cannot be closed before it is known whether a corrected count was stored', async () => {
+  openSession(['push']);
+  await press('End set', 'End', 'End workout');
+  await screen.findByText('The workout is saved on this device.');
+  let refuse = () => {};
+  vi.mocked(workoutStore.saveWorkout).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      refuse = () => reject(new DOMException('No space left', 'QuotaExceededError'));
+    }),
+  );
+  await press('Push-ups · Set 1 of 3 Not recorded', '12');
+
+  expect(screen.queryByText('The workout is saved on this device.')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Back to the plan' })).toBeDisabled();
+
+  refuse();
+  expect(await screen.findByRole('alert')).toBeVisible();
+  await press('Back to the plan');
+  expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ id: SESSION_ID }));
+});
+
+test('gives back the workout that is still not saved when the summary is closed', async () => {
+  refuseToStore();
+  openSession(['push']);
+  await press('End set', 'End', 'End workout');
+  await screen.findByRole('alert');
+  await press('Back to the plan');
+
+  expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ id: SESSION_ID }));
+});
+
+async function finishSquats() {
+  openSession(['squat']);
+  await press('End set');
+  await userEvent.click(await screen.findByRole('button', { name: '13' }));
+  await press('Skip countdown', 'Skip stage', 'Skip countdown', 'End set');
+  await screen.findByText('The workout is saved on this device.');
+}
+
+async function getSavedReps() {
+  const [workout] = await getAllWorkouts();
+
+  return workout?.stages.map(({ reps }) => reps);
+}
+
+test('asks for the repetitions of the last set, because no rest follows it', async () => {
+  await finishSquats();
+  expect(screen.getByRole('group', { name: 'How many repetitions? Squats · Set 3 of 3' })).toBeVisible();
+  await press('11');
+
+  expect(screen.getByRole('button', { name: 'Squats · Set 3 of 3 11' })).toBeVisible();
+  await vi.waitFor(async () => expect(await getSavedReps()).toEqual([13, undefined, 11]));
+});
+
+test('corrects and clears an earlier count, also in the history', async () => {
+  await finishSquats();
+  expect(screen.queryByRole('button', { name: /Squats · Set 2 of 3/ })).not.toBeInTheDocument();
+
+  await press('Squats · Set 1 of 3 13', '12');
+  await vi.waitFor(async () => expect(await getSavedReps()).toEqual([12, undefined, undefined]));
+  expect(screen.queryByText('last')).not.toBeInTheDocument();
+
+  await press('Clear count');
+  expect(screen.getByRole('button', { name: 'Squats · Set 1 of 3 Not recorded' })).toBeVisible();
+  await vi.waitFor(async () => expect(await getSavedReps()).toEqual([undefined, undefined, undefined]));
+  await vi.waitFor(() => expect(readSnapshot()).toBeUndefined());
+});

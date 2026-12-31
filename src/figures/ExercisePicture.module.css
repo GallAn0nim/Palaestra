@@ -1,0 +1,5 @@
+.picture {
+  overflow: hidden;
+  border-radius: var(--radius-medium);
+  background: var(--figure-background);
+}

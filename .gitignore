@@ -23,3 +23,11 @@ logs/
 # Temporary files and caches
 tmp/
 .cache/
+
+# Node, build and tests
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/

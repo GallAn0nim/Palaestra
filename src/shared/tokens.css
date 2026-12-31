@@ -1,0 +1,86 @@
+:root {
+  color-scheme: dark;
+
+  --color-background: #101513;
+  --color-panel: #171e1a;
+  --color-panel-raised: #1d2721;
+  --color-panel-selected: #202d22;
+  --color-panel-sunken: #111913;
+  --color-line: #303d34;
+  --color-control-line: #718076;
+  --color-text: #eff4ed;
+  --color-text-muted: #a6b4a9;
+  --color-accent: #c3ef79;
+  --color-accent-strong: #d2f79d;
+  --color-accent-line: #829e56;
+  --color-accent-surface: #283c25;
+  --color-on-accent: #172014;
+  --color-attention: #e5b977;
+  --color-attention-strong: #f1ce99;
+  --color-attention-surface: #3a3123;
+  --color-on-attention: #251b0f;
+  --color-strength: #e86a92;
+  --color-mobility: #4c9be8;
+  --color-cardio: #b99a2e;
+  --color-backdrop: #070c09cf;
+
+  --figure-background: radial-gradient(ellipse at 50% 35%, #2a402d, #17251c 72%);
+  --figure-distance: #17251c;
+  --figure-shadow: #0c130e8c;
+  --figure-line: #14211a;
+  --figure-skin: #ced8c9;
+  --figure-hair: #526256;
+  --figure-shirt: #5c7a62;
+  --figure-shorts: #3e5246;
+  --figure-shoe: #e8eee2;
+  --figure-sole: #93a294;
+  --figure-light: #fff;
+  --figure-muscle: #f2607a;
+  --figure-equipment: #3a4a3f;
+  --figure-equipment-top: #4b5e51;
+
+  --shadow-raised: 0 25px 100px #0009;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius-small: 0.5rem;
+  --radius-medium: 0.625rem;
+  --radius-large: 0.875rem;
+  --radius-panel: 1.125rem;
+  --radius-pill: 999px;
+
+  --font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-small: 0.75rem;
+  --font-size-label: 0.8125rem;
+  --font-size-body: 0.9375rem;
+  --font-size-field: 1rem;
+  --font-size-heading: 1.25rem;
+  --font-size-metric: 1.75rem;
+  --font-size-title: clamp(2rem, 5vw, 3.4rem);
+  --font-size-clock: clamp(4rem, 10vw, 5.6rem);
+  --font-weight-medium: 650;
+  --font-weight-bold: 750;
+
+  --line-height-title: 1.1;
+  --line-height-compact: 1.35;
+  --line-height-body: 1.55;
+  --letter-spacing-title: -0.03em;
+
+  --touch-target: 2.75rem;
+  --content-width: 73.75rem;
+  --dialog-width: 35rem;
+  --start-bar-space: 7rem;
+
+  --duration-short: 150ms;
+}
+
+:root[data-animations='off'] {
+  --duration-short: 0ms;
+}

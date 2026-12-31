@@ -1,0 +1,22 @@
+.main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.messages {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  left: 0;
+  display: grid;
+  gap: var(--space-2);
+  width: min(var(--dialog-width), 100% - var(--space-8));
+  margin: 0 auto;
+}
+
+@media (max-width: 760px) {
+  .isAboveStartBar {
+    bottom: var(--start-bar-space);
+  }
+}

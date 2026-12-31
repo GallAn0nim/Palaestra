@@ -1,0 +1,64 @@
+{
+  "app": "palaestra",
+  "formatVersion": 1,
+  "exportedAt": "2027-01-17T09:00:00.000Z",
+  "workouts": [
+    {
+      "id": "0d9c4a52-6f0b-4b0e-8a51-3f3c1d2e4b01",
+      "source": "session",
+      "date": "2027-01-15",
+      "startedAt": "2027-01-15T17:30:00.000Z",
+      "activeSeconds": 912,
+      "status": "partial",
+      "stages": [
+        {
+          "exerciseId": "push",
+          "number": 1,
+          "result": "done",
+          "seconds": 41,
+          "reps": 12
+        },
+        {
+          "exerciseId": "push",
+          "number": 2,
+          "result": "skipped",
+          "seconds": 3
+        },
+        {
+          "exerciseId": "hollow",
+          "number": 1,
+          "result": "done",
+          "seconds": 38
+        },
+        {
+          "exerciseId": "couch",
+          "number": 1,
+          "side": "left",
+          "result": "done",
+          "seconds": 50
+        },
+        {
+          "exerciseId": "couch",
+          "number": 2,
+          "side": "right",
+          "result": "notReached"
+        }
+      ]
+    },
+    {
+      "id": "7b1e2f60-1c55-4c0d-9a7e-5d2f8c6b9a02",
+      "source": "manual",
+      "date": "2027-01-16",
+      "activeSeconds": 1500,
+      "status": "complete",
+      "stages": [
+        {
+          "exerciseId": "run",
+          "number": 1,
+          "result": "done",
+          "seconds": 1500
+        }
+      ]
+    }
+  ]
+}

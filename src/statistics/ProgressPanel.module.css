@@ -1,0 +1,26 @@
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label,
+.explanation,
+.note {
+  color: var(--color-text-muted);
+}
+
+.explanation {
+  margin: var(--space-2) 0;
+  font-size: var(--font-size-label);
+}
+
+.note {
+  margin: 0;
+}
+
+.value {
+  color: var(--color-accent);
+  font-size: var(--font-size-heading);
+}

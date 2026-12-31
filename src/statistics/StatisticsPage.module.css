@@ -1,0 +1,64 @@
+.title {
+  margin: 0;
+  padding: var(--space-5) 0 var(--space-3);
+  font-size: var(--font-size-metric);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-title);
+  line-height: var(--line-height-title);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+
+.column {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.noDay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* As high as the calendar that replaces it. */
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 24rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  color: var(--color-text-muted);
+}
+
+.failure {
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--color-attention-surface);
+}
+
+.failureMessage {
+  margin: 0 0 var(--space-3);
+  color: var(--color-attention);
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

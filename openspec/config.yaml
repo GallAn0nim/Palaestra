@@ -1,32 +1,21 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Palaestra: a front-end-only web app on GitHub Pages that guides home workouts and remembers them.
+  Stack: React, Vite, TypeScript, CSS Modules, IndexedDB. No back end, no external requests.
+  Project-wide vision, architecture and roadmap: docs/.
+  Coding conventions: CLAUDE.md and .claude/rules/.
+  All user-facing text exists in Polish and English.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  proposal:
+    - Include sections "Non-goals", "Assumptions" and "Open questions".
+    - Every scope cut goes to Non-goals with one line why.
+  specs:
+    - Every requirement has at least one scenario; include failure scenarios.
+  design:
+    - Every decision lists the alternatives considered and why they were rejected.
+  tasks:
+    - Number tasks N.M; never renumber existing tasks.
+    - Under each task add indented lines "deps:", "files:", "spec:" and "accept:".
+    - '"files:" lists every file the task creates or changes.'
