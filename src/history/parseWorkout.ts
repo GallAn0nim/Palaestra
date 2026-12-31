@@ -1,4 +1,4 @@
-import { isExerciseId } from '@/exercises/exercises';
+import { isCountedInReps, isExerciseId } from '@/exercises/exercises';
 import { isRecord } from '@/shared/isRecord';
 import { REPS_MAX } from './settings';
 import type { StageResult, Workout } from './workout';
@@ -60,7 +60,7 @@ function parseStageResult(value: unknown): StageResult | undefined {
     (side !== undefined && side !== 'left' && side !== 'right') ||
     (result !== 'done' && result !== 'skipped' && result !== 'notReached') ||
     (seconds !== undefined && !isWholeNumber(seconds)) ||
-    (reps !== undefined && !isRepCount(reps))
+    (reps !== undefined && !(isRepCount(reps) && result === 'done' && isCountedInReps(exerciseId)))
   ) {
     return undefined;
   }

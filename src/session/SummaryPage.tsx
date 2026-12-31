@@ -60,7 +60,7 @@ export function SummaryPage({
       ) : (
         <output className={styles.saving}>{texts.summary[saving.state]}</output>
       )}
-      <Button variant="primary" onClick={onClose}>
+      <Button variant="primary" disabled={saving.state === 'saving'} onClick={onClose}>
         {texts.summary.close}
       </Button>
     </section>

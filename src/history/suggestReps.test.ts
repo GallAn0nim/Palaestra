@@ -68,6 +68,16 @@ test('uses the count of the previous set in the first workout', () => {
   expect(suggestReps([], sessionWith('push', [12]), { exerciseId: 'push', number: 2 })).toMatchObject({ last: 12 });
 });
 
+test('uses the count of a later set when an earlier one is asked for on the summary', () => {
+  const session = sessionWith('push', [undefined, 20]);
+
+  expect(suggestReps([], session, { exerciseId: 'push', number: 1 })).toMatchObject({ min: 16, max: 24 });
+});
+
+test('does not suggest the answer of the set itself', () => {
+  expect(suggestReps([], sessionWith('push', [20]), { exerciseId: 'push', number: 1 })).toEqual({ min: 1, max: 15 });
+});
+
 test('uses the same set of the previous workout before the previous set of today', () => {
   const history = [workoutOf('2027-01-10', 'push', [14, 11, 8])];
 

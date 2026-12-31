@@ -122,7 +122,7 @@ export const pl = {
       `Import zakończony. Dodane: ${addedCount}. Były już wcześniej: ${existingCount}.`,
     refusals: {
       tooLarge: 'Ten plik ma ponad 20 MB, więc nie jest kopią z Palaestry. Wybierz inny plik.',
-      notBackup: 'To nie jest kopia z Palaestry. Wybierz plik o nazwie takiej jak palaestra-2027-01-15.json.',
+      notBackup: 'To nie jest kopia z Palaestry albo plik jest niekompletny. Wybierz inny plik lub zrób nową kopię.',
       newerVersion:
         'Tę kopię zrobiła nowsza wersja Palaestry. Zaktualizuj aplikację na tym urządzeniu i spróbuj ponownie.',
       damaged: 'Ta kopia jest uszkodzona, więc nic nie zostało zaimportowane. Zrób nową na drugim urządzeniu.',

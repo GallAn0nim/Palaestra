@@ -33,6 +33,8 @@ test.each([
   { name: 'an unknown result', value: { ...workout, stages: [stage, { ...stage, result: 'failed' }] } },
   { name: 'a text instead of seconds', value: { ...workout, stages: [{ ...stage, seconds: '41' }] } },
   { name: '101 repetitions', value: { ...workout, stages: [{ ...stage, reps: 101 }] } },
+  { name: 'repetitions of a hold', value: { ...workout, stages: [{ ...stage, exerciseId: 'hollow' }] } },
+  { name: 'repetitions of a skipped set', value: { ...workout, stages: [stage, { ...stage, result: 'skipped' }] } },
   { name: 'half a repetition', value: { ...workout, stages: [{ ...stage, reps: 1.5 }] } },
 ])('refuses $name', ({ value }) => {
   expect(parseWorkout(value)).toBeUndefined();

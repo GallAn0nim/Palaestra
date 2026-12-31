@@ -24,7 +24,7 @@ export function suggestReps(
     .map((workout) => workout.stages.filter((stage) => stage.exerciseId === exerciseId && stage.reps !== undefined));
   const last =
     countedSets.flat().find((set) => set.number === number)?.reps ??
-    getLatestEarlierReps(session, { exerciseId, number }) ??
+    getLatestReps(session, { exerciseId, number }) ??
     countedSets.find((sets) => sets.length > 0)?.at(-1)?.reps;
 
   if (last === undefined) {
@@ -34,13 +34,13 @@ export function suggestReps(
   return { min: Math.max(1, last - REPS_AROUND_LAST), max: Math.min(REPS_MAX, last + REPS_AROUND_LAST), last };
 }
 
-/** Only sets before the asked one count, so its buttons stay the same while others are corrected. */
-function getLatestEarlierReps(session: SessionState, { exerciseId, number }: AskedSet): number | undefined {
+/** The asked set itself is left out, so its buttons stay the same after an answer. */
+function getLatestReps(session: SessionState, { exerciseId, number }: AskedSet): number | undefined {
   const counts = session.finishedStages.flatMap(({ reps }, index) => {
     const stage = session.stages[index];
-    const isEarlierSet = stage?.kind === 'exercise' && stage.exerciseId === exerciseId && stage.number < number;
+    const isOtherSet = stage?.kind === 'exercise' && stage.exerciseId === exerciseId && stage.number !== number;
 
-    return isEarlierSet && reps !== undefined ? [reps] : [];
+    return isOtherSet && reps !== undefined ? [reps] : [];
   });
 
   return counts.at(-1);

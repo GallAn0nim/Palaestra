@@ -119,7 +119,7 @@ export const en: Dictionary = {
     imported: (addedCount, existingCount) => `Import finished. Added: ${addedCount}. Already there: ${existingCount}.`,
     refusals: {
       tooLarge: 'This file is larger than 20 MB, so it is not a Palaestra backup. Choose another file.',
-      notBackup: 'This is not a Palaestra backup. Choose a file named like palaestra-2027-01-15.json.',
+      notBackup: 'This is not a Palaestra backup, or the file is incomplete. Choose another file or make a new backup.',
       newerVersion:
         'This backup was made by a newer version of Palaestra. Update the application on this device and try again.',
       damaged: 'This backup is damaged, so nothing was imported. Make a new one on the other device.',

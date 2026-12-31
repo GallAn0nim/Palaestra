@@ -9,7 +9,8 @@ export type SavingProgress = { state: 'saving' | 'saved' | 'nothingToSave' } | {
 
 /** Saves the session as soon as it is finished, and again after every later change. */
 export function useWorkoutSaving(session: SessionState) {
-  const [progress, setProgress] = useState<SavingProgress>({ state: 'saving' });
+  const [latestResult, setLatestResult] = useState<{ session: SessionState; progress: SavingProgress }>();
+  const progress: SavingProgress = latestResult?.session === session ? latestResult.progress : { state: 'saving' };
   const latestSaving = useRef(0);
 
   async function save(finished: SessionState) {
@@ -25,7 +26,7 @@ export function useWorkoutSaving(session: SessionState) {
       removeSnapshot(finished.id);
     }
 
-    setProgress(result);
+    setLatestResult({ session: finished, progress: result });
   }
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function useWorkoutSaving(session: SessionState) {
   }, [session]);
 
   function retry() {
-    setProgress({ state: 'saving' });
+    setLatestResult(undefined);
     void save(session);
   }
 

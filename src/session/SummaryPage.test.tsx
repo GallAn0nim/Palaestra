@@ -5,7 +5,7 @@ import { importBackup } from '@/backup/backupFile';
 import { saveFile } from '@/backup/saveFile';
 import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
 import { readSnapshot } from '@/history/sessionSnapshot';
-import { deleteWorkout, getAllWorkouts } from '@/history/workoutStore';
+import * as workoutStore from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { applyDefaults } from '@/settings/settings';
 import { buildStages } from './buildStages';
@@ -13,9 +13,11 @@ import { SessionPage } from './SessionPage';
 import { startSession } from './sessionReducer';
 
 vi.mock('./sounds');
+vi.mock('@/history/workoutStore', { spy: true });
 vi.mock('@/backup/saveFile');
 
 const SESSION_ID = 'a3bb189e-8bf9-4f1c-9d5a-6f0f1b2c3d4e';
+const { deleteWorkout, getAllWorkouts } = workoutStore;
 const onClose = vi.fn();
 
 beforeEach(async () => {
@@ -103,6 +105,27 @@ test('saves a workout that the browser does not store to a file, which can be im
   put.mockRestore();
   expect(file && (await importBackup(file))).toMatchObject({ state: 'imported', addedCount: 1 });
   expect(await getAllWorkouts()).toMatchObject([{ id: SESSION_ID, status: 'partial' }]);
+});
+
+test('cannot be closed before it is known whether a corrected count was stored', async () => {
+  openSession(['push']);
+  await press('End set', 'End', 'End workout');
+  await screen.findByText('The workout is saved on this device.');
+  let refuse = () => {};
+  vi.mocked(workoutStore.saveWorkout).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      refuse = () => reject(new DOMException('No space left', 'QuotaExceededError'));
+    }),
+  );
+  await press('Push-ups · Set 1 of 3 Not recorded', '12');
+
+  expect(screen.queryByText('The workout is saved on this device.')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Back to the plan' })).toBeDisabled();
+
+  refuse();
+  expect(await screen.findByRole('alert')).toBeVisible();
+  await press('Back to the plan');
+  expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ id: SESSION_ID }));
 });
 
 test('gives back the workout that is still not saved when the summary is closed', async () => {
