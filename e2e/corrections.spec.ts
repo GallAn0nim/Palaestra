@@ -69,10 +69,12 @@ test('leaves the focus on the newer undo message when the older one disappears',
     .getByRole('button', { name: /^Delete/ })
     .first()
     .click();
-  await expect(undoButtons).toHaveCount(1);
+  // A message takes the focus together with starting its timer, so before that the clock must not move.
+  await expect(undoButtons).toBeFocused();
   await page.clock.fastForward(10_000);
   await page.getByRole('button', { name: /^Delete/ }).click();
   await expect(undoButtons).toHaveCount(2);
+  await expect(undoButtons.last()).toBeFocused();
   await page.clock.fastForward(6_000);
 
   await expect(undoButtons).toHaveCount(1);
