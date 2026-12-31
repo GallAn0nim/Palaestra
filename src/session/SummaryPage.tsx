@@ -1,3 +1,5 @@
+import { SaveFailure } from '@/history/SaveFailure';
+import type { SavingProgress } from '@/history/useWorkoutSaving';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { useScreenHeading } from '@/shared/useScreenHeading';
@@ -7,10 +9,12 @@ import styles from './SummaryPage.module.css';
 
 type SummaryPageProps = {
   summary: SessionSummary;
+  saving: SavingProgress;
+  onRetrySaving: () => void;
   onClose: () => void;
 };
 
-export function SummaryPage({ summary, onClose }: SummaryPageProps) {
+export function SummaryPage({ summary, saving, onRetrySaving, onClose }: SummaryPageProps) {
   const { texts } = useLanguage();
   const headingRef = useScreenHeading();
   const { title, message } = summary.wasEndedEarly ? texts.summary.endedEarly : texts.summary.completed;
@@ -35,6 +39,11 @@ export function SummaryPage({ summary, onClose }: SummaryPageProps) {
           <dd>{summary.skippedCount}</dd>
         </div>
       </dl>
+      {saving === 'failed' ? (
+        <SaveFailure onRetry={onRetrySaving} />
+      ) : (
+        <output className={styles.saving}>{texts.summary[saving]}</output>
+      )}
       <Button variant="primary" onClick={onClose}>
         {texts.summary.close}
       </Button>

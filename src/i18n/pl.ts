@@ -92,6 +92,29 @@ export const pl = {
     skippedStages: 'Pominięte etapy',
     countOf: (count: number, total: number) => `${count} z ${total}`,
     close: 'Wróć do planu',
+    saving: 'Zapisuję trening…',
+    saved: 'Trening jest zapisany na tym urządzeniu.',
+    nothingToSave: 'Żaden etap nie został wykonany, więc nie ma czego zapisać.',
+  },
+  saveFailure: {
+    message: 'Przeglądarka nie zapisała treningu. Zwolnij miejsce na urządzeniu i spróbuj ponownie.',
+    retry: 'Spróbuj ponownie',
+  },
+  unfinishedSession: {
+    title: 'Niedokończony trening',
+    startedAt: (dateAndTime: string) => `Początek: ${dateAndTime}`,
+    done: (count: number, total: number) => `Ukończone etapy: ${count} z ${total}`,
+    resume: 'Wznów trening',
+    save: 'Zapisz to, co zrobione',
+    discard: 'Odrzuć',
+    discardQuestion: {
+      title: 'Odrzucić trening?',
+      message: (stageCount: string) =>
+        `Stracisz to, co zrobione w tym treningu: ${stageCount}. Tego nie da się cofnąć.`,
+      close: 'Wróć do wyboru',
+      keep: 'Zostaw',
+      confirm: 'Odrzuć trening',
+    },
   },
   settings: {
     title: 'Ustawienia',

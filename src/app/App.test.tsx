@@ -62,3 +62,19 @@ test('has no settings during a session, but the sound can be switched', async ()
   await press('Turn sounds off');
   expect(screen.getByRole('button', { name: 'Turn sounds on' })).toBeVisible();
 });
+
+test('offers a workout that could not be saved instead of the start page', async () => {
+  vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+    throw new DOMException('No space left', 'QuotaExceededError');
+  });
+  openApp();
+  await press('Start workout');
+  await press('Skip countdown');
+  await press('End set');
+  await press('End');
+  await press('End workout');
+  await screen.findByRole('alert');
+  await press('Back to the plan');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Unfinished workout' })).toBeVisible();
+});

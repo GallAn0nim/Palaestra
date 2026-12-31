@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useWorkoutSaving } from '@/history/useWorkoutSaving';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { Icon } from '@/shared/Icon';
@@ -27,13 +28,15 @@ type SessionPageProps = {
   initialState: SessionState;
   hasSounds: boolean;
   onChangeSounds: (hasSounds: boolean) => void;
-  onClose: () => void;
+  /** Gives back a session that could not be saved, so that it is not lost. */
+  onClose: (unsaved?: SessionState) => void;
 };
 
 export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }: SessionPageProps) {
   const { language, texts } = useLanguage();
   const { state, remainingSeconds, send } = useSession(initialState, hasSounds);
   const { stages } = state;
+  const { progress: saving, retry } = useWorkoutSaving(state);
   const headingRef = useScreenHeading();
   const isPaused = state.status === 'paused';
   const cannotKeepScreenOn = useWakeLock(state.status === 'running');
@@ -93,7 +96,14 @@ export function SessionPage({ initialState, hasSounds, onChangeSounds, onClose }
   const stage = getCurrentStage(state);
 
   if (stage === undefined) {
-    return <SummaryPage summary={summarize(state)} onClose={onClose} />;
+    return (
+      <SummaryPage
+        summary={summarize(state)}
+        saving={saving}
+        onRetrySaving={retry}
+        onClose={() => onClose(saving === 'failed' ? state : undefined)}
+      />
+    );
   }
 
   const { phase, title, detail, cue, clockCaption, completeLabel } = describeStage(stage, language, texts);

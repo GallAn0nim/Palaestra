@@ -6,6 +6,7 @@ import {
   getCurrentRepetition,
   getCurrentStage,
   getElapsedSeconds,
+  restoreSession,
   type SessionEvent,
   sessionReducer,
   type SessionState,
@@ -211,4 +212,22 @@ test('ignores everything after the end', () => {
   expect(
     play(finished, { second: 60, type: 'resume' }, { second: 61, type: 'end' }, { second: 62, type: 'complete' }),
   ).toBe(finished);
+});
+
+test('a restored session waits at the beginning of the interrupted stage', () => {
+  const interrupted = play(start(['squat']), { second: 40, type: 'complete' }, { second: 70, type: 'tick' });
+  const restored = restoreSession(interrupted);
+  expect(restored).toMatchObject({ status: 'paused', finishedMilliseconds: 40_000 });
+  expect(getCurrentStage(restored)).toMatchObject({ kind: 'break', seconds: 90 });
+  expect(getElapsedSeconds(restored)).toBe(0);
+
+  const anHourLater = play(restored, { second: 3670, type: 'resume' }, { second: 3680, type: 'tick' });
+  expect(getElapsedSeconds(anHourLater)).toBe(10);
+  expect(summarize(play(anHourLater, { second: 3680, type: 'end' })).seconds).toBe(50);
+});
+
+test('a session that had ended stays finished after it is restored', () => {
+  const ended = play(start(['push']), { second: 30, type: 'complete' }, { second: 40, type: 'end' });
+
+  expect(restoreSession(ended)).toMatchObject({ status: 'finished', finishedMilliseconds: 40_000 });
 });

@@ -59,6 +59,24 @@ export function startSession(id: string, stages: readonly Stage[], now: number):
   };
 }
 
+/** What has to be kept to go on with the session after the application was closed. */
+export type SessionProgress = Pick<
+  SessionState,
+  'id' | 'startedAt' | 'date' | 'stages' | 'finishedStages' | 'finishedMilliseconds' | 'wasEndedEarly'
+>;
+
+/** Waits, paused, at the beginning of the interrupted stage. A session that had already ended stays finished. */
+export function restoreSession(progress: SessionProgress): SessionState {
+  const hasEnded = progress.wasEndedEarly || progress.finishedStages.length === progress.stages.length;
+
+  return {
+    ...progress,
+    status: hasEnded ? 'finished' : 'paused',
+    stageMilliseconds: 0,
+    measuredAt: progress.startedAt,
+  };
+}
+
 export function sessionReducer(state: SessionState, event: SessionEvent): SessionState {
   if (state.status === 'finished') {
     return state;

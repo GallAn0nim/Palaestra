@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef } from 'react';
+import { writeSnapshot } from '@/history/sessionSnapshot';
 import { getPlannedSeconds } from './buildStages';
 import {
   getCurrentStage,
@@ -31,6 +32,8 @@ export function useSession(initialState: SessionState, hasSounds: boolean) {
     };
   }, [isRunning]);
 
+  useSnapshot(state);
+
   useSignals(state, remainingSeconds, hasSounds);
 
   return {
@@ -38,6 +41,15 @@ export function useSession(initialState: SessionState, hasSounds: boolean) {
     remainingSeconds,
     send: (type: SessionEvent['type']) => dispatch({ type, now: Date.now() }),
   };
+}
+
+/** Writes only when a stage is over or an answer changes, not on every tick. */
+function useSnapshot(state: SessionState) {
+  const { id, startedAt, date, stages, finishedStages, finishedMilliseconds, wasEndedEarly } = state;
+
+  useEffect(() => {
+    writeSnapshot({ id, startedAt, date, stages, finishedStages, finishedMilliseconds, wasEndedEarly });
+  }, [id, startedAt, date, stages, finishedStages, finishedMilliseconds, wasEndedEarly]);
 }
 
 function useSignals(state: SessionState, remainingSeconds: number | undefined, hasSounds: boolean) {

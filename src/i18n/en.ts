@@ -90,6 +90,28 @@ export const en: Dictionary = {
     skippedStages: 'Stages skipped',
     countOf: (count, total) => `${count} of ${total}`,
     close: 'Back to the plan',
+    saving: 'Saving the workout…',
+    saved: 'The workout is saved on this device.',
+    nothingToSave: 'No stage was done, so there is nothing to save.',
+  },
+  saveFailure: {
+    message: 'The browser did not store the workout. Free some space on the device and try again.',
+    retry: 'Try again',
+  },
+  unfinishedSession: {
+    title: 'Unfinished workout',
+    startedAt: (dateAndTime) => `Started: ${dateAndTime}`,
+    done: (count, total) => `Stages done: ${count} of ${total}`,
+    resume: 'Resume workout',
+    save: 'Save what was done',
+    discard: 'Discard',
+    discardQuestion: {
+      title: 'Discard the workout?',
+      message: (stageCount) => `You will lose ${stageCount} done in this workout. This cannot be undone.`,
+      close: 'Back to the choice',
+      keep: 'Keep',
+      confirm: 'Discard workout',
+    },
   },
   settings: {
     title: 'Settings',

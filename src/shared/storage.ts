@@ -20,6 +20,14 @@ export function writeStorage(key: string, value: unknown): void {
   }
 }
 
+export function removeStorage(key: string): void {
+  try {
+    localStorage.removeItem(KEY_PREFIX + key);
+  } catch {
+    return;
+  }
+}
+
 export function isStorageAvailable(): boolean {
   const key = `${KEY_PREFIX}check`;
 

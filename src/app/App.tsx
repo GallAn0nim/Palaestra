@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { readSnapshot } from '@/history/sessionSnapshot';
+import { UnfinishedSession } from '@/history/UnfinishedSession';
 import { SessionPage } from '@/session/SessionPage';
 import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
-import type { Stage } from '@/session/types';
 import { SettingsDialog } from '@/settings/SettingsDialog';
 import { useSettings } from '@/settings/useSettings';
 import { StartPage } from '@/training/StartPage';
@@ -16,14 +17,20 @@ export function App() {
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
   const [settingsClosedCount, setSettingsClosedCount] = useState(0);
   const [session, setSession] = useState<SessionState>();
-  const isSessionActive = session !== undefined;
+  const [unfinished, setUnfinished] = useState(readSnapshot);
 
-  function startWorkout(stages: readonly Stage[]) {
+  function openSession(opened: SessionState) {
     if (settings.hasSounds) {
       void unlockSounds();
     }
 
-    setSession(startSession(crypto.randomUUID(), stages, Date.now()));
+    setUnfinished(undefined);
+    setSession(opened);
+  }
+
+  function closeSession(unsaved?: SessionState) {
+    setSession(undefined);
+    setUnfinished(unsaved);
   }
 
   function closeSettings() {
@@ -33,16 +40,24 @@ export function App() {
 
   return (
     <>
-      <Header canOpenSettings={!isSessionActive} onOpenSettings={() => setAreSettingsOpen(true)} />
+      <Header canOpenSettings={session === undefined} onOpenSettings={() => setAreSettingsOpen(true)} />
       <main className={styles.main}>
-        {isSessionActive ? (
+        {session !== undefined && (
           <SessionPage
             initialState={session}
             hasSounds={settings.hasSounds}
             onChangeSounds={(hasSounds) => changeSettings({ hasSounds })}
-            onClose={() => setSession(undefined)}
+            onClose={closeSession}
           />
-        ) : (
+        )}
+        {session === undefined && unfinished !== undefined && (
+          <UnfinishedSession
+            session={unfinished}
+            onResume={() => openSession(unfinished)}
+            onClose={() => setUnfinished(undefined)}
+          />
+        )}
+        {session === undefined && unfinished === undefined && (
           <StartPage
             // A wrong number left in the plan is replaced by the value chosen in the settings.
             key={settingsClosedCount}
@@ -50,7 +65,7 @@ export function App() {
             settings={settings}
             onChangeSelection={changeSelection}
             onChangeSettings={changeSettings}
-            onStart={startWorkout}
+            onStart={(stages) => openSession(startSession(crypto.randomUUID(), stages, Date.now()))}
           />
         )}
       </main>
