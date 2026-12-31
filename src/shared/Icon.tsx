@@ -4,12 +4,14 @@ import styles from './Icon.module.css';
 const ICON_SHAPES = {
   back: <path d="m15 6-6 6 6 6" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
+  delete: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />,
   details: (
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 11v5M12 8v.01" />
     </>
   ),
+  forward: <path d="m9 6 6 6-6 6" />,
   logo: <path d="M4 9l8-5 8 5zM6 12v6M12 12v6M18 12v6M4 21h16" />,
   pause: <path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor" stroke="none" />,
   play: <path d="M8 5v14l11-7z" fill="currentColor" stroke="none" />,

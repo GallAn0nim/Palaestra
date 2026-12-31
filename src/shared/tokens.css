@@ -19,6 +19,9 @@
   --color-attention-strong: #f1ce99;
   --color-attention-surface: #3a3123;
   --color-on-attention: #251b0f;
+  --color-strength: #e86a92;
+  --color-mobility: #4c9be8;
+  --color-cardio: #b99a2e;
   --color-backdrop: #070c09cf;
 
   --figure-background: radial-gradient(ellipse at 50% 35%, #2a402d, #17251c 72%);

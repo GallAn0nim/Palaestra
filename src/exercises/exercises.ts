@@ -53,3 +53,8 @@ export function isExerciseId(value: unknown): value is ExerciseId {
 export function isCountedInReps(exerciseId: ExerciseId): boolean {
   return EXERCISES.some(({ id, measure }) => id === exerciseId && measure === 'reps');
 }
+
+/** Walks are an addition to the weekly plan, so they do not replace the run. */
+export function countsTowardTarget(exerciseId: ExerciseId): boolean {
+  return exerciseId !== 'walk';
+}

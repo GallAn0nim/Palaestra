@@ -1,6 +1,7 @@
 import type { ChangeEvent } from 'react';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
+import { Select } from '@/shared/Select';
 import styles from './RepPicker.module.css';
 import { REPS_MAX } from './settings';
 import type { RepSuggestion } from './suggestReps';
@@ -44,18 +45,16 @@ export function RepPicker({ setName, suggestion, reps, onChange }: RepPickerProp
       <div className={styles.others}>
         <label className={styles.list}>
           {texts.reps.other}
-          <span className={styles.selectBox}>
-            <select className={styles.select} value={listedReps} onChange={chooseFromList}>
-              <option value="">–</option>
-              {counts
-                .filter((count) => !isOnButton(count))
-                .map((count) => (
-                  <option key={count} value={count}>
-                    {count}
-                  </option>
-                ))}
-            </select>
-          </span>
+          <Select value={listedReps} onChange={chooseFromList}>
+            <option value="">–</option>
+            {counts
+              .filter((count) => !isOnButton(count))
+              .map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+          </Select>
         </label>
         <Button variant="ghost" disabled={reps === undefined} onClick={() => onChange(undefined)}>
           {texts.reps.clear}
