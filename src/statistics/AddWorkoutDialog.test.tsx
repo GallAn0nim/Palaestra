@@ -116,3 +116,28 @@ test('says that the time of a run is not recorded when other exercises are chose
   await userEvent.click(screen.getByRole('checkbox', { name: 'Cat-Cow' }));
   expect(screen.getByText(/add it as its own workout/)).toBeVisible();
 });
+
+test('explains a missing exercise also when the form is sent from another field', async () => {
+  openForm();
+  const minutes = getField('Total time (min)');
+  await userEvent.type(minutes, '30');
+  fireEvent.submit(minutes);
+
+  expect(screen.getByRole('checkbox', { name: 'Push-ups' })).toHaveFocus();
+  expect(screen.getByText('Choose at least one exercise.')).toBeVisible();
+});
+
+test('does not offer a failed workout as a file after the form was changed', async () => {
+  vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+    throw new DOMException('No space left', 'QuotaExceededError');
+  });
+  openForm();
+  await userEvent.type(getField('Total time (min)'), '30');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Cat-Cow' }));
+  await save();
+  await screen.findByRole('alert');
+  await userEvent.type(getField('Total time (min)'), '5');
+
+  expect(screen.queryByRole('button', { name: 'Save to file' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Add workout' })).toBeEnabled();
+});

@@ -34,7 +34,12 @@ export function UndoMessage({ workout, onClose }: UndoMessageProps) {
     return () => clearTimeout(timer);
   }, [restoring]);
 
+  // The button is not really disabled while it works, because that would take the focus away from it.
   async function restore() {
+    if (restoring === 'running') {
+      return;
+    }
+
     setRestoring('running');
 
     try {
@@ -56,7 +61,7 @@ export function UndoMessage({ workout, onClose }: UndoMessageProps) {
       <Button
         ref={undoRef}
         aria-describedby={messageId}
-        disabled={restoring === 'running'}
+        aria-disabled={restoring === 'running'}
         onClick={() => void restore()}
       >
         {texts.undo.undo}

@@ -9,6 +9,10 @@ export function useStatisticsAddress(today: string) {
   return {
     view,
     openMonth: (month: string) => openHash(formatStatisticsHash({ month })),
-    chooseDay: (day: string) => replaceHash(formatStatisticsHash({ month: getMonth(day), day })),
+    chooseDay(day: string) {
+      const month = getMonth(day);
+      const changeHash = month === view.month ? replaceHash : openHash;
+      changeHash(formatStatisticsHash({ month, day }));
+    },
   };
 }

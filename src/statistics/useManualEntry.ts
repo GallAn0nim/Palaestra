@@ -10,8 +10,8 @@ export function useManualEntry(initialDay: string, today: string) {
   return {
     entry,
     parsedEntry,
-    changeEntry: (changes: Partial<ManualEntry>) => setEntry({ ...entry, ...changes }),
-    checkFields: (fields: readonly string[]) => setCheckedFields([...checkedFields, ...fields]),
+    changeEntry: (changes: Partial<ManualEntry>) => setEntry((current) => ({ ...current, ...changes })),
+    checkFields: (fields: readonly string[]) => setCheckedFields((current) => [...current, ...fields]),
     findShownError(field: string): EntryError | undefined {
       return parsedEntry.state === 'wrong' && checkedFields.includes(field) ? parsedEntry.errors.get(field) : undefined;
     },

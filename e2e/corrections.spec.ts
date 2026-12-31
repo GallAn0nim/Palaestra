@@ -33,7 +33,8 @@ test.describe('deleting', () => {
     await expect(getWeek(page)).toContainText('0 of 2 days');
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByRole('link', { name: 'Training' }).click();
-    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.getByRole('button', { name: 'Undo' }).press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
     await page.getByRole('link', { name: 'Statistics' }).click();
 
     await expect(getWeek(page)).toContainText('1 of 2 days');
@@ -93,6 +94,21 @@ test.describe('adding by hand', () => {
     await expect(page.getByRole('article')).toContainText('12 / 10 / 9');
     await expect(page.getByRole('region', { name: 'Exercises since the beginning' })).toContainText('best set: 12');
     await expect(page.getByRole('region', { name: 'Progress' })).toContainText('12 repetitions');
+  });
+
+  test('opens the month of the added workout, and Back returns to the earlier one', async ({ page }) => {
+    await importWorkouts(page, [
+      { date: '2027-01-12', stages: [{ exerciseId: 'push', number: 1, result: 'done', reps: 10 }] },
+    ]);
+    await page.getByRole('button', { name: 'Add workout' }).click();
+    await page.getByLabel('Day', { exact: true }).fill('2026-11-10');
+    await page.getByLabel('Total time').fill('30');
+    await page.getByRole('checkbox', { name: 'Cat-Cow' }).check();
+    await page.getByRole('dialog').getByRole('button', { name: 'Add workout' }).click();
+    await expect(page.getByRole('grid', { name: 'November 2026' })).toBeVisible();
+
+    await page.goBack();
+    await expect(page.getByRole('grid', { name: 'January 2027' })).toBeVisible();
   });
 
   test('is not closed by a click outside, so nothing typed is lost', async ({ page }) => {

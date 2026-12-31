@@ -11,7 +11,7 @@ import styles from './AddWorkoutDialog.module.css';
 import { createManualWorkout } from './createManualWorkout';
 import { describeEntryError } from './describeEntryError';
 import { EntryField } from './EntryField';
-import { getRepsFields } from './manualEntry';
+import { getRepsFields, type ManualEntry } from './manualEntry';
 import { EARLIEST_MANUAL_DAY } from './settings';
 import { useManualEntry } from './useManualEntry';
 
@@ -38,8 +38,14 @@ export function AddWorkoutDialog({ initialDay, today, onSaved, onClose }: AddWor
   const isCardioAmongOthers =
     exerciseIds.length > 1 && EXERCISES.some(({ id, group }) => group === 'cardio' && exerciseIds.includes(id));
 
+  function changeForm(changes: Partial<ManualEntry>) {
+    changeEntry(changes);
+    // The failed workout no longer matches the form, so it must not be offered as a file.
+    setSaving((current) => (current.state === 'failed' ? { state: 'notStarted' } : current));
+  }
+
   function toggleExercise(id: ExerciseId) {
-    changeEntry({
+    changeForm({
       exerciseIds: exerciseIds.includes(id) ? exerciseIds.filter((chosenId) => chosenId !== id) : [...exerciseIds, id],
     });
   }
@@ -94,7 +100,7 @@ export function AddWorkoutDialog({ initialDay, today, onSaved, onClose }: AddWor
             max={today}
             value={entry.day}
             error={findShownError('day')}
-            onChange={(day) => changeEntry({ day })}
+            onChange={(day) => changeForm({ day })}
             onBlur={() => checkFields(['day'])}
           />
           <EntryField
@@ -103,7 +109,7 @@ export function AddWorkoutDialog({ initialDay, today, onSaved, onClose }: AddWor
             inputMode="numeric"
             value={entry.minutes}
             error={findShownError('minutes')}
-            onChange={(minutes) => changeEntry({ minutes })}
+            onChange={(minutes) => changeForm({ minutes })}
             onBlur={() => checkFields(['minutes'])}
           />
         </div>
@@ -147,7 +153,7 @@ export function AddWorkoutDialog({ initialDay, today, onSaved, onClose }: AddWor
                               inputMode="numeric"
                               value={entry.reps[field] ?? ''}
                               error={findShownError(field)}
-                              onChange={(reps) => changeEntry({ reps: { ...entry.reps, [field]: reps } })}
+                              onChange={(reps) => changeForm({ reps: { ...entry.reps, [field]: reps } })}
                               onBlur={() => checkFields([field])}
                             />
                           ))}

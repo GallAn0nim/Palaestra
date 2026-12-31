@@ -5,20 +5,12 @@ import { formatDay, formatDayOfMonth, formatMonthOfDay, formatWeekday } from '@/
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { IconButton } from '@/shared/IconButton';
-import {
-  addDays,
-  addMonths,
-  addWeeks,
-  getFirstDay,
-  getMonday,
-  getMonth,
-  getMonthWeeks,
-  getWeekDays,
-} from './calendarDays';
+import { addDays, addMonths, getFirstDay, getMonday, getMonth, getMonthWeeks, getWeekDays } from './calendarDays';
 import { GroupMark } from './GroupMark';
 import styles from './MonthCalendar.module.css';
 import type { DayMarks } from './monthMarks';
 
+const ARROW_DAYS: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const NO_DAY = '\u00a0';
 
 type MonthCalendarProps = {
@@ -41,15 +33,32 @@ export function MonthCalendar({ month, today, chosenDay, marks, onChooseDay, onO
   const isShown = (day: string | undefined) => day !== undefined && getMonth(day) === month;
   const tabStop = [focusedDay, chosenDay, today].find(isShown) ?? getFirstDay(month);
 
-  function moveFocus(event: KeyboardEvent, day: string) {
-    const target = getKeyTarget(event.key, day);
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, day: string) {
+    const target = findKeyTarget(event, day);
 
-    if (target === undefined) {
-      return;
+    if (target !== undefined) {
+      event.preventDefault();
+      target?.focus();
+    }
+  }
+
+  /** Returns undefined for other keys, and null when there is no available day in that direction. */
+  function findKeyTarget({ key, currentTarget }: KeyboardEvent<HTMLButtonElement>, day: string) {
+    const weekDays = currentTarget.closest('tr')?.querySelectorAll<HTMLButtonElement>('button:enabled');
+
+    if (key === 'Home') {
+      return weekDays?.[0];
     }
 
-    event.preventDefault();
-    tableRef.current?.querySelector<HTMLButtonElement>(`[data-day="${target}"]:enabled`)?.focus();
+    if (key === 'End') {
+      return weekDays?.[weekDays.length - 1];
+    }
+
+    const daysToMove = ARROW_DAYS[key];
+
+    return daysToMove === undefined
+      ? undefined
+      : tableRef.current?.querySelector<HTMLButtonElement>(`[data-day="${addDays(day, daysToMove)}"]:enabled`);
   }
 
   function describeDay(day: string): string {
@@ -143,23 +152,4 @@ export function MonthCalendar({ month, today, chosenDay, marks, onChooseDay, onO
       </div>
     </section>
   );
-}
-
-function getKeyTarget(key: string, day: string): string | undefined {
-  switch (key) {
-    case 'ArrowLeft':
-      return addDays(day, -1);
-    case 'ArrowRight':
-      return addDays(day, 1);
-    case 'ArrowUp':
-      return addWeeks(day, -1);
-    case 'ArrowDown':
-      return addWeeks(day, 1);
-    case 'Home':
-      return getMonday(day);
-    case 'End':
-      return getWeekDays(getMonday(day)).at(-1);
-    default:
-      return undefined;
-  }
 }

@@ -100,3 +100,14 @@ test('has one tab stop, and arrow keys, Home and End move between available days
     .filter((button) => button.getAttribute('tabindex') === '0');
   expect(tabStops).toEqual([getDay(/^January 11, 2027/)]);
 });
+
+test('Home and End stop at the first and last available day of a week that is cut off', async () => {
+  openCalendar();
+  getDay(/^January 12, 2027/).focus();
+  await userEvent.keyboard('{End}');
+  expect(getDay(/^January 15, 2027/)).toHaveFocus();
+
+  getDay(/^January 2, 2027/).focus();
+  await userEvent.keyboard('{Home}');
+  expect(getDay(/^January 1, 2027/)).toHaveFocus();
+});

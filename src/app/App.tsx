@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { readSnapshot } from '@/history/sessionSnapshot';
 import { UnfinishedSession } from '@/history/UnfinishedSession';
+import type { Workout } from '@/history/workout';
 import { SessionPage } from '@/session/SessionPage';
 import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
@@ -19,6 +20,8 @@ import { getPage, PAGE_HASHES } from './pages';
 export function App() {
   const { settings, changeSettings, restoreDefaults } = useSettings();
   const { selected, changeSelection } = useSelection();
+  const mainRef = useRef<HTMLElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
   const page = getPage(useHash());
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
   const [settingsClosedCount, setSettingsClosedCount] = useState(0);
@@ -43,6 +46,15 @@ export function App() {
     setUnfinished(unsaved);
   }
 
+  function closeUndoMessage(workout: Workout) {
+    // The focus goes back to the page instead of disappearing together with the message.
+    if (messagesRef.current?.contains(document.activeElement)) {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+
+    forgetWorkout(workout);
+  }
+
   function closeSettings() {
     setAreSettingsOpen(false);
     setSettingsClosedCount(settingsClosedCount + 1);
@@ -54,7 +66,7 @@ export function App() {
       {session === undefined && (
         <Header page={unfinished === undefined ? page : undefined} onOpenSettings={() => setAreSettingsOpen(true)} />
       )}
-      <main className={styles.main}>
+      <main ref={mainRef} className={styles.main} tabIndex={-1}>
         {session !== undefined && (
           <SessionPage
             initialState={session}
@@ -87,9 +99,9 @@ export function App() {
         )}
       </main>
       {deletedWorkouts.length > 0 && (
-        <div className={`${styles.messages} ${page === 'training' ? styles.isAboveStartBar : ''}`}>
+        <div ref={messagesRef} className={`${styles.messages} ${page === 'training' ? styles.isAboveStartBar : ''}`}>
           {deletedWorkouts.map((workout) => (
-            <UndoMessage key={workout.id} workout={workout} onClose={() => forgetWorkout(workout)} />
+            <UndoMessage key={workout.id} workout={workout} onClose={() => closeUndoMessage(workout)} />
           ))}
         </div>
       )}
