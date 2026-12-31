@@ -1,0 +1,160 @@
+import { getPlannedSeconds, isExerciseStage } from './buildStages';
+import { LATE_COUNTDOWN_SECONDS } from './settings';
+import type { Stage } from './types';
+
+const MILLISECONDS_PER_SECOND = 1000;
+
+type StageOutcome = 'done' | 'skipped';
+
+/** `now` is always the wall clock, `Date.now()`, so a sleeping phone does not stretch a timer. */
+export type SessionEvent = {
+  type: 'tick' | 'complete' | 'skip' | 'pause' | 'resume' | 'end';
+  now: number;
+};
+
+export type SessionState = {
+  status: 'running' | 'paused' | 'finished';
+  stages: readonly Stage[];
+  /** One entry for every stage that is over, breaks included. */
+  outcomes: readonly StageOutcome[];
+  /** Time of the current stage without pauses, up to `measuredAt`. */
+  stageMilliseconds: number;
+  measuredAt: number;
+  /** Time of all stages that are over, without pauses. */
+  finishedMilliseconds: number;
+  wasEndedEarly: boolean;
+};
+
+export type SessionSummary = {
+  seconds: number;
+  doneCount: number;
+  skippedCount: number;
+  totalCount: number;
+  wasEndedEarly: boolean;
+};
+
+export function startSession(stages: readonly Stage[], now: number): SessionState {
+  return {
+    status: 'running',
+    stages,
+    outcomes: [],
+    stageMilliseconds: 0,
+    measuredAt: now,
+    finishedMilliseconds: 0,
+    wasEndedEarly: false,
+  };
+}
+
+export function sessionReducer(state: SessionState, event: SessionEvent): SessionState {
+  if (state.status === 'finished') {
+    return state;
+  }
+
+  if (state.status === 'paused') {
+    return reducePaused(state, event);
+  }
+
+  const measured = measure(state, event.now);
+  const current = finishEndedCountdown(measured);
+  const hasMovedOn = current !== measured;
+
+  switch (event.type) {
+    case 'complete':
+      return hasMovedOn ? current : finishStage(current, 'done');
+    case 'skip':
+      return hasMovedOn ? current : finishStage(current, 'skipped');
+    case 'pause':
+      return current.status === 'running' ? { ...current, status: 'paused' } : current;
+    case 'end':
+      return endEarly(current);
+    case 'tick':
+    case 'resume':
+      return current;
+  }
+}
+
+/** Returns undefined once the session is over. */
+export function getCurrentStage(state: SessionState): Stage | undefined {
+  return state.status === 'finished' ? undefined : state.stages[state.outcomes.length];
+}
+
+export function getElapsedSeconds(state: SessionState): number {
+  return state.stageMilliseconds / MILLISECONDS_PER_SECOND;
+}
+
+export function summarize(state: SessionState): SessionSummary {
+  const outcomes = state.outcomes.filter((_, index) => state.stages[index]?.kind === 'exercise');
+
+  return {
+    seconds: Math.floor(state.finishedMilliseconds / MILLISECONDS_PER_SECOND),
+    doneCount: outcomes.filter((outcome) => outcome === 'done').length,
+    skippedCount: outcomes.filter((outcome) => outcome === 'skipped').length,
+    totalCount: state.stages.filter(isExerciseStage).length,
+    wasEndedEarly: state.wasEndedEarly,
+  };
+}
+
+function reducePaused(state: SessionState, event: SessionEvent): SessionState {
+  if (event.type === 'resume') {
+    return { ...state, status: 'running', measuredAt: event.now };
+  }
+
+  return event.type === 'end' ? endEarly(state) : state;
+}
+
+/** A clock that was moved backwards adds nothing, and the time goes on from the new clock. */
+function measure(state: SessionState, now: number): SessionState {
+  const passed = Math.max(0, now - state.measuredAt);
+
+  return { ...state, stageMilliseconds: state.stageMilliseconds + passed, measuredAt: now };
+}
+
+function finishEndedCountdown(state: SessionState): SessionState {
+  const stage = getCurrentStage(state);
+  const plannedSeconds = stage && getPlannedSeconds(stage);
+
+  if (plannedSeconds === undefined) {
+    return state;
+  }
+
+  const lateSeconds = getElapsedSeconds(state) - plannedSeconds;
+
+  if (lateSeconds < 0) {
+    return state;
+  }
+
+  const onTime = { ...state, stageMilliseconds: plannedSeconds * MILLISECONDS_PER_SECOND };
+  const next = finishStage(onTime, 'done');
+
+  if (next.status === 'finished' || lateSeconds <= LATE_COUNTDOWN_SECONDS) {
+    return next;
+  }
+
+  return { ...next, status: 'paused' };
+}
+
+function finishStage(state: SessionState, outcome: StageOutcome): SessionState {
+  const outcomes = [...state.outcomes, outcome];
+
+  return {
+    ...state,
+    status: outcomes.length === state.stages.length ? 'finished' : 'running',
+    outcomes,
+    stageMilliseconds: 0,
+    finishedMilliseconds: state.finishedMilliseconds + state.stageMilliseconds,
+  };
+}
+
+function endEarly(state: SessionState): SessionState {
+  if (state.status === 'finished') {
+    return state;
+  }
+
+  return {
+    ...state,
+    status: 'finished',
+    stageMilliseconds: 0,
+    finishedMilliseconds: state.finishedMilliseconds + state.stageMilliseconds,
+    wasEndedEarly: true,
+  };
+}
