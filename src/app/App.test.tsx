@@ -1,9 +1,64 @@
-import { render, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { App } from './App';
 
-test('shows the name of the application', () => {
-  render(<App />);
+beforeEach(() => {
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
+});
 
-  expect(screen.getByRole('heading', { level: 1, name: 'Palaestra' })).toBeVisible();
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+function openApp() {
+  render(
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>,
+  );
+}
+
+async function press(name: string) {
+  await userEvent.click(screen.getByRole('button', { name }));
+}
+
+test('keeps the selection after a session when the browser refuses to store it', async () => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('Denied', 'QuotaExceededError');
+  });
+  openApp();
+  await press('Clear');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Cat-Cow' }));
+  await press('Start workout');
+  await press('End');
+  await press('End workout');
+  await press('Back to the plan');
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: 'Cat-Cow' })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Push-ups' })).not.toBeChecked();
+});
+
+test('replaces a wrong number in the plan with the value restored in the settings', async () => {
+  openApp();
+  const plan = within(screen.getByRole('region', { name: 'Session plan' }));
+  await userEvent.clear(plan.getByRole('textbox', { name: /Strength rest/ }));
+  await userEvent.type(plan.getByRole('textbox', { name: /Strength rest/ }), '5');
+  await press('Settings');
+  await press('Restore defaults');
+  await press('Done');
+
+  expect(screen.getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('has no settings during a session, but the sound can be switched', async () => {
+  openApp();
+  await press('Start workout');
+  expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
+
+  await press('Turn sounds off');
+  expect(screen.getByRole('button', { name: 'Turn sounds on' })).toBeVisible();
 });

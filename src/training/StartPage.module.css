@@ -1,0 +1,63 @@
+.hero {
+  padding: var(--space-8) 0 var(--space-6);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-title);
+  line-height: var(--line-height-title);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+
+.group {
+  margin-bottom: var(--space-6);
+}
+
+.groupHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.groupName {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-compact);
+}
+
+.frequency {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    display: block;
+    padding-bottom: var(--start-bar-space);
+  }
+}

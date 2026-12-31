@@ -1,0 +1,56 @@
+.card {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-right: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-panel);
+  transition:
+    border-color var(--duration-short),
+    background var(--duration-short);
+}
+
+.card:hover {
+  border-color: var(--color-control-line);
+}
+
+.card:has(:checked) {
+  border-color: var(--color-accent-line);
+  background: var(--color-panel-selected);
+}
+
+.choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 5rem;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  cursor: pointer;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.name {
+  display: block;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-compact);
+}
+
+.dose {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-compact);
+}

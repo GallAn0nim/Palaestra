@@ -1,0 +1,235 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { applyDefaults } from '@/settings/settings';
+import { buildStages } from './buildStages';
+import { SessionPage } from './SessionPage';
+import { TICK_MILLISECONDS } from './settings';
+import { playSignal } from './sounds';
+
+vi.mock('./sounds');
+
+const onClose = vi.fn();
+const onChangeSounds = vi.fn();
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+function openSession(ids: ExerciseId[], { preparationSeconds = 0, hasSounds = true } = {}) {
+  const exercises = EXERCISES.filter(({ id }) => ids.includes(id));
+  render(
+    <LanguageProvider>
+      <SessionPage
+        stages={buildStages(exercises, applyDefaults({ preparationSeconds }, false))}
+        hasSounds={hasSounds}
+        onChangeSounds={onChangeSounds}
+        onClose={onClose}
+      />
+    </LanguageProvider>,
+  );
+}
+
+/** Renders after every tick, as a browser does. */
+function pass(seconds: number) {
+  for (let ticks = 0; ticks < (seconds * 1000) / TICK_MILLISECONDS; ticks++) {
+    act(() => {
+      vi.advanceTimersByTime(TICK_MILLISECONDS);
+    });
+  }
+}
+
+function press(name: string) {
+  fireEvent.click(screen.getByRole('button', { name }));
+}
+
+function getTitle() {
+  return screen.getByRole('heading', { level: 1 }).textContent;
+}
+
+function getClock() {
+  return screen.getByRole('timer').textContent;
+}
+
+test('shows the set, the stage and the remaining exercises', () => {
+  openSession(['push', 'row', 'squat', 'hollow', 'hang']);
+  pass(30);
+  press('End set');
+  expect(getTitle()).toBe('Rest');
+  expect(screen.getByText('Next: Push-ups · Set 2 of 3')).toBeVisible();
+  expect(screen.getByText('Next stage: 2 of 15')).toBeVisible();
+
+  press('Skip countdown');
+  expect(getTitle()).toBe('Push-ups');
+  expect(screen.getByText('Set 2 of 3')).toBeVisible();
+  expect(screen.getByText('Stage 2 of 15')).toBeVisible();
+  expect(screen.getByRole('progressbar')).toHaveValue(1);
+  expect(screen.getByText('Keep your body in one line from head to heels.')).toBeVisible();
+
+  const remaining = within(screen.getByRole('region', { name: 'Remaining exercises' })).getAllByRole('listitem');
+  expect(remaining.map((item) => item.textContent)).toEqual([
+    'Push-ups2 sets',
+    'Door Frame Rows3 sets',
+    'Squats3 sets',
+    'Hollow Hold3 sets',
+    'Bar Hang3 sets',
+  ]);
+});
+
+test('asks to change sides', () => {
+  openSession(['couch']);
+  expect(screen.getByText('Left side')).toBeVisible();
+  pass(50);
+
+  expect(getTitle()).toBe('Change sides');
+  expect(screen.getByText('Next: Couch Stretch · Right side')).toBeVisible();
+});
+
+test('shows the current guided repetition', () => {
+  openSession(['cat']);
+  pass(13);
+
+  expect(screen.getByText('Repetition 3 of 8')).toBeVisible();
+  expect(getClock()).toBe('00:35');
+});
+
+test('pauses and resumes with the Space key and a button', () => {
+  openSession(['dog']);
+  pass(20);
+  fireEvent.keyDown(document.body, { code: 'Space' });
+  pass(120);
+  expect(getClock()).toBe('00:30');
+  expect(screen.getByRole('button', { name: 'End stage' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Skip stage' })).toBeDisabled();
+
+  press('Resume');
+  pass(1);
+  expect(getClock()).toBe('00:29');
+});
+
+test('Space pauses the rest after the set was ended with a click', () => {
+  openSession(['push']);
+  screen.getByRole('button', { name: 'End set' }).focus();
+  press('End set');
+
+  const heading = screen.getByRole('heading', { level: 1, name: 'Rest' });
+  expect(heading).toHaveFocus();
+
+  fireEvent.keyDown(heading, { code: 'Space' });
+  expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+});
+
+test('Space on a button does not pause', () => {
+  openSession(['dog']);
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Skip stage' }), { code: 'Space' });
+
+  expect(screen.getByRole('button', { name: 'Pause' })).toBeVisible();
+});
+
+test('goes on from the same second after a change of mind', () => {
+  openSession(['dog']);
+  pass(20);
+  press('End');
+  pass(60);
+  fireEvent.keyDown(document.body, { code: 'Space' });
+  press('Continue');
+  pass(1);
+
+  expect(getClock()).toBe('00:29');
+});
+
+test('stays paused after a change of mind when it was paused before', () => {
+  openSession(['dog']);
+  pass(20);
+  press('Pause');
+  press('End');
+  press('Continue');
+  pass(10);
+
+  expect(getClock()).toBe('00:30');
+  expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+});
+
+test('shows an early end in the summary', () => {
+  openSession(['push', 'row', 'squat', 'hollow', 'hang']);
+
+  for (let done = 0; done < 4; done++) {
+    press('End set');
+    press('Skip countdown');
+  }
+
+  press('End');
+  press('End workout');
+  expect(getTitle()).toBe('Session ended early');
+  expect(screen.getByText('4 of 15')).toBeVisible();
+});
+
+test('shows the time with breaks and the skipped stages after a full session', () => {
+  openSession(['push']);
+  pass(10);
+  press('End set');
+  pass(90);
+  pass(10);
+  press('Skip stage');
+  pass(90);
+  pass(10);
+  press('End set');
+
+  expect(getTitle()).toBe('Well done!');
+  expect(screen.getByText('03:30')).toBeVisible();
+  expect(screen.getByText('2 of 3')).toBeVisible();
+  expect(screen.getByText('Stages skipped').nextElementSibling).toHaveTextContent('1');
+
+  press('Back to the plan');
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+test('signals the last three seconds of a countdown and the change of stage', () => {
+  openSession(['dog', 'deep']);
+  pass(46);
+  expect(playSignal).not.toHaveBeenCalled();
+
+  pass(3.5);
+  expect(vi.mocked(playSignal).mock.calls.flat()).toEqual(['countdown', 'countdown', 'countdown']);
+
+  pass(0.5);
+  expect(playSignal).toHaveBeenLastCalledWith('stageStart');
+  expect(playSignal).toHaveBeenCalledTimes(4);
+});
+
+test('is silent with sounds off, and they can be turned on', () => {
+  openSession(['dog', 'deep'], { hasSounds: false });
+  pass(50);
+  expect(playSignal).not.toHaveBeenCalled();
+
+  press('Turn sounds on');
+  expect(onChangeSounds).toHaveBeenCalledWith(true);
+});
+
+test('says once that the screen may turn off when the browser cannot keep it on', async () => {
+  openSession(['dog', 'deep']);
+  await act(async () => {});
+  expect(screen.getByText(/cannot keep the screen on/)).toBeVisible();
+
+  press('Close notice');
+  pass(60);
+  await act(async () => {});
+  expect(screen.queryByText(/cannot keep the screen on/)).not.toBeInTheDocument();
+});
+
+test('waits, paused, at the next stage after a run that ended while the phone was locked', () => {
+  openSession(['run', 'walk']);
+  vi.setSystemTime(Date.now() + 35 * 60 * 1000);
+  fireEvent(document, new Event('visibilitychange'));
+
+  expect(screen.getByText('Next: Walk or Treadmill')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Resume' })).toBeVisible();
+});

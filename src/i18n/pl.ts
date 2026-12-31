@@ -1,0 +1,122 @@
+import { formatNumber, selectPlural } from './formatting';
+
+export const pl = {
+  exerciseCount: (count: number) =>
+    `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'ćwiczenie', few: 'ćwiczenia', other: 'ćwiczeń' })}`,
+  stageCount: (count: number) =>
+    `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'etap', few: 'etapy', other: 'etapów' })}`,
+  length: {
+    sets: (count: number) => `${count} ${selectPlural(count, 'pl', { one: 'seria', few: 'serie', other: 'serii' })}`,
+    seconds: (seconds: number) => `${seconds} s`,
+    minutes: (minutes: number) => `${minutes} min`,
+    reps: (reps: number, secondsPerRep: number) => `${reps} × ${secondsPerRep} s`,
+    perSide: (length: string) => `${length} na stronę`,
+  },
+  header: {
+    tagline: 'Trening w domu',
+    openSettings: 'Ustawienia',
+  },
+  start: {
+    title: 'Twój trening.',
+    subtitle: 'Krótko. Regularnie. Bez komplikowania.',
+    presets: 'Gotowe zestawy',
+    everything: 'Wszystko',
+    clear: 'Wyczyść',
+    openDetails: (exercise: string) => `Szczegóły: ${exercise}`,
+  },
+  details: {
+    close: 'Zamknij szczegóły',
+    dose: 'Zalecenie',
+    inSession: 'W sesji',
+    cues: 'Technika',
+    add: 'Dodaj do sesji',
+    remove: 'Usuń z sesji',
+  },
+  plan: {
+    title: 'Plan sesji',
+    empty: 'Wybierz ćwiczenia z listy albo skorzystaj z gotowego zestawu.',
+    removeExercise: (exercise: string) => `Usuń z sesji: ${exercise}`,
+    estimate: (minutes: number) => `Około ${minutes} min z przygotowaniem i przerwami.`,
+    estimateWithOpenSets: (minutes: number) =>
+      `Około ${minutes} min z przygotowaniem i przerwami. Do tego dochodzi czas serii, które kończysz samodzielnie.`,
+    start: 'Rozpocznij trening',
+    startShort: 'Rozpocznij',
+  },
+  session: {
+    end: 'Zakończ',
+    turnSoundsOn: 'Włącz dźwięk',
+    turnSoundsOff: 'Wyłącz dźwięk',
+    progress: 'Postęp treningu',
+    currentStage: (number: number, total: number) => `Etap ${number} z ${total}`,
+    nextStage: (number: number, total: number) => `Następny etap: ${number} z ${total}`,
+    exercise: 'Ćwiczenie',
+    preparation: 'Przygotowanie',
+    break: 'Przerwa',
+    sideChange: 'Zmiana strony',
+    paused: 'Pauza',
+    getReady: 'Przygotuj się',
+    rest: 'Odpocznij',
+    changeSides: 'Zmień stronę',
+    next: (exercise: string) => `Następne: ${exercise}`,
+    set: (number: number, total: number) => `Seria ${number} z ${total}`,
+    sides: { left: 'Lewa strona', right: 'Prawa strona' },
+    sideCount: (count: number) =>
+      `${count} ${selectPlural(count, 'pl', { one: 'strona', few: 'strony', other: 'stron' })}`,
+    repetition: (number: number, total: number) => `Powtórzenie ${number} z ${total}`,
+    setTime: 'Czas serii. Zakończ ją samodzielnie.',
+    remaining: 'Pozostało',
+    technique: 'Technika',
+    pause: 'Pauza',
+    resume: 'Wznów',
+    completeSet: 'Zakończ serię',
+    completeStage: 'Zakończ etap',
+    skipCountdown: 'Pomiń odliczanie',
+    skipStage: 'Pomiń etap',
+    remainingExercises: 'Pozostałe ćwiczenia',
+    screenMayTurnOff:
+      'Ta przeglądarka nie potrafi utrzymać włączonego ekranu, więc może on zgasnąć w trakcie treningu.',
+    closeNotice: 'Zamknij informację',
+    endQuestion: {
+      title: 'Zakończyć trening?',
+      message: 'Czas stoi. Możesz wrócić do sesji albo ją zakończyć i zobaczyć podsumowanie.',
+      close: 'Wróć do sesji',
+      continue: 'Kontynuuj',
+      confirm: 'Zakończ trening',
+    },
+  },
+  summary: {
+    completed: { title: 'Dobra robota!', message: 'Kolejny trening za Tobą. Regularność buduje formę.' },
+    endedEarly: { title: 'Sesja zakończona wcześniej', message: 'Liczy się każdy wykonany etap.' },
+    time: 'Czas sesji',
+    doneStages: 'Ukończone etapy',
+    skippedStages: 'Pominięte etapy',
+    countOf: (count: number, total: number) => `${count} z ${total}`,
+    close: 'Wróć do planu',
+  },
+  settings: {
+    title: 'Ustawienia',
+    close: 'Zamknij ustawienia',
+    done: 'Gotowe',
+    restoreDefaults: 'Przywróć domyślne',
+    durations: {
+      strengthRestSeconds: { label: 'Przerwy siłowe', hint: 'Między seriami i ćwiczeniami siłowymi', unit: 's' },
+      transitionSeconds: {
+        label: 'Zmiana ćwiczenia lub strony',
+        hint: 'Przy ćwiczeniach mobilności i cardio',
+        unit: 's',
+      },
+      preparationSeconds: { label: 'Czas na przygotowanie', hint: 'Przed pierwszym ćwiczeniem', unit: 's' },
+      runMinutes: { label: 'Bieg / marszobieg', hint: 'Czas w sesji', unit: 'min' },
+      walkMinutes: { label: 'Spacer / bieżnia', hint: 'Czas w sesji', unit: 'min' },
+    },
+    allowedRange: (min: number, max: number, unit: string) => `Wpisz liczbę całkowitą od ${min} do ${max} ${unit}.`,
+    sounds: 'Sygnały dźwiękowe',
+    animations: 'Animacje',
+    language: 'Język',
+    hint: 'Serie siłowe kończysz samodzielnie. Ustawienia i wybór ćwiczeń zapisują się w tej przeglądarce.',
+    notRemembered:
+      'Przeglądarka nie pozwala na zapis. Ustawienia i wybór ćwiczeń działają, ale znikną po zamknięciu strony.',
+  },
+};
+
+export type Dictionary = typeof pl;

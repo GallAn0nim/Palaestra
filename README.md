@@ -2,7 +2,7 @@
 
 A web application that guides home workouts. It runs entirely in the browser, with no back end and no external requests.
 
-The first version is in development. The plan is in [docs/roadmap.md](docs/roadmap.md), the vision in [docs/vision.md](docs/vision.md).
+It offers 14 exercises in three groups, leads through the chosen ones stage by stage, and speaks Polish and English. The plan is in [docs/roadmap.md](docs/roadmap.md), the vision in [docs/vision.md](docs/vision.md).
 
 ## Run it locally
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-The address is printed in the terminal, by default `http://localhost:5173`.
+The address is printed in the terminal, by default `http://localhost:5173/Palaestra/`.
 
 ## Checks
 
@@ -32,3 +32,9 @@ The end-to-end tests need their browsers once, and again after an update of Play
 ```bash
 npx playwright install chromium webkit
 ```
+
+## Publishing
+
+Every pull request runs all checks. Every change of `master` runs them again and, only when they pass, publishes the application to GitHub Pages.
+
+This needs one setting, made once in the GitHub repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**. On GitHub's free plan the repository also has to be public.
