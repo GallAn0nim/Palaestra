@@ -1,0 +1,25 @@
+# Claude Code, local only
+.claude/settings.local.json
+.claude/worktrees/
+.worktrees/
+
+# Agent and tool logs
+*.log
+logs/
+
+# Secrets and personal environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Temporary files and caches
+tmp/
+.cache/
