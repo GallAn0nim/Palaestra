@@ -49,7 +49,7 @@ flowchart LR
 | `offline/` | Service worker registration, update notice, install hints |
 | `shared/` | Only what two or more features use: storage helper, dialog, buttons, icons, tokens |
 
-An active session is application state, not a route: while it runs, the session screen is shown whatever the hash says, so Back cannot lose a workout.
+An active session is application state, not a route: while it runs, the session screen is shown whatever the hash says, so Back cannot lose a workout. An unfinished session found on start is offered the same way, before any page. Leaving either of them leads to the training page.
 
 ## Data model
 
@@ -98,6 +98,15 @@ One 3D body with fixed bone lengths is posed per exercise by targets for pelvis,
 - **Animation:** React renders the figure once; after that a frame changes only the SVG paths. The moment comes from the session clock, so a pause needs no extra state. Nothing is drawn while the page is hidden.
 - **Place in the session:** the picture stands above the countdown. During a rest that asks for repetitions it goes below the buttons, because both do not fit a phone.
 - **Gallery:** `src/figures/gallery/` shows all poses during development and is not part of the build.
+
+## Statistics
+Everything is calculated from the whole history each time the page is drawn. Nothing calculated is stored, so it cannot disagree with the history after an import or a deletion.
+
+- **Days:** a day is a text such as `2027-01-12` and is compared as text. Weeks and months are calculated in UTC in `calendarDays.ts`, so a clock change cannot skip or repeat a day. Only "today" comes from the time zone of the device.
+- **Address:** choosing a day in the shown month replaces the address entry, and changing the month adds one. An impossible or future view leads to the current month.
+- **Undo:** a workout is deleted at once and kept in memory by `App`, so undoing also works on the training page. Starting a session or closing the application ends the offer.
+- **Workouts added by hand:** repetitions are typed into small optional fields, because the rep picker of the session is too large for several sets at once. A stage gets a time only when a run or a walk was added alone.
+- **Chart:** an own SVG line with one point for each workout, at equal distances. The same values are in a table.
 
 ## Testing strategy
 - **Unit (Vitest):** building stages, state machine, clock and catch-up rules, rep suggestions, statistics, backup validation and merge, bone lengths and joint limits of every pose.
