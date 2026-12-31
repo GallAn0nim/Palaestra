@@ -1,5 +1,5 @@
 .failure {
-  margin-bottom: var(--space-6);
+  margin: var(--space-6) 0;
   padding: var(--space-4);
   border-radius: var(--radius-large);
   background: var(--color-attention-surface);
