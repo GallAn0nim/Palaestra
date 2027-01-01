@@ -53,6 +53,15 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
   const [isNoticeClosed, setIsNoticeClosed] = useState(false);
   const [endQuestion, setEndQuestion] = useState<{ resumesAfterwards: boolean }>();
 
+  const stageIndex = state.finishedStages.length;
+
+  // The buttons of a break disappear with it, and would take the focus with them.
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }, [stageIndex, headingRef]);
+
   function togglePause() {
     if (isPaused && hasSounds) {
       void unlockSounds();

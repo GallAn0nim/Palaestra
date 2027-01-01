@@ -398,3 +398,15 @@ test('offers more time only in breaks', () => {
   press('Skip countdown');
   expect(screen.queryByRole('button', { name: /30 s/ })).not.toBeInTheDocument();
 });
+
+test.each(['+30 s of break', 'Skip countdown'])(
+  'keeps the focus on the page when the break ends with the focus on "%s"',
+  (name) => {
+    openSession(['couch']);
+    press('End stage');
+    screen.getByRole('button', { name }).focus();
+    pass(8);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Couch Stretch' })).toHaveFocus();
+  },
+);
