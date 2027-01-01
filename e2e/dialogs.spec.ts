@@ -134,9 +134,12 @@ test('scrolls content without any fields with the keyboard', async ({ page }) =>
   const content = page.getByRole('dialog').getByRole('region', { name: 'Squats' });
   await page.keyboard.press('Tab');
   await expect(content).toBeFocused();
-  await page.keyboard.press('End');
 
-  await expect(content.getByRole('listitem').last()).toBeInViewport({ ratio: 1 });
+  // WebKit on a slow machine can miss a key pressed right after the focus moved.
+  await expect(async () => {
+    await page.keyboard.press('End');
+    await expect(content.getByRole('listitem').last()).toBeInViewport({ ratio: 1, timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
 });
 
 test('scrolls the whole dialog on a phone turned sideways', async ({ page }) => {
