@@ -7,7 +7,7 @@ A static single-page application. Everything runs in the browser; there is no ba
 |---|---|---|---|
 | UI | React, Vite, TypeScript (`strict`) | The user's default for applications; the session, forms and statistics are stateful | Plain TypeScript: the draft shows how one script grows hard to change |
 | Styles | CSS Modules and design tokens (custom properties) | The user's default | Tailwind, CSS-in-JS: another layer without a need |
-| Navigation | Hash routes (`#/`, `#/routines`, `#/statistics?month=2027-01&day=2027-01-15`) in a small own hook | GitHub Pages has no fallback for deep links; three pages do not justify a library | React Router: a dependency for three routes. History API: refresh on a deep link returns 404 |
+| Navigation | Hash routes (`#/`, `#/routines?routine=<id>`, `#/statistics?month=2027-01&day=2027-01-15`) in a small own hook | GitHub Pages has no fallback for deep links; three pages do not justify a library | React Router: a dependency for three routes. History API: refresh on a deep link returns 404 |
 | History storage | IndexedDB through `idb` | One record per workout, transactions, no practical size limit, two tabs do not overwrite each other | `localStorage` for everything: one growing text, about 5 MB, last tab wins |
 | Settings, selection, routines, unfinished session | `localStorage` | Small, and written synchronously, so it survives a tab being closed | IndexedDB: a write may not finish while the page closes |
 | Languages | Typed dictionaries, `Intl` for dates, numbers and plurals | Two languages and a fixed set of texts; a missing translation fails the build | i18next: more machinery than needed |
@@ -47,7 +47,7 @@ flowchart LR
 | `app/` | Shell, header, hash routes, which screen is shown |
 | `exercises/` | The catalogue: ids, groups, modes, durations, texts in both languages |
 | `training/` | Start page: cards, presets, selection, session plan, exercise preview |
-| `routines/` | Routines page, the form of a routine, storing and validating routines, the durations of a session |
+| `routines/` | Routines page, the details and the form of a routine, the order of its exercises, storing and validating routines, the durations of a session |
 | `session/` | Building stages, the session state machine, timers, sounds, screen lock, summary |
 | `settings/` | Settings with limits and defaults, settings dialog |
 | `i18n/` | Dictionaries, current language, formatting |
@@ -88,7 +88,7 @@ type StageResult = {
 type Routine = {
   id: string;                 // UUID
   name: string;               // 1–40 characters, may repeat
-  exerciseIds: ExerciseId[];  // at least one, in catalogue order
+  exerciseIds: ExerciseId[];  // at least one, in the order chosen by the person
   durations?: Durations;      // absent when the routine follows the general settings
 };
 ```
@@ -113,6 +113,8 @@ type Routine = {
 - **Start page:** nothing is drawn below the title until the history is read or fails, so the week does not push the presets down under the finger.
 - **Presets:** which presets are active is calculated from the selected exercises and never stored. While a routine is chosen, no preset is active, and choosing one starts a new selection.
 - **Choosing a routine:** the id of the chosen routine is stored next to the selection. Exercises changed on the start page count for the next session only; starting it brings back those of the routine. `getSessionSettings` puts the own durations of the routine in the place of the general ones.
+- **Order of exercises:** `orderExercises` is the only rule: exercises of the routine first, in its order, then the others in catalogue order. The form and the start page use it. The stored selection is a set, so its own order means nothing. The summary and the statistics keep the catalogue order.
+- **Dragging exercises:** own code on Pointer Events, only from a handle, so the rest of a row scrolls the page. Up and down buttons do the same for the keyboard and screen readers.
 - **Routines in two tabs:** every change writes the whole list, and the other tabs follow it through the `storage` event. When the browser refuses to store the list, it works until the page is closed and the page says so.
 - **Routines in a backup:** the list is an optional part of format version 1, so older files stay usable. An import adds only missing routines. It writes them before the workouts and removes them again when the workouts cannot be saved.
 - **Weekly targets:** they are hidden until the person turns on `hasWeeklyTargets` in the settings. The start page, the summary and the statistics check it; the calculations in `week/` do not know about it.
