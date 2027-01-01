@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useRef, useState } from 'react';
+import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import { GROUPS } from '@/exercises/exercises';
 import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { formatDay, formatDayOfMonth, formatMonthOfDay, formatWeekday } from '@/i18n/formatting';
@@ -26,12 +26,26 @@ type MonthCalendarProps = {
 export function MonthCalendar({ month, today, chosenDay, marks, onChooseDay, onOpenMonth }: MonthCalendarProps) {
   const { language, texts } = useLanguage();
   const tableRef = useRef<HTMLTableElement>(null);
+  const isReturningRef = useRef(false);
   const [focusedDay, setFocusedDay] = useState<string>();
   const { groups } = EXERCISE_TEXTS[language];
   const currentMonth = getMonth(today);
   const isCurrentMonth = month === currentMonth;
   const isShown = (day: string | undefined) => day !== undefined && getMonth(day) === month;
   const tabStop = [focusedDay, chosenDay, today].find(isShown) ?? getFirstDay(month);
+
+  // The pressed button disappears once the current month is shown, and the focus would disappear with it.
+  useLayoutEffect(() => {
+    if (isReturningRef.current && isCurrentMonth) {
+      isReturningRef.current = false;
+      tableRef.current?.querySelector<HTMLButtonElement>('[aria-current="date"]')?.focus();
+    }
+  }, [isCurrentMonth]);
+
+  function returnToCurrentMonth() {
+    isReturningRef.current = true;
+    onOpenMonth(currentMonth);
+  }
 
   function moveFocus(event: KeyboardEvent<HTMLButtonElement>, day: string) {
     const target = findKeyTarget(event, day);
@@ -146,9 +160,11 @@ export function MonthCalendar({ month, today, chosenDay, marks, onChooseDay, onO
             </li>
           ))}
         </ul>
-        <Button variant="ghost" disabled={isCurrentMonth} onClick={() => onOpenMonth(currentMonth)}>
-          {texts.calendar.currentMonth}
-        </Button>
+        {!isCurrentMonth && (
+          <Button variant="ghost" onClick={returnToCurrentMonth}>
+            {texts.calendar.currentMonth}
+          </Button>
+        )}
       </div>
     </section>
   );

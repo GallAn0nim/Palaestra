@@ -10,15 +10,35 @@
 .layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The second row takes the free height, so that a long month leaves no gap under the week. */
+  grid-template-rows: auto 1fr;
   align-items: start;
-  gap: var(--space-6);
+  gap: var(--space-4) var(--space-6);
   padding-bottom: var(--space-12);
 }
 
-.column {
+.month,
+.history {
   display: grid;
   gap: var(--space-4);
   min-width: 0;
+}
+
+/* The week comes first in the document, for phones and screen readers. */
+.week {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.month {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.history {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 .noDay {
@@ -58,7 +78,8 @@
 
 @media (max-width: 760px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 }

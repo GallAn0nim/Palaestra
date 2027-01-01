@@ -166,8 +166,17 @@ export function AddWorkoutDialog({ initialDay, today, onSaved, onClose }: AddWor
             </div>
           ))}
         </fieldset>
-        {saving.state === 'failed' && <SaveFailure workout={saving.workout} onRetry={() => void save()} />}
+        {saving.state === 'failed' && (
+          <div ref={scrollIntoView}>
+            <SaveFailure workout={saving.workout} onRetry={() => void save()} />
+          </div>
+        )}
       </form>
     </Dialog>
   );
+}
+
+/** The form can be saved from any place, also far above the message about a failure. */
+function scrollIntoView(element: HTMLElement | null) {
+  element?.scrollIntoView({ block: 'nearest' });
 }

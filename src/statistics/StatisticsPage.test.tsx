@@ -91,6 +91,14 @@ test('shows the week against its targets, with a mark for the reached ones', asy
   expect(screen.getByRole('button', { name: 'January 15, 2027, Mobility, Cardio, 2 workouts' })).toBeVisible();
 });
 
+test('puts this week before the calendar', async () => {
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openPage();
+  const week = await screen.findByRole('region', { name: 'This week' });
+
+  expect(week.compareDocumentPosition(screen.getByRole('grid'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
 test('shows the totals of the month in the calendar', async () => {
   await saveWorkout(buildWorkout('2026-12-30', [buildDoneStage('cat')], { activeSeconds: 3600 }));
   await saveWorkout(buildWorkout('2026-12-30', [buildDoneStage('run')], { activeSeconds: 1830 }));
@@ -106,14 +114,41 @@ test('shows the totals of the month in the calendar', async () => {
   expect(getFigure('Totals: December 2026', 'Training time')).toHaveTextContent('1 h 30 min');
 });
 
+test('returns to the current month with the focus on today', async () => {
+  window.location.hash = '#/statistics?month=2026-11';
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openPage();
+  (await screen.findByRole('button', { name: 'Today' })).focus();
+  await userEvent.keyboard('{Enter}');
+
+  expect(await screen.findByRole('button', { name: /^January 15, 2027/ })).toHaveFocus();
+  expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument();
+});
+
+test('does not move the focus when the current month is reached with the arrow', async () => {
+  window.location.hash = '#/statistics?month=2026-12';
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openPage();
+  await userEvent.click(await screen.findByRole('button', { name: 'Previous month' }));
+  await screen.findByRole('grid', { name: 'November 2026' });
+  await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+  await screen.findByRole('grid', { name: 'December 2026' });
+  await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+
+  expect(await screen.findByRole('button', { name: /^January 15, 2027/ })).not.toHaveFocus();
+});
+
 test('shows the totals of every exercise that was done', async () => {
   await saveWorkout(buildPushUps('2027-01-12', [14, 11, 8, undefined]));
   await saveWorkout(buildWorkout('2027-01-13', [buildDoneStage('hang', { seconds: 40 })]));
+  await saveWorkout(buildWorkout('2027-01-13', [buildDoneStage('walk', { seconds: 1905 })]));
+  await saveWorkout(buildWorkout('2027-01-14', [buildDoneStage('walk', { seconds: 2000 })]));
   openPage();
   const totals = within(await screen.findByRole('region', { name: 'Exercises since the beginning' }));
 
   expect(totals.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
     'Push-ups4 sets33 repetitions in totalbest set: 14',
     'Bar Hang1 setlongest 40 s',
+    'Walk or Treadmill2×1 h 5 min in total',
   ]);
 });

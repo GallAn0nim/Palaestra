@@ -7,7 +7,11 @@ const MINUTES_PER_HOUR = 60;
 export function formatHours(totalSeconds: number, texts: Dictionary): string {
   const totalMinutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE);
   const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
-  const minutes = texts.length.minutes(totalMinutes % MINUTES_PER_HOUR);
+  const minutes = totalMinutes % MINUTES_PER_HOUR;
 
-  return hours > 0 ? `${texts.length.hours(hours)} ${minutes}` : minutes;
+  if (hours === 0) {
+    return texts.length.minutes(minutes);
+  }
+
+  return minutes === 0 ? texts.length.hours(hours) : `${texts.length.hours(hours)} ${texts.length.minutes(minutes)}`;
 }

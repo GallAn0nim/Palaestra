@@ -53,7 +53,10 @@ export function Dialog({ title, closeLabel, footer, children, closedBy = 'any', 
         </h2>
         <IconButton icon="close" label={closeLabel} onClick={() => dialogRef.current?.close()} />
       </header>
-      <div className={styles.body}>{children}</div>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari scrolls only a focused element with the keyboard. */}
+      <section className={styles.body} aria-labelledby={titleId} tabIndex={0}>
+        {children}
+      </section>
       {footer !== undefined && <footer className={styles.footer}>{footer}</footer>}
     </dialog>
   );

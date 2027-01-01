@@ -26,6 +26,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
@@ -57,6 +58,32 @@ function refuseToStore() {
     throw new DOMException('No space left', 'QuotaExceededError');
   });
 }
+
+function getResult(label: string) {
+  return screen.getByText(label).nextElementSibling;
+}
+
+test('shows the stages and the time with breaks of a full session, written with units', async () => {
+  const start = Date.parse('2027-01-15T12:00:00Z');
+  vi.useFakeTimers({ toFake: ['Date'], now: start });
+  openSession(['push']);
+
+  for (const [name, second] of [
+    ['End set', 400],
+    ['Skip countdown', 450],
+    ['End set', 950],
+    ['Skip countdown', 1000],
+    ['End set', 1364],
+  ] as const) {
+    vi.setSystemTime(start + second * 1000);
+    await press(name);
+  }
+
+  expect(getResult('Session time')).toHaveTextContent(/^22 min 44 s$/);
+  expect(getResult('Stages done')).toHaveTextContent('3 of 3');
+  expect(getResult('Stages skipped')).toHaveTextContent('0');
+  await screen.findByText('The workout is saved on this device.');
+});
 
 test('saves the workout without any action and then says so', async () => {
   openSession(['push']);

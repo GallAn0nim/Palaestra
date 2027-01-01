@@ -53,7 +53,13 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
       {history.state === 'ready' && history.workouts.length === 0 && <EmptyHistory onAdd={openForm} />}
       {history.state === 'ready' && history.workouts.length > 0 && (
         <div className={styles.layout}>
-          <div className={styles.column}>
+          <div className={styles.week}>
+            <WeekPanel
+              progress={getWeekProgress(history.workouts, today)}
+              streaks={getStreaks(history.workouts, today)}
+            />
+          </div>
+          <div className={styles.month}>
             <MonthCalendar
               month={view.month}
               today={today}
@@ -77,11 +83,7 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
             )}
             <MonthPanel month={view.month} totals={getMonthTotals(history.workouts, view.month)} />
           </div>
-          <div className={styles.column}>
-            <WeekPanel
-              progress={getWeekProgress(history.workouts, today)}
-              streaks={getStreaks(history.workouts, today)}
-            />
+          <div className={styles.history}>
             <ProgressPanel workouts={history.workouts} />
             <ExerciseTotalsPanel totals={getExerciseTotals(history.workouts)} />
           </div>
