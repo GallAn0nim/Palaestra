@@ -8,6 +8,7 @@ import { Button } from '@/shared/Button';
 import { Icon } from '@/shared/Icon';
 import { IconButton } from '@/shared/IconButton';
 import { useScreenHeading } from '@/shared/useScreenHeading';
+import { getWeekProgress, type WeekProgress } from '@/week/weeklyTargets';
 import { isExerciseStage } from './buildStages';
 import { describeStage } from './describeStage';
 import { EndQuestion } from './EndQuestion';
@@ -110,6 +111,7 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
       <SummaryPage
         session={state}
         earlierWorkouts={earlierWorkouts}
+        weekProgress={getWeekOfSession(history, state)}
         onRecordReps={recordReps}
         saving={saving}
         onRetrySaving={retry}
@@ -249,4 +251,11 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
 /** Leaves out the workout of this session, which is in the history as soon as the summary is shown. */
 function getEarlierWorkouts(history: WorkoutHistory, sessionId: string): Workout[] {
   return history.state === 'ready' ? history.workouts.filter(({ id }) => id !== sessionId) : [];
+}
+
+/** Returns undefined until the workout of this session is in the history, so an unsaved one is never counted. */
+function getWeekOfSession(history: WorkoutHistory, { id, date }: SessionState): WeekProgress | undefined {
+  const isSaved = history.state === 'ready' && history.workouts.some((workout) => workout.id === id);
+
+  return isSaved ? getWeekProgress(history.workouts, date) : undefined;
 }

@@ -48,3 +48,56 @@ test('shows the week on the start page and chooses the suggested exercises', asy
   await expect(page.getByRole('checkbox', { name: 'Push-ups' })).not.toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Cat-Cow' })).toBeChecked();
 });
+
+for (const texts of [
+  {
+    locale: 'en-GB',
+    training: 'Training',
+    clear: 'Clear',
+    pushUps: 'Push-ups',
+    start: /^Start/,
+    skip: 'Skip countdown',
+    endSet: 'End set',
+    results: 'Compared with the last time',
+    result: /Push-ups.*Record: 13 repetitions.*2 repetitions more than the last time/,
+    week: 'The week of this workout',
+    strength: /Strength.*Target reached.*2 of 2/,
+  },
+  {
+    locale: 'pl-PL',
+    training: 'Trening',
+    clear: 'Wyczyść',
+    pushUps: 'Pompki',
+    start: /^Rozpocznij/,
+    skip: 'Pomiń odliczanie',
+    endSet: 'Zakończ serię',
+    results: 'W porównaniu z ostatnim razem',
+    result: /Pompki.*Rekord: 13 powtórzeń.*o 2 powtórzenia więcej niż ostatnio/,
+    week: 'Tydzień tego treningu',
+    strength: /Siła.*Cel osiągnięty.*2 z 2/,
+  },
+]) {
+  test.describe(texts.locale, () => {
+    test.use({ locale: texts.locale });
+
+    test('the summary shows the comparison, the record and the week', async ({ page }) => {
+      await importWeek(page);
+      await page.getByRole('link', { name: texts.training }).click();
+      await page.getByRole('button', { name: texts.clear }).click();
+      await page.getByRole('checkbox', { name: texts.pushUps }).check();
+      await page.getByRole('button', { name: texts.start }).click();
+
+      for (const reps of [13, 10, 10]) {
+        await page.getByRole('button', { name: texts.skip }).click();
+        await page.getByRole('button', { name: texts.endSet }).click();
+        await page.getByRole('button', { name: new RegExp(`^${reps}( |$)`) }).click();
+      }
+
+      await expect(page.getByRole('region', { name: texts.results }).getByRole('listitem')).toHaveText(texts.result);
+      await expect(page.getByRole('region', { name: texts.week }).getByRole('listitem').first()).toHaveText(
+        texts.strength,
+      );
+      await expectNoSidewaysScrolling(page);
+    });
+  });
+}

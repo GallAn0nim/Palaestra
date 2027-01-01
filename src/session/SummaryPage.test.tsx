@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { importBackup } from '@/backup/backupFile';
 import { saveFile } from '@/backup/saveFile';
 import { type ExerciseId, EXERCISES } from '@/exercises/exercises';
+import { buildDoneStage, buildPushUps, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { readSnapshot } from '@/history/sessionSnapshot';
 import * as workoutStore from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -17,12 +18,15 @@ vi.mock('@/history/workoutStore', { spy: true });
 vi.mock('@/backup/saveFile');
 
 const SESSION_ID = 'a3bb189e-8bf9-4f1c-9d5a-6f0f1b2c3d4e';
-const { deleteWorkout, getAllWorkouts } = workoutStore;
+const { deleteWorkout, getAllWorkouts, saveWorkout } = workoutStore;
 const onClose = vi.fn();
 
 beforeEach(async () => {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
-  await deleteWorkout(SESSION_ID);
+
+  for (const { id } of await getAllWorkouts()) {
+    await deleteWorkout(id);
+  }
 });
 
 afterEach(() => {
@@ -201,4 +205,95 @@ test('corrects and clears an earlier count, also in the history', async () => {
   expect(screen.getByRole('button', { name: 'Squats · Set 1 of 3 Not recorded' })).toBeVisible();
   await vi.waitFor(async () => expect(await getSavedReps()).toEqual([undefined, undefined, undefined]));
   await vi.waitFor(() => expect(readSnapshot()).toBeUndefined());
+});
+
+/** Ends the session after the first set of push-ups with 13 repetitions. */
+async function finishPushUps() {
+  openSession(['push']);
+  await press('End set');
+  await userEvent.click(await screen.findByRole('button', { name: '13' }));
+  await press('End', 'End workout');
+}
+
+function getItems(region: string) {
+  return within(screen.getByRole('region', { name: region }))
+    .getAllByRole('listitem')
+    .map(({ textContent }) => textContent?.replaceAll(/\s+/g, ' ').trim());
+}
+
+test('compares the workout with the last time and follows a correction', async () => {
+  await saveWorkout(buildPushUps('2020-01-06', [12, 10, 9]));
+  await finishPushUps();
+  await screen.findByText('The workout is saved on this device.');
+  expect(getItems('Compared with the last time')).toEqual([
+    'Push-ups Record: 13 repetitions 1 repetition more than the last time',
+  ]);
+
+  await press('Push-ups · Set 1 of 3 13', '14');
+  expect(getItems('Compared with the last time')).toEqual([
+    'Push-ups Record: 14 repetitions 2 repetitions more than the last time',
+  ]);
+
+  await press('11');
+  expect(getItems('Compared with the last time')).toEqual(['Push-ups 1 repetition less than the last time']);
+
+  await press('12 last');
+  expect(getItems('Compared with the last time')).toEqual(['Push-ups the same as the last time']);
+});
+
+test('shows no comparison for the first workout', async () => {
+  await finishPushUps();
+  await screen.findByText('The workout is saved on this device.');
+  expect(screen.queryByText('Compared with the last time')).not.toBeInTheDocument();
+});
+
+test('works without a comparison and without the week when the history cannot be read', async () => {
+  vi.mocked(getAllWorkouts).mockRejectedValue(new DOMException('Denied', 'InvalidStateError'));
+  await finishPushUps();
+
+  expect(await screen.findByText('The workout is saved on this device.')).toBeVisible();
+  expect(screen.queryByText('Compared with the last time')).not.toBeInTheDocument();
+  expect(screen.queryByText('The week of this workout')).not.toBeInTheDocument();
+  vi.mocked(getAllWorkouts).mockReset();
+});
+
+test('shows the week of the workout, including this one, and marks a reached target', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T18:00:00') });
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  await finishPushUps();
+
+  expect(await screen.findByRole('region', { name: 'The week of this workout' })).toBeVisible();
+  expect(getItems('The week of this workout')).toEqual([
+    'StrengthTarget reached2 of 2 days',
+    'Mobility0 of 3 days',
+    'Cardio0 of 1 days',
+  ]);
+});
+
+test('shows the week that ended on Sunday when the session ends on Monday', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-17T23:50:00') });
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openSession(['push']);
+  vi.setSystemTime(new Date('2027-01-18T00:10:00'));
+  await press('End set', 'End', 'End workout');
+
+  await screen.findByRole('region', { name: 'The week of this workout' });
+  expect(getItems('The week of this workout')[0]).toBe('StrengthTarget reached2 of 2 days');
+});
+
+test.each([
+  { name: 'could not be saved', isRefused: true, action: 'End set', message: /did not store the workout/ },
+  { name: 'has nothing done', isRefused: false, action: 'Skip stage', message: /nothing to save/ },
+])('shows no week when the workout $name', async ({ isRefused, action, message }) => {
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+
+  if (isRefused) {
+    refuseToStore();
+  }
+
+  openSession(['push']);
+  await press(action, 'End', 'End workout');
+
+  expect(await screen.findByText(message)).toBeVisible();
+  expect(screen.queryByText('The week of this workout')).not.toBeInTheDocument();
 });

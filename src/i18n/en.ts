@@ -101,10 +101,18 @@ export const en: Dictionary = {
     doneStages: 'Stages done',
     skippedStages: 'Stages skipped',
     countOf: (count, total) => `${count} of ${total}`,
+    week: 'The week of this workout',
     close: 'Back to the plan',
     saving: 'Saving the workout…',
     saved: 'The workout is saved on this device.',
     nothingToSave: 'No stage was done, so there is nothing to save.',
+  },
+  results: {
+    title: 'Compared with the last time',
+    more: (amount) => `${amount} more than the last time`,
+    less: (amount) => `${amount} less than the last time`,
+    same: 'the same as the last time',
+    record: (amount) => `Record: ${amount}`,
   },
   reps: {
     question: 'How many repetitions?',
@@ -184,6 +192,9 @@ export const en: Dictionary = {
     streakTitle: 'Weeks in a row with all targets reached',
     currentStreak: 'Now',
     longestStreak: 'Longest',
+    dayCount: (count) => `${count} ${selectPlural(count, 'en', { one: 'day', other: 'days' })}`,
+    missingToStart: (groups) => `Still missing to start one this week: ${groups}.`,
+    startOnMonday: 'The next chance to start one is on Monday.',
     weekCount: (count) => `${count} ${selectPlural(count, 'en', { one: 'week', other: 'weeks' })}`,
   },
   totals: {

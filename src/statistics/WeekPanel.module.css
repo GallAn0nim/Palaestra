@@ -5,6 +5,10 @@
   font-weight: normal;
 }
 
+.start {
+  margin: 0 0 var(--space-2);
+}
+
 .streaks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

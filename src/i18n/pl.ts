@@ -102,10 +102,18 @@ export const pl = {
     doneStages: 'Ukończone etapy',
     skippedStages: 'Pominięte etapy',
     countOf: (count: number, total: number) => `${count} z ${total}`,
+    week: 'Tydzień tego treningu',
     close: 'Wróć do planu',
     saving: 'Zapisuję trening…',
     saved: 'Trening jest zapisany na tym urządzeniu.',
     nothingToSave: 'Żaden etap nie został wykonany, więc nie ma czego zapisać.',
+  },
+  results: {
+    title: 'W porównaniu z ostatnim razem',
+    more: (amount: string) => `o ${amount} więcej niż ostatnio`,
+    less: (amount: string) => `o ${amount} mniej niż ostatnio`,
+    same: 'tyle samo co ostatnio',
+    record: (amount: string) => `Rekord: ${amount}`,
   },
   reps: {
     question: 'Ile powtórzeń?',
@@ -188,6 +196,9 @@ export const pl = {
     streakTitle: 'Tygodnie z rzędu ze wszystkimi celami',
     currentStreak: 'Teraz',
     longestStreak: 'Najdłużej',
+    dayCount: (count: number) => `${count} ${selectPlural(count, 'pl', { one: 'dzień', few: 'dni', other: 'dni' })}`,
+    missingToStart: (groups: string) => `Aby zacząć w tym tygodniu, brakuje jeszcze: ${groups}.`,
+    startOnMonday: 'Następna szansa, aby zacząć, jest w poniedziałek.',
     weekCount: (count: number) =>
       `${count} ${selectPlural(count, 'pl', { one: 'tydzień', few: 'tygodnie', other: 'tygodni' })}`,
   },
