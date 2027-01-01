@@ -21,7 +21,7 @@ function describe(stage: Stage) {
 
 test('builds a mixed session with breaks between stages and none after the last', () => {
   expect(build(['couch', 'push']).map(describe)).toEqual([
-    'preparation 3',
+    'preparation 10',
     'push 1',
     'break 90',
     'push 2',
@@ -40,7 +40,7 @@ test('begins with the first exercise when there is no preparation time', () => {
 
 test('leaves out breaks of 0 seconds', () => {
   expect(build(['dog', 'couch'], { transitionSeconds: 0 }).map(describe)).toEqual([
-    'preparation 3',
+    'preparation 10',
     'dog 1',
     'couch left',
     'couch right',
@@ -61,13 +61,13 @@ test('plans 15 stages for strength, with the time of the sets on top', () => {
   const stages = build(['push', 'row', 'squat', 'hollow', 'hang']);
 
   expect(stages.filter(isExerciseStage)).toHaveLength(15);
-  expect(estimateTime(stages)).toEqual({ seconds: 3 + 14 * 90, hasOpenSets: true });
+  expect(estimateTime(stages)).toEqual({ seconds: 10 + 14 * 90, hasOpenSets: true });
 });
 
 test('estimates guided repetitions, sides and times from the settings', () => {
   const stages = build(['thread', 'run'], { runMinutes: 10 });
 
-  expect(estimateTime(stages)).toEqual({ seconds: 3 + 30 + 8 + 30 + 8 + 600, hasOpenSets: false });
+  expect(estimateTime(stages)).toEqual({ seconds: 10 + 30 + 8 + 30 + 8 + 600, hasOpenSets: false });
 });
 
 test('has nothing to do without exercises', () => {

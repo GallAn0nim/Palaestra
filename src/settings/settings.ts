@@ -29,7 +29,7 @@ export function applyDefaults(choices: SettingsChoices, prefersReducedMotion: bo
   return {
     strengthRestSeconds: 90,
     transitionSeconds: 8,
-    preparationSeconds: 3,
+    preparationSeconds: 10,
     runMinutes: 25,
     walkMinutes: 5,
     hasSounds: true,

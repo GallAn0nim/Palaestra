@@ -60,7 +60,7 @@ test('the details of Squats move, name the muscles and stand still without anima
 test('a pause stops the figure at the current moment', async ({ page }) => {
   await page.clock.install({ time: PAGE_OPENED });
   await startSession(page, ['Push-ups']);
-  await page.clock.runFor(5000);
+  await page.clock.runFor(12_000);
   await page.getByRole('button', { name: 'Pause' }).click();
   const trunk = getTrunk(page, 'Push-ups: from the side');
   const paused = (await trunk.getAttribute('d')) ?? '';
