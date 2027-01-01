@@ -54,6 +54,12 @@
   color: var(--color-text-muted);
 }
 
+.imported {
+  display: block;
+  margin-bottom: var(--space-4);
+  color: var(--color-accent);
+}
+
 /* As high as the calendar that replaces it. */
 .loading {
   display: grid;

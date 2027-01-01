@@ -1,9 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import versionOneBackup from '@/backup/fixtures/version-1.json';
 import { buildDoneStage, buildPushUps, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { buildRoutine } from '@/routines/fixtures/buildRoutine';
 import { StatisticsPage } from './StatisticsPage';
 
 beforeEach(async () => {
@@ -52,6 +54,17 @@ test('explains a refused file on the empty page', async () => {
   await userEvent.upload(await screen.findByLabelText('Backup file'), new File(['{}'], 'file.json'));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('This is not a Palaestra backup');
+});
+
+test.each([
+  { name: 'only routines', workouts: [], message: /Workouts added: 0, .* Routines added: 1, / },
+  { name: 'workouts too', workouts: versionOneBackup.workouts, message: /Workouts added: 2, .* Routines added: 1, / },
+])('says what was added from a file with $name', async ({ workouts, message }) => {
+  openPage();
+  const content = JSON.stringify({ ...versionOneBackup, workouts, routines: [buildRoutine()] });
+  await userEvent.upload(await screen.findByLabelText('Backup file'), new File([content], 'file.json'));
+
+  expect(await screen.findByText(message)).toBeVisible();
 });
 
 test('does not show an unreadable history as an empty one, and reads it again on request', async () => {

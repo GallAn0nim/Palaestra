@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ImportProgress } from '@/backup/ImportButton';
 import { useWorkouts } from '@/history/useWorkouts';
 import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -33,6 +34,8 @@ export function StatisticsPage({ hasWeeklyTargets, onDelete }: StatisticsPagePro
   const today = useToday();
   const { view, openMonth, chooseDay } = useStatisticsAddress(today);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  // Kept here, because the import of a workout replaces the empty page.
+  const [importProgress, setImportProgress] = useState<ImportProgress>();
   const openForm = () => setIsFormOpen(true);
 
   function showSavedWorkout(day: string) {
@@ -45,6 +48,11 @@ export function StatisticsPage({ hasWeeklyTargets, onDelete }: StatisticsPagePro
       <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
         {texts.statistics.title}
       </h1>
+      {importProgress?.state === 'imported' && (
+        <output className={styles.imported}>
+          {texts.backup.imported(importProgress.workouts, importProgress.routines)}
+        </output>
+      )}
       {history.state === 'loading' && <output className={styles.loading}>{texts.statistics.loading}</output>}
       {history.state === 'failed' && (
         <div className={styles.failure} role="alert">
@@ -52,7 +60,9 @@ export function StatisticsPage({ hasWeeklyTargets, onDelete }: StatisticsPagePro
           <Button onClick={history.retry}>{texts.statistics.retry}</Button>
         </div>
       )}
-      {history.state === 'ready' && history.workouts.length === 0 && <EmptyHistory onAdd={openForm} />}
+      {history.state === 'ready' && history.workouts.length === 0 && (
+        <EmptyHistory importProgress={importProgress} onImportProgress={setImportProgress} onAdd={openForm} />
+      )}
       {history.state === 'ready' && history.workouts.length > 0 && (
         <div className={styles.layout}>
           {hasWeeklyTargets && (

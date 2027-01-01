@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { applyDefaults } from '@/settings/settings';
 import { buildRoutine, OWN_DURATIONS } from './fixtures/buildRoutine';
-import { deleteRoutine, getRoutines, saveRoutine } from './routineStore';
+import { deleteRoutines, getRoutines, saveRoutine } from './routineStore';
 import { RoutinesPage } from './RoutinesPage';
 import { useRoutines } from './useRoutines';
 
@@ -18,7 +18,7 @@ function Example() {
       routines={useRoutines()}
       settings={applyDefaults({}, false)}
       onSave={saveRoutine}
-      onDelete={({ id }) => deleteRoutine(id)}
+      onDelete={({ id }) => deleteRoutines([id])}
     />
   );
 }

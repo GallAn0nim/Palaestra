@@ -23,10 +23,19 @@ async function trainPushUpsAndCouchStretch(page: Page) {
   await press(page, 'Back to the plan');
 }
 
-test('moves the history to an empty browser with other settings', async ({ page, browser, baseURL }, testInfo) => {
+test('moves the history and the routines to an empty browser with other settings', async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
   await page.clock.install({ time: new Date('2027-01-15T18:00:00') });
   await page.goto('');
   await trainPushUpsAndCouchStretch(page);
+  await page.getByRole('link', { name: 'Routines' }).click();
+  await press(page, 'Add the first routine');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Monday');
+  await page.getByRole('checkbox', { name: 'Push-ups' }).check();
+  await press(page, 'Save routine');
   await press(page, 'Settings');
   const downloading = page.waitForEvent('download');
   await press(page, 'Save backup');
@@ -43,7 +52,9 @@ test('moves the history to an empty browser with other settings', async ({ page,
   const choosing = otherPage.waitForEvent('filechooser');
   await press(otherPage, 'Importuj kopię');
   await (await choosing).setFiles(path);
-  await expect(otherPage.getByText('Import zakończony. Dodane: 1. Były już wcześniej: 0.')).toBeVisible();
+  await expect(
+    otherPage.getByText(/Treningi dodane: 1, były już wcześniej: 0\. Plany dodane: 1, były już wcześniej: 0\./),
+  ).toBeVisible();
   await expect(otherPage.getByRole('dialog', { name: 'Ustawienia' })).toBeVisible();
   const overflow = await otherPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -51,5 +62,7 @@ test('moves the history to an empty browser with other settings', async ({ page,
   const original = await readWorkouts(page);
   expect(original).toHaveLength(1);
   expect(await readWorkouts(otherPage)).toEqual(original);
+  await press(otherPage, 'Gotowe');
+  await expect(otherPage.getByRole('button', { name: 'Monday', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await otherContext.close();
 });

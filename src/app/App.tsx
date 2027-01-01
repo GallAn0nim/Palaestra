@@ -6,7 +6,7 @@ import type { Workout } from '@/history/workout';
 import { UpdateNotice } from '@/offline/UpdateNotice';
 import { getRoutineExercises, type Routine } from '@/routines/routine';
 import { RoutinesPage } from '@/routines/RoutinesPage';
-import { deleteRoutine, saveRoutine } from '@/routines/routineStore';
+import { deleteRoutines, saveRoutine } from '@/routines/routineStore';
 import { useRoutines } from '@/routines/useRoutines';
 import { SessionPage } from '@/session/SessionPage';
 import { type SessionState, startSession } from '@/session/sessionReducer';
@@ -72,7 +72,7 @@ export function App() {
   }
 
   function deleteRoutineAndChoice({ id }: Routine) {
-    deleteRoutine(id);
+    deleteRoutines([id]);
 
     if (id === chosenRoutineId) {
       changeChosenRoutine(undefined);

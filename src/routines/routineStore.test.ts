@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { buildRoutine } from './fixtures/buildRoutine';
-import { deleteRoutine, getRoutines, saveRoutine, subscribeToRoutines } from './routineStore';
+import { deleteRoutines, getRoutines, saveRoutine, subscribeToRoutines } from './routineStore';
 
 const STORAGE_KEY = 'palaestra:routines';
 const monday = buildRoutine();
@@ -36,7 +36,7 @@ test('replaces a saved routine in its place', () => {
 test('deletes only the chosen routine', () => {
   saveRoutine(monday);
   saveRoutine(friday);
-  deleteRoutine(monday.id);
+  deleteRoutines([monday.id]);
 
   expect(getRoutines()).toEqual([friday]);
 });
@@ -57,7 +57,7 @@ test('follows a change in another tab, and keeps it with the next change here', 
   storeInAnotherTab([monday, friday]);
   expect(listener).toHaveBeenCalledOnce();
 
-  deleteRoutine(monday.id);
+  deleteRoutines([monday.id]);
   expect(getRoutines()).toEqual([friday]);
   unsubscribe();
 });

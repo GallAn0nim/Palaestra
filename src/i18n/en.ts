@@ -157,8 +157,8 @@ export const en: Dictionary = {
   },
   backup: {
     title: 'Your data',
-    location: 'The history of your workouts is kept only in this browser, on this device.',
-    howTo: 'To move or protect it, save a backup file here and import it on the other device.',
+    location: 'Your workouts and routines are kept only in this browser, on this device.',
+    howTo: 'To move or protect them, save a backup file here and import it on the other device.',
     protected: 'The browser protects this data from automatic removal.',
     notProtected: 'The browser may remove this data when space runs low, so save a backup regularly.',
     save: 'Save backup',
@@ -166,17 +166,18 @@ export const en: Dictionary = {
     import: 'Import backup',
     importing: 'Importing…',
     chooseFile: 'Backup file',
-    empty: 'There are no workouts yet, so there is nothing to back up.',
+    empty: 'There are no workouts or routines yet, so there is nothing to back up.',
     unreadable: 'The browser does not give access to the history, so a backup cannot be made now. Reload the page.',
     shareFailed: 'Sharing did not work. Save the backup to a file instead.',
-    imported: (addedCount, existingCount) => `Import finished. Added: ${addedCount}. Already there: ${existingCount}.`,
+    imported: (workouts, routines) =>
+      `Import finished. Workouts added: ${workouts.addedCount}, already there: ${workouts.existingCount}. Routines added: ${routines.addedCount}, already there: ${routines.existingCount}.`,
     refusals: {
       tooLarge: 'This file is larger than 20 MB, so it is not a Palaestra backup. Choose another file.',
       notBackup: 'This is not a Palaestra backup, or the file is incomplete. Choose another file or make a new backup.',
       newerVersion:
         'This backup was made by a newer version of Palaestra. Update the application on this device and try again.',
       damaged: 'This backup is damaged, so nothing was imported. Make a new one on the other device.',
-      storageFailed: 'The browser did not store the workouts, so nothing was imported. Free some space and try again.',
+      storageFailed: 'The browser did not store the data, so nothing was imported. Free some space and try again.',
     },
   },
   saveFailure: {

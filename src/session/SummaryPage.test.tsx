@@ -136,7 +136,7 @@ test('saves a workout that the browser does not store to a file, which can be im
 
   const file = vi.mocked(saveFile).mock.lastCall?.[0];
   put.mockRestore();
-  expect(file && (await importBackup(file))).toMatchObject({ state: 'imported', addedCount: 1 });
+  expect(file && (await importBackup(file))).toMatchObject({ state: 'imported', workouts: { addedCount: 1 } });
   expect(await getAllWorkouts()).toMatchObject([{ id: SESSION_ID, status: 'partial' }]);
 });
 

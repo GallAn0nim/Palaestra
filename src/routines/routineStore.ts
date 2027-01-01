@@ -26,8 +26,25 @@ export function saveRoutine(routine: Routine): void {
   );
 }
 
-export function deleteRoutine(id: string): void {
-  changeRoutines(routines.filter((routine) => routine.id !== id));
+/**
+ * Adds the routines that are not on the device yet and returns them.
+ * Returns undefined and adds nothing when the browser refuses to store them.
+ */
+export function addMissingRoutines(imported: readonly Routine[]): readonly Routine[] | undefined {
+  const missing = imported.filter((routine) => !routines.some(({ id }) => id === routine.id));
+
+  if (missing.length > 0 && !writeStorage(STORAGE_KEY, [...routines, ...missing])) {
+    return undefined;
+  }
+
+  routines = [...routines, ...missing];
+  notifyListeners();
+
+  return missing;
+}
+
+export function deleteRoutines(ids: readonly string[]): void {
+  changeRoutines(routines.filter(({ id }) => !ids.includes(id)));
 }
 
 /** Calls the listener after every change, also from another tab. Returns a function that stops it. */

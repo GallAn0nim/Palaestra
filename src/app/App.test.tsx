@@ -5,7 +5,7 @@ import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { buildRoutine, OWN_DURATIONS } from '@/routines/fixtures/buildRoutine';
-import { deleteRoutine, getRoutines, saveRoutine } from '@/routines/routineStore';
+import { deleteRoutines, getRoutines, saveRoutine } from '@/routines/routineStore';
 import { App } from './App';
 
 beforeEach(async () => {
@@ -303,7 +303,7 @@ test('resumes an interrupted session with its exercises and durations after the 
   await press('Monday');
   await press('Start workout');
   unmount();
-  deleteRoutine(monday.id);
+  deleteRoutines([monday.id]);
   openApp();
   await press('Resume workout');
   await press('Resume');
@@ -325,7 +325,7 @@ test('saves a workout from a routine like one of single exercises, and keeps it 
   await press('End workout');
   await press('Back to the plan');
   const [workout] = await getAllWorkouts();
-  deleteRoutine(monday.id);
+  deleteRoutines([monday.id]);
 
   expect(Object.keys(workout ?? {}).toSorted()).toEqual(
     ['id', 'source', 'date', 'startedAt', 'activeSeconds', 'status', 'stages'].toSorted(),

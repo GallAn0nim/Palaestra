@@ -1,5 +1,7 @@
 import { formatNumber, selectPlural } from './formatting';
 
+type ImportCounts = { addedCount: number; existingCount: number };
+
 export const pl = {
   exerciseCount: (count: number) =>
     `${formatNumber(count, 'pl')} ${selectPlural(count, 'pl', { one: 'ćwiczenie', few: 'ćwiczenia', other: 'ćwiczeń' })}`,
@@ -158,8 +160,8 @@ export const pl = {
   },
   backup: {
     title: 'Twoje dane',
-    location: 'Historia treningów jest tylko w tej przeglądarce, na tym urządzeniu.',
-    howTo: 'Aby ją przenieść lub zabezpieczyć, zapisz tu plik kopii i zaimportuj go na drugim urządzeniu.',
+    location: 'Treningi i plany są tylko w tej przeglądarce, na tym urządzeniu.',
+    howTo: 'Aby je przenieść lub zabezpieczyć, zapisz tu plik kopii i zaimportuj go na drugim urządzeniu.',
     protected: 'Przeglądarka chroni te dane przed automatycznym usunięciem.',
     notProtected: 'Przeglądarka może usunąć te dane, gdy zabraknie miejsca, dlatego regularnie zapisuj kopię.',
     save: 'Zapisz kopię',
@@ -167,11 +169,11 @@ export const pl = {
     import: 'Importuj kopię',
     importing: 'Importuję…',
     chooseFile: 'Plik kopii',
-    empty: 'Nie ma jeszcze żadnych treningów, więc nie ma czego kopiować.',
+    empty: 'Nie ma jeszcze żadnych treningów ani planów, więc nie ma czego kopiować.',
     unreadable: 'Przeglądarka nie daje dostępu do historii, więc nie można teraz zrobić kopii. Odśwież stronę.',
     shareFailed: 'Udostępnianie się nie udało. Zapisz kopię do pliku.',
-    imported: (addedCount: number, existingCount: number) =>
-      `Import zakończony. Dodane: ${addedCount}. Były już wcześniej: ${existingCount}.`,
+    imported: (workouts: ImportCounts, routines: ImportCounts) =>
+      `Import zakończony. Treningi dodane: ${workouts.addedCount}, były już wcześniej: ${workouts.existingCount}. Plany dodane: ${routines.addedCount}, były już wcześniej: ${routines.existingCount}.`,
     refusals: {
       tooLarge: 'Ten plik ma ponad 20 MB, więc nie jest kopią z Palaestry. Wybierz inny plik.',
       notBackup: 'To nie jest kopia z Palaestry albo plik jest niekompletny. Wybierz inny plik lub zrób nową kopię.',
@@ -179,7 +181,7 @@ export const pl = {
         'Tę kopię zrobiła nowsza wersja Palaestry. Zaktualizuj aplikację na tym urządzeniu i spróbuj ponownie.',
       damaged: 'Ta kopia jest uszkodzona, więc nic nie zostało zaimportowane. Zrób nową na drugim urządzeniu.',
       storageFailed:
-        'Przeglądarka nie zapisała treningów, więc nic nie zostało zaimportowane. Zwolnij miejsce i spróbuj ponownie.',
+        'Przeglądarka nie zapisała danych, więc nic nie zostało zaimportowane. Zwolnij miejsce i spróbuj ponownie.',
     },
   },
   saveFailure: {
