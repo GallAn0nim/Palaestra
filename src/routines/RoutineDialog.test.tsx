@@ -59,11 +59,24 @@ test.each(['', '   '])('asks for a name instead of "%s" and saves nothing', asyn
   await save();
 
   expect(onSave).not.toHaveBeenCalled();
-  expect(getField('Name')).toHaveAccessibleDescription('Enter a name for the routine.');
+  expect(getField('Name')).toHaveAccessibleDescription('Enter a name of up to 40 characters.');
   expect(getField('Name')).toHaveFocus();
 
   await userEvent.type(getField('Name'), 'Friday');
   expect(getField('Name')).toBeValid();
+});
+
+test('counts only the characters of the name, without spaces around it', async () => {
+  openForm(buildRoutine());
+  await userEvent.clear(getField('Name'));
+  await userEvent.type(getField('Name'), ` ${'a'.repeat(41)}`);
+  await save();
+  expect(onSave).not.toHaveBeenCalled();
+  expect(getField('Name')).toHaveAccessibleDescription('Enter a name of up to 40 characters.');
+
+  await userEvent.type(getField('Name'), '{Backspace} ');
+  await save();
+  expect(onSave).toHaveBeenCalledExactlyOnceWith(buildRoutine({ name: 'a'.repeat(40) }));
 });
 
 test('asks for an exercise, keeps the name and saves nothing', async () => {

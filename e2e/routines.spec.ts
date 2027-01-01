@@ -112,3 +112,15 @@ test('trains with a routine whose exercises were changed for one session', async
   await expect(page.getByText('Next stage: 2 of 3')).toBeVisible();
   await expect(page.getByRole('timer')).toHaveText(/^(01:00|00:5\d)$/);
 });
+
+test('the switch of own durations stays in place when the missing name is explained', async ({ page }) => {
+  await page.goto('#/routines');
+  await page.getByRole('button', { name: 'Add the first routine' }).click();
+  const ownDurations = page.getByRole('checkbox', { name: 'Own durations' });
+  await page.getByRole('textbox', { name: 'Name' }).focus();
+  const before = await ownDurations.boundingBox();
+  await page.keyboard.press('Tab');
+
+  await expect(page.getByText('Enter a name of up to 40 characters.')).toBeVisible();
+  expect(await ownDurations.boundingBox()).toEqual(before);
+});

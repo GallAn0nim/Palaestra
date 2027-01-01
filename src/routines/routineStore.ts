@@ -7,14 +7,21 @@ const STORAGE_KEY = 'routines';
 const listeners = new Set<() => void>();
 /** Kept in memory as well, so that routines work until the page is closed when the browser refuses to store them. */
 let routines = readRoutines();
+let isStored = true;
 listenToOtherTabs(STORAGE_KEY, () => {
   routines = readRoutines();
+  isStored = true;
   notifyListeners();
 });
 
 /** In the order in which they were added. The same list is returned until something changes. */
 export function getRoutines(): readonly Routine[] {
   return routines;
+}
+
+/** False when the browser refused the last change, so it will be gone after the page is closed. */
+export function areRoutinesStored(): boolean {
+  return isStored;
 }
 
 /** Replaces the routine with the same id, or adds a new one at the end. */
@@ -33,11 +40,18 @@ export function saveRoutine(routine: Routine): void {
 export function addMissingRoutines(imported: readonly Routine[]): readonly Routine[] | undefined {
   const missing = imported.filter((routine) => !routines.some(({ id }) => id === routine.id));
 
-  if (missing.length > 0 && !writeStorage(STORAGE_KEY, [...routines, ...missing])) {
+  if (missing.length === 0) {
+    return [];
+  }
+
+  const changed = [...routines, ...missing];
+
+  if (!writeStorage(STORAGE_KEY, changed)) {
     return undefined;
   }
 
-  routines = [...routines, ...missing];
+  routines = changed;
+  isStored = true;
   notifyListeners();
 
   return missing;
@@ -56,7 +70,7 @@ export function subscribeToRoutines(listener: () => void): () => void {
 
 function changeRoutines(changed: readonly Routine[]) {
   routines = changed;
-  writeStorage(STORAGE_KEY, changed);
+  isStored = writeStorage(STORAGE_KEY, changed);
   notifyListeners();
 }
 

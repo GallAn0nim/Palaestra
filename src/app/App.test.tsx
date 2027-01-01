@@ -204,6 +204,22 @@ test('keeps the routine and its durations when an exercise is removed, and bring
   expect(screen.queryByText(/was changed/)).not.toBeInTheDocument();
 });
 
+test('changes only the next session, and then offers the whole routine again', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Squats' }));
+  await press('Start workout');
+  expect(screen.getByText('Next stage: 1 of 3')).toBeVisible();
+
+  await press('End');
+  await press('End workout');
+  await press('Back to the plan');
+  expect(await screen.findByRole('checkbox', { name: 'Squats' })).toBeChecked();
+  expect(isPressed('Monday')).toBe(true);
+  expect(screen.queryByText(/was changed/)).not.toBeInTheDocument();
+});
+
 test.each(['Strength', 'Clear'])('%s ends the choice of a routine and brings back the general rest', async (name) => {
   saveRoutine(monday);
   openApp();

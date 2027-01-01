@@ -57,7 +57,7 @@ export const pl = {
       followsSettings: 'Bez własnych czasów plan korzysta z ogólnych ustawień.',
       exercises: 'Ćwiczenia',
       save: 'Zapisz plan',
-      nameMissing: 'Wpisz nazwę planu.',
+      nameWrong: (maxLength: number) => `Wpisz nazwę planu, najwyżej ${maxLength} znaków.`,
       exercisesMissing: 'Wybierz co najmniej jedno ćwiczenie.',
     },
     deleteQuestion: {

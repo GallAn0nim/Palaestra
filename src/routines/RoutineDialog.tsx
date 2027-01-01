@@ -37,7 +37,7 @@ export function RoutineDialog({ routine, generalDurations, onSave, onClose }: Ro
   const [wasSaveTried, setWasSaveTried] = useState(false);
   const { name, exerciseIds, durations } = entry;
   const hasOwnDurations = durations !== undefined;
-  const isNameMissing = (wasNameLeft || wasSaveTried) && parseRoutineName(name) === undefined;
+  const isNameWrong = (wasNameLeft || wasSaveTried) && parseRoutineName(name) === undefined;
   const areExercisesMissing = wasSaveTried && exerciseIds.length === 0;
 
   function changeEntry(changes: Partial<RoutineEntry>) {
@@ -92,18 +92,16 @@ export function RoutineDialog({ routine, generalDurations, onSave, onClose }: Ro
               name="name"
               className={styles.input}
               autoComplete="off"
-              maxLength={ROUTINE_NAME_MAX_LENGTH}
               value={name}
-              aria-invalid={isNameMissing}
-              aria-describedby={isNameMissing ? `${formId}-name-error` : undefined}
+              aria-invalid={isNameWrong}
+              aria-describedby={isNameWrong ? `${formId}-name-error` : undefined}
               onChange={(event) => changeEntry({ name: event.target.value })}
               onBlur={() => setWasNameLeft(true)}
             />
-            {isNameMissing && (
-              <p id={`${formId}-name-error`} className={styles.error}>
-                {formTexts.nameMissing}
-              </p>
-            )}
+            {/* Always there, so that the switch does not move under the finger when the error appears. */}
+            <p id={`${formId}-name-error`} className={styles.nameError}>
+              {isNameWrong && formTexts.nameWrong(ROUTINE_NAME_MAX_LENGTH)}
+            </p>
           </div>
           <Switch
             label={formTexts.ownDurations}

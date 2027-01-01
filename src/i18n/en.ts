@@ -55,7 +55,7 @@ export const en: Dictionary = {
       followsSettings: 'Without own durations, the routine follows the general settings.',
       exercises: 'Exercises',
       save: 'Save routine',
-      nameMissing: 'Enter a name for the routine.',
+      nameWrong: (maxLength) => `Enter a name of up to ${maxLength} characters.`,
       exercisesMissing: 'Choose at least one exercise.',
     },
     deleteQuestion: {

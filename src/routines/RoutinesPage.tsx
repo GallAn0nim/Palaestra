@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLanguage } from '@/i18n/useLanguage';
 import { buildStages, estimateTime } from '@/session/buildStages';
 import type { Settings } from '@/settings/settings';
@@ -10,6 +10,7 @@ import { DeleteQuestion } from './DeleteQuestion';
 import { getSessionSettings } from './getSessionSettings';
 import { getRoutineExercises, type Routine } from './routine';
 import { RoutineDialog } from './RoutineDialog';
+import { areRoutinesStored, subscribeToRoutines } from './routineStore';
 import styles from './RoutinesPage.module.css';
 
 type RoutinesPageProps = {
@@ -24,6 +25,7 @@ type OpenDialog = { kind: 'form'; routine?: Routine } | { kind: 'deleteQuestion'
 export function RoutinesPage({ routines, settings, onSave, onDelete }: RoutinesPageProps) {
   const { texts } = useLanguage();
   const headingRef = useScreenHeading();
+  const areStored = useSyncExternalStore(subscribeToRoutines, areRoutinesStored);
   const [openDialog, setOpenDialog] = useState<OpenDialog>();
   const hasRoutines = routines.length > 0;
   const closeDialog = () => setOpenDialog(undefined);
@@ -57,7 +59,7 @@ export function RoutinesPage({ routines, settings, onSave, onDelete }: RoutinesP
       <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
         {texts.routines.title}
       </h1>
-      <StorageNotice />
+      <StorageNotice wasRefused={!areStored} />
       {hasRoutines ? (
         <ul className={styles.routines}>
           {routines.map((routine) => (

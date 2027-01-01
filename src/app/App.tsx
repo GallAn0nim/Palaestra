@@ -11,6 +11,7 @@ import { useRoutines } from '@/routines/useRoutines';
 import { SessionPage } from '@/session/SessionPage';
 import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
+import type { Stage } from '@/session/types';
 import { SettingsDialog } from '@/settings/SettingsDialog';
 import { useSettings } from '@/settings/useSettings';
 import { replaceHash, useHash } from '@/shared/useHash';
@@ -44,6 +45,15 @@ export function App() {
     forgetAll();
     setUnfinished(undefined);
     setSession(opened);
+  }
+
+  function startWorkout(stages: readonly Stage[]) {
+    openSession(startSession(crypto.randomUUID(), stages, Date.now()));
+
+    // Exercises changed after choosing a routine are meant only for this session.
+    if (chosenRoutine !== undefined) {
+      changeSelection(getRoutineExercises(chosenRoutine));
+    }
   }
 
   /** Back may have changed the address during the session, but the way out always leads to training. */
@@ -140,7 +150,7 @@ export function App() {
             onChooseExercises={chooseExercises}
             onChooseRoutine={chooseRoutine}
             onChangeSettings={changeSettings}
-            onStart={(stages) => openSession(startSession(crypto.randomUUID(), stages, Date.now()))}
+            onStart={startWorkout}
           />
         )}
       </main>

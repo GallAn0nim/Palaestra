@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -101,6 +101,26 @@ test('says that routines are not remembered when storing is not allowed, but the
 
   expect(screen.getByText(/Your settings, routines and chosen exercises work, but will be gone/)).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Monday' })).toBeVisible();
+});
+
+test('says that a routine is not remembered when the storage is full', async () => {
+  const setItem = Storage.prototype.setItem;
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (value !== '') {
+      throw new DOMException('No space left', 'QuotaExceededError');
+    }
+
+    setItem.call(this, key, value);
+  });
+  openPage();
+  expect(screen.queryByText(/does not allow saving/)).not.toBeInTheDocument();
+
+  act(() => saveRoutine(buildRoutine()));
+  expect(screen.getByText(/does not allow saving/)).toBeVisible();
+
+  vi.restoreAllMocks();
+  act(() => saveRoutine(buildRoutine({ name: 'Friday' })));
+  expect(screen.queryByText(/does not allow saving/)).not.toBeInTheDocument();
 });
 
 test('is shown in Polish', () => {
