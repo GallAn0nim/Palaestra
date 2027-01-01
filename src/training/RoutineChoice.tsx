@@ -2,6 +2,7 @@ import type { Exercise } from '@/exercises/exercises';
 import { useLanguage } from '@/i18n/useLanguage';
 import { getRoutineExercises, type Routine } from '@/routines/routine';
 import { ROUTINES_HASH } from '@/routines/routinesAddress';
+import { ChoiceButton } from './ChoiceButton';
 import styles from './RoutineChoice.module.css';
 import { haveSameExercises } from './selection';
 
@@ -41,15 +42,13 @@ export function RoutineChoice({ routines, chosenRoutine, selected, onChoose, onE
       ) : (
         <div className={styles.routines}>
           {routines.map((routine) => (
-            <button
+            <ChoiceButton
               key={routine.id}
-              type="button"
-              className={styles.routine}
-              aria-pressed={routine.id === chosenRoutine?.id}
+              isChosen={routine.id === chosenRoutine?.id}
               onClick={() => toggleRoutine(routine)}
             >
               {routine.name}
-            </button>
+            </ChoiceButton>
           ))}
         </div>
       )}
