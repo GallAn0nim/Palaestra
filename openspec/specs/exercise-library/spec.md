@@ -25,16 +25,36 @@ The person SHALL be able to add an exercise to the session and remove it, by its
 - **WHEN** the person moves with the keyboard to an exercise's checkbox and presses Space
 - **THEN** the exercise is added to the session
 
-### Requirement: Presets
-The start page SHALL offer the presets Strength, Mobility, Cardio and Everything, and a Clear action. A preset SHALL replace the current selection. A preset SHALL be marked as active exactly when the selection equals it and no routine is chosen.
+### Requirement: Presets add and remove groups
+The start page SHALL offer the presets Strength, Mobility, Cardio and Everything, and a Clear action. A preset SHALL be marked as active exactly when all its exercises are selected and no routine is chosen, so several presets can be active at once. Choosing an active preset SHALL remove its exercises from the selection. Choosing any other preset SHALL add its missing exercises. The other selected exercises SHALL stay selected in both cases.
 
-#### Scenario: Preset replaces the selection
-- **WHEN** Push-ups are selected and the person chooses the preset Mobility
-- **THEN** exactly the 7 mobility exercises are selected and Mobility is marked as active
+#### Scenario: Two groups
+- **WHEN** the preset Strength is active and the person chooses the preset Cardio
+- **THEN** exactly the strength and cardio exercises are selected, and Strength and Cardio are both marked as active
+
+#### Scenario: Group is removed
+- **WHEN** the presets Strength and Cardio are active and the person chooses Strength
+- **THEN** exactly the cardio exercises are selected and only Cardio is marked as active
+
+#### Scenario: Single exercise stays
+- **WHEN** only Push-ups are selected and the person chooses the preset Mobility
+- **THEN** Push-ups and the 7 mobility exercises are selected and only Mobility is marked as active
+
+#### Scenario: Part of a group is completed
+- **WHEN** only Push-ups are selected and the person chooses the preset Strength
+- **THEN** all 5 strength exercises are selected and Strength is marked as active
+
+#### Scenario: Everything
+- **WHEN** the person chooses the preset Everything
+- **THEN** all 14 exercises are selected and all four presets are marked as active
+
+#### Scenario: Everything is removed
+- **WHEN** the preset Everything is active and the person chooses it again
+- **THEN** no exercise is selected and no preset is marked as active
 
 #### Scenario: Changed preset is no longer active
-- **WHEN** the preset Mobility is active and the person removes Cat-Cow
-- **THEN** no preset is marked as active
+- **WHEN** the presets Strength and Mobility are active and the person removes Cat-Cow
+- **THEN** only Strength is marked as active
 
 #### Scenario: Routine with the same exercises
 - **WHEN** the person chooses a routine with exactly the 5 strength exercises
