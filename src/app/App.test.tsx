@@ -240,7 +240,7 @@ test('a second click switches the chosen routine off and leaves nothing selected
   expect(isPressed('Monday')).toBe(false);
   expect((await getPlan()).getByText(/Choose exercises from the list/)).toBeVisible();
 
-  await press('Strength');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Push-ups' }));
   expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
 });
 
