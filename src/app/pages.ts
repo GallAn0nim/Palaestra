@@ -1,3 +1,4 @@
+import { ROUTINES_HASH } from '@/routines/routinesAddress';
 import { STATISTICS_HASH } from '@/statistics/statisticsAddress';
 
 export const PAGES = ['training', 'routines', 'statistics'] as const;
@@ -6,7 +7,7 @@ export type Page = (typeof PAGES)[number];
 
 export const PAGE_HASHES: Record<Page, string> = {
   training: '#/',
-  routines: '#/routines',
+  routines: ROUTINES_HASH,
   statistics: STATISTICS_HASH,
 };
 

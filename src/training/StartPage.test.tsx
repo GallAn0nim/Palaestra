@@ -18,7 +18,11 @@ function Example({ choices, onStart }: ExampleProps) {
     <StartPage
       selected={selected}
       settings={applyDefaults(choices, false)}
+      routines={[]}
+      chosenRoutine={undefined}
       onChangeSelection={changeSelection}
+      onChooseExercises={changeSelection}
+      onChooseRoutine={() => {}}
       onChangeSettings={() => {}}
       settingsClosedCount={0}
       onStart={onStart}

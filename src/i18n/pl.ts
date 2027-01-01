@@ -37,6 +37,9 @@ export const pl = {
     title: 'Twoje plany',
     empty:
       'Plan to trening, który powtarzasz: nazwa, wybrane ćwiczenia i, jeśli chcesz, własne czasy. Potem wybierasz go na stronie startowej jednym dotknięciem.',
+    startHint: 'Zapisz treningi, które powtarzasz, jako plany.',
+    canBeChanged: 'Możesz jeszcze zmienić ćwiczenia na tę sesję.',
+    changed: (name: string) => `Plan „${name}” zmieniony na tę sesję.`,
     addFirst: 'Dodaj pierwszy plan',
     add: 'Dodaj plan',
     edit: 'Edytuj',

@@ -37,6 +37,9 @@ export const en: Dictionary = {
     title: 'Your routines',
     empty:
       'A routine is a workout you repeat: a name, chosen exercises and, if you want, its own durations. Later you choose it on the start page with one tap.',
+    startHint: 'Save the workouts you repeat as routines.',
+    canBeChanged: 'You can still change the exercises for this session.',
+    changed: (name) => `${name} was changed for this session.`,
     addFirst: 'Add the first routine',
     add: 'Add routine',
     edit: 'Edit',

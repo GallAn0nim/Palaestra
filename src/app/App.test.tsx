@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { buildRoutine, OWN_DURATIONS } from '@/routines/fixtures/buildRoutine';
+import { deleteRoutine, getRoutines, saveRoutine } from '@/routines/routineStore';
 import { App } from './App';
 
 beforeEach(async () => {
@@ -156,4 +158,178 @@ test('offers an unfinished workout before the statistics, without a way around i
 
   await press('Discard');
   expect(screen.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
+});
+
+/** Push-ups and Squats, with a strength rest of 60 seconds. */
+const monday = buildRoutine({ durations: OWN_DURATIONS });
+
+async function getPlan() {
+  return within(await screen.findByRole('region', { name: 'Session plan' }));
+}
+
+function isPressed(name: string) {
+  return screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true';
+}
+
+test('starts a session with exactly the exercises and the durations of the chosen routine', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Clear');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Cat-Cow' }));
+  await press('Monday');
+  const plan = await getPlan();
+  expect(plan.getByText('Monday')).toBeVisible();
+  expect(plan.getByText('60 s')).toBeVisible();
+  expect(plan.queryByRole('textbox', { name: /Strength rest/ })).not.toBeInTheDocument();
+  expect(plan.getByText(/^About 6 min/)).toBeVisible();
+
+  await press('Start workout');
+  expect(screen.getByText('Next stage: 1 of 6')).toBeVisible();
+  expect(screen.getByRole('timer')).toHaveTextContent('00:15');
+});
+
+test('keeps the routine and its durations when an exercise is removed, and brings all back on request', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Squats' }));
+
+  expect(isPressed('Monday')).toBe(true);
+  expect(screen.getByText('Monday was changed for this session.')).toBeVisible();
+  expect((await getPlan()).getByText('60 s')).toBeVisible();
+  expect(getRoutines()).toEqual([monday]);
+
+  await press('Monday');
+  expect(screen.getByRole('checkbox', { name: 'Squats' })).toBeChecked();
+  expect(screen.queryByText(/was changed/)).not.toBeInTheDocument();
+});
+
+test.each(['Strength', 'Clear'])('%s ends the choice of a routine and brings back the general rest', async (name) => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press(name);
+
+  expect(isPressed('Monday')).toBe(false);
+  expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
+});
+
+test('the suggestion ends the choice of a routine', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T12:00:00') });
+  localStorage.setItem('palaestra:settings', JSON.stringify({ hasWeeklyTargets: true }));
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press('Suggestion for today: Mobility');
+
+  expect(isPressed('Monday')).toBe(false);
+  expect(isPressed('Mobility')).toBe(true);
+});
+
+test('clears a routine from which all exercises were removed', async () => {
+  saveRoutine(buildRoutine({ exerciseIds: ['run'] }));
+  openApp();
+  await press('Monday');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Easy Run or Run-Walk' }));
+  await press('Clear');
+
+  expect(isPressed('Monday')).toBe(false);
+});
+
+test('marks the routine and not the preset with the same exercises', async () => {
+  saveRoutine(buildRoutine({ exerciseIds: ['push', 'row', 'squat', 'hollow', 'hang'] }));
+  openApp();
+  await press('Monday');
+
+  expect(isPressed('Monday')).toBe(true);
+  expect(isPressed('Strength')).toBe(false);
+});
+
+test('changes the general rest in the plan of a routine that follows it', async () => {
+  saveRoutine(buildRoutine());
+  openApp();
+  await press('Monday');
+  const rest = (await getPlan()).getByRole('textbox', { name: /Strength rest/ });
+  await userEvent.clear(rest);
+  await userEvent.type(rest, '120{Enter}');
+  await press('Strength');
+
+  expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('120');
+});
+
+test('has the routine chosen after the page is opened again', async () => {
+  saveRoutine(monday);
+  const { unmount } = openApp();
+  await press('Monday');
+  unmount();
+  openApp();
+
+  expect(await screen.findByRole('button', { name: 'Monday' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('selects the exercises added to the chosen routine', async () => {
+  saveRoutine(buildRoutine({ exerciseIds: ['push'] }));
+  openApp();
+  await press('Monday');
+  await userEvent.click(screen.getByRole('link', { name: 'Routines' }));
+  await press('Edit: Monday');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Squats' }));
+  await press('Save routine');
+  await userEvent.click(screen.getByRole('link', { name: 'Training' }));
+
+  expect(await screen.findByRole('checkbox', { name: 'Squats' })).toBeChecked();
+  expect(isPressed('Monday')).toBe(true);
+});
+
+test('deleting the chosen routine keeps its exercises and brings back the general durations', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await userEvent.click(screen.getByRole('link', { name: 'Routines' }));
+  await press('Delete: Monday');
+  await press('Delete routine');
+  await userEvent.click(screen.getByRole('link', { name: 'Training' }));
+
+  expect((await getPlan()).getByText('2 exercises')).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: 'Push-ups' })).toBeChecked();
+  expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
+  expect(screen.queryByRole('button', { name: 'Monday' })).not.toBeInTheDocument();
+});
+
+test('resumes an interrupted session with its exercises and durations after the routine was deleted', async () => {
+  saveRoutine(monday);
+  const { unmount } = openApp();
+  await press('Monday');
+  await press('Start workout');
+  unmount();
+  deleteRoutine(monday.id);
+  openApp();
+  await press('Resume workout');
+  await press('Resume');
+  await press('Skip countdown');
+  await press('End set');
+
+  expect(screen.getByText('Next stage: 2 of 6')).toBeVisible();
+  expect(screen.getByRole('timer')).toHaveTextContent('01:00');
+});
+
+test('saves a workout from a routine like one of single exercises, and keeps it after the routine is deleted', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press('Start workout');
+  await press('Skip countdown');
+  await press('End set');
+  await press('End');
+  await press('End workout');
+  await press('Back to the plan');
+  const [workout] = await getAllWorkouts();
+  deleteRoutine(monday.id);
+
+  expect(Object.keys(workout ?? {}).toSorted()).toEqual(
+    ['id', 'source', 'date', 'startedAt', 'activeSeconds', 'status', 'stages'].toSorted(),
+  );
+  expect(workout?.stages[0]).toMatchObject({ exerciseId: 'push', number: 1, result: 'done' });
+  expect(await getAllWorkouts()).toEqual([workout]);
 });

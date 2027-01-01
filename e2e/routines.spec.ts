@@ -87,3 +87,28 @@ for (const texts of [
     });
   });
 }
+
+test('trains with a routine whose exercises were changed for one session', async ({ page }) => {
+  await addMonday(page);
+  await page.getByRole('link', { name: 'Training', exact: true }).click();
+  const monday = page.getByRole('button', { name: 'Monday', exact: true });
+  await monday.focus();
+  await page.keyboard.press('Enter');
+  await expect(monday).toHaveAttribute('aria-pressed', 'true');
+
+  const card = page.getByRole('checkbox', { name: 'Squats' });
+  await card.focus();
+  const before = await card.boundingBox();
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Monday was changed for this session.')).toBeVisible();
+  expect(await card.boundingBox()).toEqual(before);
+  await expectNoSidewaysScrolling(page);
+
+  await page.reload();
+  await expect(monday).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /^Start/ }).click();
+  await page.getByRole('button', { name: 'Skip countdown' }).click();
+  await page.getByRole('button', { name: 'End set' }).click();
+  await expect(page.getByText('Next stage: 2 of 3')).toBeVisible();
+  await expect(page.getByRole('timer')).toHaveText(/^(01:00|00:5\d)$/);
+});
