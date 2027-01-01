@@ -25,7 +25,7 @@ Only the run SHALL count towards the cardio target. Walks SHALL still be shown i
 - **THEN** cardio shows 0 of 1 days and the walk is visible in the calendar
 
 ### Requirement: Weeks on target
-The page SHALL show how many weeks in a row reached all three targets, and the longest such row. The current week SHALL add to the row once it reaches the targets and SHALL NOT break it before it ends.
+The page SHALL show how many weeks in a row reached all three targets, and the longest such row. The current week SHALL add to the row once it reaches the targets and SHALL NOT break it before it ends. When the current row is 0, the page SHALL show in its place what is missing this week to start one. When the missing days no longer fit in this week, it SHALL say that the next chance starts on Monday. The longest row SHALL be shown only when it is at least 1.
 
 #### Scenario: Unfinished week
 - **WHEN** the last 3 weeks reached all targets and today is Tuesday with nothing done yet
@@ -42,6 +42,14 @@ The page SHALL show how many weeks in a row reached all three targets, and the l
 #### Scenario: Turn of the year
 - **WHEN** a week starts on 28 December 2026 and ends on 3 January 2027
 - **THEN** it counts as one week
+
+#### Scenario: No row yet
+- **WHEN** no week has reached all targets, today is Wednesday, and strength is at 1 of 2, mobility at 1 of 3 and cardio at 1 of 1
+- **THEN** the page says that 1 day of strength and 2 days of mobility are missing to start a row, and shows no "0 weeks"
+
+#### Scenario: Too late this week
+- **WHEN** the current row is 0, today is Sunday and mobility is at 1 of 3
+- **THEN** the page says that the next chance starts on Monday
 
 ### Requirement: Totals of the month
 For the month shown in the calendar, the page SHALL show the number of workouts, the number of training days and the total training time.
