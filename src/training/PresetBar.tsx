@@ -2,6 +2,7 @@ import type { Exercise } from '@/exercises/exercises';
 import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
+import { ChoiceButton } from './ChoiceButton';
 import styles from './PresetBar.module.css';
 import { isPresetActive, PRESETS, togglePreset } from './selection';
 
@@ -18,15 +19,13 @@ export function PresetBar({ selected, canClear, onChange }: PresetBarProps) {
   return (
     <section className={styles.bar} aria-label={texts.start.presets}>
       {PRESETS.map((preset) => (
-        <button
+        <ChoiceButton
           key={preset}
-          type="button"
-          className={styles.preset}
-          aria-pressed={isPresetActive(preset, selected)}
+          isChosen={isPresetActive(preset, selected)}
           onClick={() => onChange(togglePreset(preset, selected))}
         >
           {preset === 'everything' ? texts.start.everything : groups[preset].name}
-        </button>
+        </ChoiceButton>
       ))}
       <Button variant="ghost" disabled={!canClear} onClick={() => onChange([])}>
         {texts.start.clear}

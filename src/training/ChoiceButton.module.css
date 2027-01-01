@@ -1,0 +1,47 @@
+.button {
+  --check-size: 1.25em;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-medium);
+  background: var(--color-panel);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-panel-raised);
+}
+
+.button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-surface);
+  color: var(--color-accent);
+}
+
+.check {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--check-size);
+}
+
+/* Keeps its room, so that the other buttons do not move under the finger. */
+.button[aria-pressed='false'] .check {
+  visibility: hidden;
+}
+
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Stands in the middle while there is no check mark next to it. */
+.button[aria-pressed='false'] .label {
+  transform: translateX(calc((var(--check-size) + var(--space-1)) / -2));
+}

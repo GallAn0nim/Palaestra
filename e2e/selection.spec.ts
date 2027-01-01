@@ -103,3 +103,25 @@ for (const texts of [
     });
   });
 }
+
+for (const locale of ['en-GB', 'pl-PL']) {
+  test.describe(locale, () => {
+    test.use({ locale });
+
+    test('a check mark shows a chosen group without moving the other buttons', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto('');
+      const cardio = page.getByRole('button', { name: 'Cardio', exact: true });
+      const everything = page.getByRole('button', { name: /^(Everything|Wszystko)$/ });
+      await expect(cardio.locator('svg')).toBeHidden();
+      const before = await everything.boundingBox();
+
+      await cardio.click();
+      await expect(cardio.locator('svg')).toBeVisible();
+      expect(await everything.boundingBox()).toEqual(before);
+
+      await cardio.click();
+      await expect(cardio.locator('svg')).toBeHidden();
+    });
+  });
+}
