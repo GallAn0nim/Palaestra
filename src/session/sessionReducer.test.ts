@@ -263,3 +263,59 @@ test.each([
   expect(getSetBeforeRest(state)).toBeUndefined();
   expect(getCountedSets(state)).toEqual([]);
 });
+
+test('adds 30 seconds to the current break only', () => {
+  const state = play(
+    start(['squat']),
+    { second: 10, type: 'complete' },
+    { second: 80, type: 'extendBreak' },
+    { second: 129, type: 'tick' },
+  );
+  expect(getCurrentStage(state)).toMatchObject({ kind: 'break', seconds: 120 });
+  expect(getElapsedSeconds(state)).toBe(119);
+
+  const nextRest = play(state, { second: 130, type: 'tick' }, { second: 150, type: 'complete' });
+  expect(getCurrentStage(nextRest)).toMatchObject({ kind: 'break', seconds: 90 });
+});
+
+test('adds time to one break as many times as the person wants', () => {
+  const state = play(
+    start(['couch']),
+    { second: 50, type: 'tick' },
+    { second: 51, type: 'extendBreak' },
+    { second: 52, type: 'extendBreak' },
+  );
+
+  expect(getCurrentStage(state)).toMatchObject({ kind: 'break', seconds: 8 + 60 });
+});
+
+test('starts the next stage unchanged when the break ends in the moment of adding time', () => {
+  const resting = play(start(['dog', 'couch']), { second: 50, type: 'tick' });
+  const state = play(resting, { second: 58, type: 'extendBreak' });
+
+  expect(getCurrentStage(state)).toMatchObject({ kind: 'exercise', exerciseId: 'couch' });
+  expect(state.stages).toEqual(resting.stages);
+});
+
+test('counts a longer rest in full when it ended while the phone was locked', () => {
+  const state = play(
+    start(['squat']),
+    { second: 10, type: 'complete' },
+    { second: 20, type: 'extendBreak' },
+    { second: 620, type: 'tick' },
+  );
+
+  expect(state).toMatchObject({ status: 'paused', finishedMilliseconds: (10 + 120) * 1000 });
+  expect(getCurrentStage(state)).toMatchObject({ kind: 'exercise', number: 2 });
+});
+
+test('adds no time while paused, during an exercise or during the preparation', () => {
+  const paused = play(start(['squat']), { second: 10, type: 'complete' }, { second: 20, type: 'pause' });
+  expect(play(paused, { second: 21, type: 'extendBreak' })).toBe(paused);
+
+  const exercising = start(['dog']);
+  expect(play(exercising, { second: 1, type: 'extendBreak' }).stages).toBe(exercising.stages);
+
+  const preparing = start(['dog'], { preparationSeconds: 10 });
+  expect(play(preparing, { second: 1, type: 'extendBreak' }).stages).toBe(preparing.stages);
+});

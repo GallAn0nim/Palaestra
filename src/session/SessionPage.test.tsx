@@ -367,3 +367,34 @@ test('Space on the list of counts does not pause', async () => {
 
   expect(screen.getByRole('button', { name: 'Pause' })).toBeVisible();
 });
+
+test('makes the rest longer and keeps the added time', () => {
+  openSession(['push']);
+  press('End set');
+  pass(70);
+  expect(getClock()).toBe('00:20');
+
+  const longer = screen.getByRole('button', { name: '+30 s of break' });
+  longer.focus();
+  press('+30 s of break');
+  expect(getClock()).toBe('00:50');
+  expect(longer).toHaveFocus();
+  expect(readSnapshot()?.stages[1]).toMatchObject({ kind: 'break', seconds: 120 });
+});
+
+test('does not make a paused rest longer', () => {
+  openSession(['push']);
+  press('End set');
+  press('Pause');
+
+  expect(screen.getByRole('button', { name: '+30 s of break' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Skip countdown' })).toBeDisabled();
+});
+
+test('offers more time only in breaks', () => {
+  openSession(['push'], { preparationSeconds: 10 });
+  expect(screen.queryByRole('button', { name: /30 s/ })).not.toBeInTheDocument();
+
+  press('Skip countdown');
+  expect(screen.queryByRole('button', { name: /30 s/ })).not.toBeInTheDocument();
+});

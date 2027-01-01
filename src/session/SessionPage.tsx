@@ -21,6 +21,7 @@ import {
   type SessionState,
 } from './sessionReducer';
 import { SetRepPicker } from './SetRepPicker';
+import { BREAK_EXTENSION_SECONDS } from './settings';
 import { unlockSounds } from './sounds';
 import { StageQueue } from './StageQueue';
 import { SummaryPage } from './SummaryPage';
@@ -119,6 +120,7 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
 
   const { phase, title, detail, cue, clockCaption, completeLabel } = describeStage(stage, language, texts);
   const isExercise = stage.kind === 'exercise';
+  const isBreak = stage.kind === 'break';
   const { exerciseId, side } = isExercise ? stage : stage.next;
   const clockSeconds = remainingSeconds ?? Math.floor(getElapsedSeconds(state));
   const repetition = getCurrentRepetition(state);
@@ -197,14 +199,30 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
               />
             </div>
           )}
-          <div className={styles.controls}>
+          <div className={isBreak ? `${styles.controls} ${styles.breakControls}` : styles.controls}>
             <Button onClick={togglePause}>
-              <Icon name={isPaused ? 'play' : 'pause'} />
+              {!isBreak && <Icon name={isPaused ? 'play' : 'pause'} />}
               {isPaused ? texts.session.resume : texts.session.pause}
             </Button>
-            <Button variant="primary" disabled={isPaused} onClick={() => leaveStage('complete')}>
-              {completeLabel}
-            </Button>
+            {isBreak && (
+              <>
+                <Button
+                  aria-label={texts.session.extendBreak(BREAK_EXTENSION_SECONDS)}
+                  disabled={isPaused}
+                  onClick={() => send('extendBreak')}
+                >
+                  +{texts.length.seconds(BREAK_EXTENSION_SECONDS)}
+                </Button>
+                <Button aria-label={completeLabel} disabled={isPaused} onClick={() => leaveStage('complete')}>
+                  {texts.session.skip}
+                </Button>
+              </>
+            )}
+            {!isBreak && (
+              <Button variant="primary" disabled={isPaused} onClick={() => leaveStage('complete')}>
+                {completeLabel}
+              </Button>
+            )}
             {isExercise && (
               <Button variant="ghost" disabled={isPaused} onClick={() => leaveStage('skip')}>
                 {texts.session.skipStage}

@@ -11,6 +11,7 @@ const LANGUAGES = [
     settings: 'Settings',
     completeSet: 'End set',
     rest: 'Rest',
+    longer: '+30 s of break',
     skipStage: 'Skip stage',
     changeSides: 'Change sides',
     summary: 'Well done!',
@@ -26,6 +27,7 @@ const LANGUAGES = [
     settings: 'Ustawienia',
     completeSet: 'Zakończ serię',
     rest: 'Odpocznij',
+    longer: '+30 s przerwy',
     skipStage: 'Pomiń etap',
     changeSides: 'Zmień stronę',
     summary: 'Dobra robota!',
@@ -83,7 +85,10 @@ for (const texts of LANGUAGES) {
       await expectTitle(page, texts.rest);
       await expectReadableScreen(page, texts.locale);
 
+      await page.getByRole('button', { name: texts.longer }).click();
       await page.clock.runFor('01:30');
+      await expectTitle(page, texts.rest);
+      await page.clock.runFor('00:30');
       await page.getByRole('button', { name: texts.skipStage }).click();
       await page.clock.runFor('01:30');
       await page.getByRole('button', { name: texts.completeSet }).click();

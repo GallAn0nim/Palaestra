@@ -134,7 +134,11 @@
   margin-top: var(--space-6);
 }
 
-.controls > :nth-child(3) {
+.breakControls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.controls:not(.breakControls) > :nth-child(3) {
   grid-column: 1 / -1;
 }
 
