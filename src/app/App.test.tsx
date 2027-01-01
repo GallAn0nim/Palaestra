@@ -230,6 +230,17 @@ test.each(['Strength', 'Clear'])('%s ends the choice of a routine and brings bac
   expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
 });
 
+test('a preset chosen after a routine starts a new selection', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press('Cardio');
+
+  expect(isPressed('Monday')).toBe(false);
+  expect(isPressed('Cardio')).toBe(true);
+  expect((await getPlan()).getByText('2 exercises')).toBeVisible();
+});
+
 test('the suggestion ends the choice of a routine', async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T12:00:00') });
   localStorage.setItem('palaestra:settings', JSON.stringify({ hasWeeklyTargets: true }));
