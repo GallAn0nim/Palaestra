@@ -20,6 +20,37 @@ async function addMonday(page: Page) {
   await expect(form).toBeHidden();
 }
 
+const EVERY_EXERCISE = [
+  'push',
+  'row',
+  'squat',
+  'hollow',
+  'hang',
+  'cat',
+  'thread',
+  'dog',
+  'couch',
+  'deep',
+  'horse',
+  'ninety',
+  'run',
+  'walk',
+];
+
+/** Opens the details of a routine called Monday that is already on the device. */
+async function openDetails(page: Page, exerciseIds: string[]) {
+  const routine = { id: '5b0c6f3e-2f0e-4f57-9d0c-1a2b3c4d5e6f', name: 'Monday', exerciseIds };
+  await page.goto('');
+  await page.evaluate((stored) => localStorage.setItem('palaestra:routines', stored), JSON.stringify([routine]));
+  await page.goto(`#/routines?routine=${routine.id}`);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Monday' })).toBeVisible();
+}
+
+function getRows(page: Page) {
+  return page.getByRole('main').getByRole('listitem');
+}
+
 test('adds a routine, keeps it after a refresh and deletes it with the focus on the page', async ({ page }) => {
   await addMonday(page);
   await page.reload();
@@ -85,6 +116,19 @@ for (const texts of [
         .evaluate((dialog) => [dialog, ...dialog.children].some((part) => part.scrollWidth > part.clientWidth));
       expect(overflow).toBe(false);
     });
+
+    test('the details of a routine fit a phone', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await openDetails(page, EVERY_EXERCISE);
+      await expectNoSidewaysScrolling(page);
+
+      for (const button of await page.getByRole('main').getByRole('button').all()) {
+        const box = await button.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(375);
+      }
+    });
   });
 }
 
@@ -123,4 +167,35 @@ test('the switch of own durations stays in place when the missing name is explai
 
   await expect(page.getByText('Enter a name of up to 40 characters.')).toBeVisible();
   expect(await ownDurations.boundingBox()).toEqual(before);
+});
+
+test('the details survive a refresh, and Back leads to the list', async ({ page }) => {
+  await addMonday(page);
+  await page.getByRole('link', { name: 'Monday' }).click();
+  await expect(getRows(page)).toHaveText([/Push-ups/, /Squats/]);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Monday' })).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your routines' })).toBeVisible();
+});
+
+test('moves an exercise with the keyboard, and trains in the new order', async ({ page }) => {
+  await openDetails(page, ['push', 'row', 'squat']);
+  await page.getByRole('button', { name: 'Move up: Squats' }).press('Enter');
+  await expect(getRows(page)).toHaveText([/Push-ups/, /Squats/, /Door Frame Rows/]);
+  await expect(page.getByRole('button', { name: 'Move up: Squats' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Move down: Squats' })).toBeFocused();
+
+  await page.reload();
+  await expect(getRows(page)).toHaveText([/Squats/, /Push-ups/, /Door Frame Rows/]);
+  await page.getByRole('link', { name: 'Training', exact: true }).click();
+  await page.getByRole('button', { name: 'Monday', exact: true }).click();
+  await page.getByRole('button', { name: /^Start/ }).click();
+  await expect(page.getByRole('region', { name: 'Remaining exercises' }).getByRole('listitem')).toHaveText([
+    /Squats/,
+    /Push-ups/,
+    /Door Frame Rows/,
+  ]);
 });

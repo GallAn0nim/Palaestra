@@ -12,6 +12,7 @@ const ICON_SHAPES = {
       <path d="M12 11v5M12 8v.01" />
     </>
   ),
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
   forward: <path d="m9 6 6 6-6 6" />,
   logo: <path d="M4 9l8-5 8 5zM6 12v6M12 12v6M18 12v6M4 21h16" />,
   pause: <path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor" stroke="none" />,
@@ -26,6 +27,7 @@ const ICON_SHAPES = {
   ),
   soundOff: <path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6" />,
   soundOn: <path d="M4 9h4l5-4v14l-5-4H4zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICON_SHAPES;

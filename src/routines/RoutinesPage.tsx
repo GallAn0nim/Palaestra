@@ -11,6 +11,7 @@ import { getSessionSettings } from './getSessionSettings';
 import { getRoutineExercises, type Routine } from './routine';
 import { RoutineDialog } from './RoutineDialog';
 import { areRoutinesStored, subscribeToRoutines } from './routineStore';
+import { formatRoutineHash } from './routinesAddress';
 import styles from './RoutinesPage.module.css';
 
 type RoutinesPageProps = {
@@ -65,7 +66,11 @@ export function RoutinesPage({ routines, settings, onSave, onDelete }: RoutinesP
           {routines.map((routine) => (
             <li key={routine.id} className={styles.routine}>
               <div className={styles.description}>
-                <h2 className={styles.name}>{routine.name}</h2>
+                <h2 className={styles.name}>
+                  <a className={styles.link} href={formatRoutineHash(routine.id)}>
+                    {routine.name}
+                  </a>
+                </h2>
                 <p className={styles.size}>
                   <span>{texts.exerciseCount(routine.exerciseIds.length)}</span>
                   <span>{describeTime(routine)}</span>
