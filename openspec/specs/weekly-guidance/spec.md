@@ -7,7 +7,7 @@ Tells the person, where a workout starts and where it ends, how the week is goin
 ## Requirements
 
 ### Requirement: Progress of the week on the start page
-With at least one workout in the history, the start page SHALL show for the current week the number of days with strength, mobility and cardio against their targets, counted exactly as in the statistics, above the presets.
+When the weekly targets are switched on and the history has at least one workout, the start page SHALL show for the current week the number of days with strength, mobility and cardio against their targets, counted exactly as in the statistics, above the routines and the presets.
 
 #### Scenario: Middle of the week
 - **WHEN** strength and mobility were each done on one day this week and the person opens the start page
@@ -25,8 +25,12 @@ With at least one workout in the history, the start page SHALL show for the curr
 - **WHEN** the application stays open from Sunday to Monday
 - **THEN** the progress starts again from 0 without a reload
 
+#### Scenario: Switched off
+- **WHEN** the weekly targets are switched off
+- **THEN** the start page shows neither the progress nor a suggestion
+
 ### Requirement: Suggestion for today
-The start page SHALL suggest one group: of the groups below their target and not yet counted today, the one with the most missing days. With equal numbers, strength SHALL come before mobility and mobility before cardio. The suggestion SHALL NOT change the selection until the person accepts it, and accepting SHALL work like choosing the preset of that group.
+When the weekly targets are switched on, the start page SHALL suggest one group: of the groups below their target and not yet counted today, the one with the most missing days. With equal numbers, strength SHALL come before mobility and mobility before cardio. The suggestion SHALL NOT change the selection until the person accepts it, and accepting SHALL work like choosing the preset of that group.
 
 #### Scenario: Most missing days
 - **WHEN** strength is at 1 of 2, mobility at 1 of 3 and cardio at 1 of 1, and nothing was done today
@@ -53,7 +57,7 @@ The start page SHALL suggest one group: of the groups below their target and not
 - **THEN** no group is suggested and the page says that the week is complete
 
 ### Requirement: Progress of the week on the summary
-After a workout is saved, the summary SHALL show the progress of the week to which the workout belongs, including this workout.
+When the weekly targets are switched on, after a workout is saved, the summary SHALL show the progress of the week to which the workout belongs, including this workout.
 
 #### Scenario: Target reached
 - **WHEN** strength was at 1 of 2 days and the person finishes a strength session on another day
@@ -66,3 +70,7 @@ After a workout is saved, the summary SHALL show the progress of the week to whi
 #### Scenario: Not saved
 - **WHEN** the workout could not be saved, or nothing was done
 - **THEN** the summary shows no progress of the week
+
+#### Scenario: Switched off
+- **WHEN** the weekly targets are switched off and a workout is saved
+- **THEN** the summary shows no progress of the week, and the comparison and records as before

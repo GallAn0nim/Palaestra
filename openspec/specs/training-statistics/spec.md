@@ -7,7 +7,7 @@ Turns the workout history into a few clear answers about regularity, amount of t
 ## Requirements
 
 ### Requirement: This week against the targets
-The page SHALL show, for the current week from Monday to Sunday, the number of days with strength, mobility and cardio against the targets of 2, 3 and 1 days. A day SHALL count once per group.
+When the weekly targets are switched on, the page SHALL show, for the current week from Monday to Sunday, the number of days with strength, mobility and cardio against the targets of 2, 3 and 1 days. A day SHALL count once per group.
 
 #### Scenario: Two workouts on one day
 - **WHEN** the person did two strength workouts on Tuesday and nothing else this week
@@ -17,15 +17,19 @@ The page SHALL show, for the current week from Monday to Sunday, the number of d
 - **WHEN** mobility was done on 5 days
 - **THEN** mobility shows 5 of 3 days and is marked as reached
 
+#### Scenario: Switched off
+- **WHEN** the weekly targets are switched off
+- **THEN** the page shows neither this week nor the weeks in a row, and the calendar, totals and progress as before
+
 ### Requirement: Walks and the cardio target
 Only the run SHALL count towards the cardio target. Walks SHALL still be shown in the calendar and in the totals.
 
 #### Scenario: Only a walk
-- **WHEN** the only cardio this week is a walk
+- **WHEN** the weekly targets are switched on and the only cardio this week is a walk
 - **THEN** cardio shows 0 of 1 days and the walk is visible in the calendar
 
 ### Requirement: Weeks on target
-The page SHALL show how many weeks in a row reached all three targets, and the longest such row. The current week SHALL add to the row once it reaches the targets and SHALL NOT break it before it ends. When the current row is 0, the page SHALL show in its place what is missing this week to start one. When the missing days no longer fit in this week, it SHALL say that the next chance starts on Monday. The longest row SHALL be shown only when it is at least 1.
+When the weekly targets are switched on, the page SHALL show how many weeks in a row reached all three targets, and the longest such row if it is at least 1. The current week SHALL add to the row once it reaches the targets and SHALL NOT break it before it ends. When the current row is 0, the page SHALL instead show what is missing this week to start one, or, when the missing days no longer fit in this week, that the next chance starts on Monday.
 
 #### Scenario: Unfinished week
 - **WHEN** the last 3 weeks reached all targets and today is Tuesday with nothing done yet
@@ -84,19 +88,23 @@ For Push-ups, Door Frame Rows and Squats the page SHALL show the best set of eac
 Statistics SHALL follow the history. After a workout is saved, added, deleted or imported, the page SHALL show the new values without a reload.
 
 #### Scenario: Delete a workout
-- **WHEN** the person deletes the only strength workout of the week
+- **WHEN** the weekly targets are switched on and the person deletes the only strength workout of the week
 - **THEN** strength shows 0 of 2 days and the mark disappears from the calendar
 
 ### Requirement: This week first on a phone
-On screens up to 760 px wide, the current week with its targets and streaks SHALL come before the calendar, both on the screen and for screen readers.
+When the weekly targets are switched on, on screens up to 760 px wide the current week with its targets and streaks SHALL come before the calendar, both on the screen and for screen readers.
 
 #### Scenario: Open statistics on a phone
-- **WHEN** the person opens the statistics on a 375 px wide screen with workouts in the history
+- **WHEN** the weekly targets are switched on and the person opens the statistics on a 375 px wide screen with workouts in the history
 - **THEN** this week is the first panel, followed by the calendar
 
 #### Scenario: Wide screen
-- **WHEN** the person opens the statistics on a 1440 px wide screen
+- **WHEN** the weekly targets are switched on and the person opens the statistics on a 1440 px wide screen
 - **THEN** the calendar and this week are next to each other at the top of the page
+
+#### Scenario: Switched off
+- **WHEN** the weekly targets are switched off and the person opens the statistics
+- **THEN** the calendar is the first panel, and no empty place is left for the week
 
 ### Requirement: Lengths of time with units
 The statistics SHALL write lengths of time with units and never in the form of a clock. Below one minute they SHALL show seconds, below one hour minutes and seconds, and from one hour up hours and full minutes. A part equal to zero SHALL be left out, except that a zero length SHALL be shown as 0 s. Totals of the month SHALL still be shown in full minutes.
