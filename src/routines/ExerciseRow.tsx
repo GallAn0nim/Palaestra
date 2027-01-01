@@ -1,8 +1,8 @@
 import { type ComponentProps, type RefObject, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { useLanguage } from '@/i18n/useLanguage';
 import { Icon } from '@/shared/Icon';
 import { IconButton } from '@/shared/IconButton';
-import { useLanguage } from '@/i18n/useLanguage';
 import styles from './ExerciseRow.module.css';
 
 type ExerciseRowProps = {

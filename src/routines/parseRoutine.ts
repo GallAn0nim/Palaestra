@@ -4,7 +4,10 @@ import { DURATION_NAMES, type Durations, parseDurations } from '@/settings/setti
 import { isRecord } from '@/shared/isRecord';
 import { type Routine, ROUTINE_NAME_MAX_LENGTH } from './routine';
 
-/** Checks a routine from the storage or a file. Drops unknown and repeated exercises; returns undefined when the rest is wrong. */
+/**
+ * Checks a routine from the storage or a file.
+ * Drops unknown and repeated exercises; returns undefined when the rest is wrong.
+ */
 export function parseRoutine(value: unknown): Routine | undefined {
   if (!isRecord(value) || !Array.isArray(value.exerciseIds)) {
     return undefined;

@@ -246,6 +246,20 @@ test('Escape and dropping in the same place leave the order', async ({ page }) =
   await expect(page.getByText(/place \d of 3/)).toHaveCount(0);
 });
 
+test('a change in another tab ends the dragging', async ({ page, context }) => {
+  await openDetails(page, ['push', 'row', 'squat']);
+  const otherTab = await context.newPage();
+  await otherTab.goto(page.url());
+  await page.bringToFront();
+  await startDragging(page, 'Squats', -150);
+  await otherTab.getByRole('button', { name: 'Move down: Push-ups' }).click();
+  await expect(getRows(page)).toHaveText([/Door Frame Rows/, /Push-ups/, /Squats/]);
+
+  await page.mouse.up();
+  await page.reload();
+  await expect(getRows(page)).toHaveText([/Door Frame Rows/, /Push-ups/, /Squats/]);
+});
+
 test('dragging to the lower edge of a phone scrolls to the last place', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openDetails(page, EVERY_EXERCISE);

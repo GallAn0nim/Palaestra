@@ -127,7 +127,10 @@ function measureRow(row: Element): RowBox {
   return { top: top + window.scrollY, height };
 }
 
-/** Scrolls the page while the pointer, moved towards the upper or lower edge, is near it. Returns a function that stops it. */
+/**
+ * Scrolls the page while the pointer, moved towards the upper or lower edge, is near it.
+ * Returns a function that stops it.
+ */
 function scrollAtEdges(getPointerY: () => number): () => void {
   const startY = getPointerY();
   let previousTime = performance.now();
