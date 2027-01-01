@@ -68,14 +68,14 @@ test('starts with the first exercise that has values, and shows the longest hold
     buildWorkout('2027-01-10', [
       buildDoneStage('squat', { reps: 20 }),
       buildDoneStage('hang', { number: 1, seconds: 30 }),
-      buildDoneStage('hang', { number: 2, seconds: 45 }),
+      buildDoneStage('hang', { number: 2, seconds: 75 }),
     ]),
   ]);
   const choice = screen.getByRole('combobox', { name: 'Exercise' });
   expect(choice).toHaveDisplayValue('Squats');
 
   await userEvent.selectOptions(choice, 'Bar Hang');
-  expect(screen.getByText('45 s')).toBeVisible();
+  expect(screen.getByText('1 min 15 s')).toBeVisible();
   await userEvent.selectOptions(choice, 'Push-ups');
   expect(screen.getByText('There are no recorded results of this exercise yet.')).toBeVisible();
 });

@@ -3,7 +3,7 @@ import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import type { Workout } from '@/history/workout';
 import { formatTime } from '@/i18n/formatting';
 import { useLanguage } from '@/i18n/useLanguage';
-import { formatClock } from '@/session/formatClock';
+import { formatDuration } from '@/shared/formatDuration';
 import { IconButton } from '@/shared/IconButton';
 import { describeStageCount, describeStageValues } from './describeStages';
 import { ExerciseRow } from './ExerciseRow';
@@ -52,7 +52,7 @@ export function WorkoutDetails({ workout, onDelete }: WorkoutDetailsProps) {
       )}
       <p className={styles.facts}>
         {[
-          formatClock(activeSeconds),
+          formatDuration(activeSeconds, texts),
           texts.day.statuses[status],
           ...(source === 'manual' ? [texts.day.manual] : []),
         ].join(' · ')}

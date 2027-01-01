@@ -4,6 +4,7 @@ import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import type { Workout } from '@/history/workout';
 import { formatDay } from '@/i18n/formatting';
 import { useLanguage } from '@/i18n/useLanguage';
+import { formatDuration } from '@/shared/formatDuration';
 import { Select } from '@/shared/Select';
 import { Panel } from './Panel';
 import { EXERCISES_WITH_PROGRESS, getProgress } from './progress';
@@ -23,7 +24,8 @@ export function ProgressPanel({ workouts }: { workouts: readonly Workout[] }) {
 
   const points = getProgress(workouts, exercise);
   const [onlyPoint] = points;
-  const formatValue = exercise.measure === 'reps' ? texts.length.repCount : texts.length.seconds;
+  const formatValue = (value: number) =>
+    exercise.measure === 'reps' ? texts.length.repCount(value) : formatDuration(value, texts);
 
   return (
     <Panel title={texts.progress.title}>

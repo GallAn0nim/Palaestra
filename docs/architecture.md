@@ -89,6 +89,8 @@ type StageResult = {
 - **Privacy:** no analytics, no external requests, fonts or scripts. The history leaves the device only in a file the user exports.
 - **Look:** the draft's dark green theme, turned into design tokens. Dark theme only.
 - **Accessibility:** WCAG AA contrast, full keyboard use, 44 px touch targets, layout from 375 px, `prefers-reduced-motion` respected.
+- **Dialogs:** every dialog uses `shared/Dialog.tsx`. Its title and buttons stay in place and only the content scrolls; on screens lower than 400 px the whole dialog scrolls. The content can take the focus, because Safari scrolls with the keyboard only what has the focus.
+- **Lengths of time:** `formatClock` writes running time, `formatDuration` finished lengths with units, and `formatHours` the totals of a month in full minutes.
 - **Branches:** pull requests go to `develop`; publishing happens from `master`.
 
 ## Illustrations
@@ -106,6 +108,7 @@ Everything is calculated from the whole history each time the page is drawn. Not
 - **Address:** choosing a day in the shown month replaces the address entry, and changing the month adds one. An impossible or future view leads to the current month.
 - **Undo:** a workout is deleted at once and kept in memory by `App`, so undoing also works on the training page. Starting a session or closing the application ends the offer.
 - **Workouts added by hand:** repetitions are typed into small optional fields, because the rep picker of the session is too large for several sets at once. A stage gets a time only when a run or a walk was added alone.
+- **Order of panels:** this week comes first in the document, so the eye, Tab and screen readers follow the same order on a phone. On wide screens the grid places it next to the calendar.
 - **Chart:** an own SVG line with one point for each workout, at equal distances. The same values are in a table.
 
 ## Offline and installing
@@ -118,7 +121,7 @@ The build generates a service worker that stores every file of the application i
 ## Testing strategy
 - **Unit (Vitest):** building stages, state machine, clock and catch-up rules, rep suggestions, statistics, backup validation and merge, bone lengths and joint limits of every pose.
 - **Component (Testing Library):** screens in all states, by role and label, in both languages.
-- **Dialogs:** focus, Escape and returning focus are tested with Playwright, because jsdom has no modal dialogs.
+- **Dialogs:** focus, Escape, returning focus and scrolling are tested with Playwright, because jsdom has no modal dialogs.
 - **Storage:** history tests run against `fake-indexeddb`.
 - **End-to-end (Playwright, 375 px and desktop, Chromium and WebKit):** select → train → summary → reload → calendar; interrupt → resume; export → clean profile → import; offline start.
 - **By hand on a real phone:** screen staying on, installing, sharing the backup file. Browsers in tests cannot prove these.

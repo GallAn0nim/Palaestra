@@ -11,12 +11,27 @@
   color: var(--color-text);
 }
 
+/* On lower screens the whole dialog scrolls, because the title and the buttons would leave no room for the content. */
+@media (min-height: 400px) {
+  .dialog[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .body {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 .dialog::backdrop {
   background: var(--color-backdrop);
 }
 
 .header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -31,11 +46,19 @@
 }
 
 .body {
+  min-height: 0;
+  /* Room for the outline of a focused control. */
+  scroll-padding: var(--space-3);
   padding: var(--space-5);
+}
+
+.body:focus-visible {
+  outline-offset: -2px;
 }
 
 .footer {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);

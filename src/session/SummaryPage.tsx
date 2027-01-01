@@ -3,8 +3,8 @@ import type { SavingProgress } from '@/history/useWorkoutSaving';
 import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
+import { formatDuration } from '@/shared/formatDuration';
 import { useScreenHeading } from '@/shared/useScreenHeading';
-import { formatClock } from './formatClock';
 import { RecordedReps } from './RecordedReps';
 import { type SessionState, summarize } from './sessionReducer';
 import styles from './SummaryPage.module.css';
@@ -41,7 +41,7 @@ export function SummaryPage({
       <dl className={styles.results}>
         <div className={styles.result}>
           <dt>{texts.summary.time}</dt>
-          <dd>{formatClock(summary.seconds)}</dd>
+          <dd>{formatDuration(summary.seconds, texts)}</dd>
         </div>
         <div className={styles.result}>
           <dt>{texts.summary.doneStages}</dt>

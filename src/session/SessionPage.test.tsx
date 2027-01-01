@@ -18,6 +18,9 @@ const SESSION_ID = 'a3bb189e-8bf9-4f1c-9d5a-6f0f1b2c3d4e';
 const onClose = vi.fn();
 const onChangeSounds = vi.fn();
 
+/** A whole session renders hundreds of ticks, which takes over 5 seconds on a slow CI machine. */
+const FULL_SESSION_TIMEOUT_MILLISECONDS = 15_000;
+
 beforeEach(() => {
   // The database of the tests works with setImmediate, so that one stays real.
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
@@ -183,26 +186,30 @@ test('shows an early end in the summary', () => {
   expect(screen.getByText('4 of 15')).toBeVisible();
 });
 
-test('shows the time with breaks and the skipped stages after a full session', async () => {
-  openSession(['push']);
-  pass(10);
-  press('End set');
-  pass(90);
-  pass(10);
-  press('Skip stage');
-  pass(90);
-  pass(10);
-  press('End set');
+test(
+  'shows the time with breaks and the skipped stages after a full session',
+  { timeout: FULL_SESSION_TIMEOUT_MILLISECONDS },
+  async () => {
+    openSession(['push']);
+    pass(10);
+    press('End set');
+    pass(90);
+    pass(10);
+    press('Skip stage');
+    pass(90);
+    pass(10);
+    press('End set');
 
-  expect(getTitle()).toBe('Well done!');
-  expect(screen.getByText('03:30')).toBeVisible();
-  expect(screen.getByText('2 of 3')).toBeVisible();
-  expect(screen.getByText('Stages skipped').nextElementSibling).toHaveTextContent('1');
+    expect(getTitle()).toBe('Well done!');
+    expect(screen.getByText('3 min 30 s')).toBeVisible();
+    expect(screen.getByText('2 of 3')).toBeVisible();
+    expect(screen.getByText('Stages skipped').nextElementSibling).toHaveTextContent('1');
 
-  await vi.waitFor(() => expect(screen.getByText('The workout is saved on this device.')).toBeVisible());
-  press('Back to the plan');
-  expect(onClose).toHaveBeenCalledOnce();
-});
+    await vi.waitFor(() => expect(screen.getByText('The workout is saved on this device.')).toBeVisible());
+    press('Back to the plan');
+    expect(onClose).toHaveBeenCalledOnce();
+  },
+);
 
 test('signals the last three seconds of a countdown and the change of stage', () => {
   openSession(['dog', 'deep']);

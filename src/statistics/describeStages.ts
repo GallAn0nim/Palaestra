@@ -1,7 +1,7 @@
 import type { Exercise } from '@/exercises/exercises';
 import type { StageResult } from '@/history/workout';
 import type { Dictionary } from '@/i18n/pl';
-import { formatClock } from '@/session/formatClock';
+import { formatDuration } from '@/shared/formatDuration';
 
 const NOT_RECORDED = '–';
 
@@ -38,9 +38,5 @@ function describeValue(exercise: Exercise, { reps, seconds }: StageResult, texts
     return undefined;
   }
 
-  if (exercise.group === 'cardio') {
-    return formatClock(seconds);
-  }
-
-  return exercise.measure === 'hold' ? texts.length.seconds(seconds) : undefined;
+  return exercise.group === 'cardio' || exercise.measure === 'hold' ? formatDuration(seconds, texts) : undefined;
 }
