@@ -333,3 +333,16 @@ test('saves a workout from a routine like one of single exercises, and keeps it 
   expect(workout?.stages[0]).toMatchObject({ exerciseId: 'push', number: 1, result: 'done' });
   expect(await getAllWorkouts()).toEqual([workout]);
 });
+
+test('restoring the defaults keeps the own durations of a routine', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press('Settings');
+  await press('Restore defaults');
+  await press('Done');
+
+  expect(isPressed('Monday')).toBe(true);
+  expect((await getPlan()).getByText('60 s')).toBeVisible();
+  expect(getRoutines()).toEqual([monday]);
+});
