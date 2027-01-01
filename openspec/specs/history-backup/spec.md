@@ -86,11 +86,11 @@ The application SHALL accept backups made by every earlier released version.
 - **THEN** its workouts are added and the routines on the device stay unchanged
 
 ### Requirement: Import adds missing routines
-Importing a file SHALL add the routines that are not on the device, with their own durations, and SHALL leave existing ones unchanged. Afterwards the application SHALL say how many routines were added and how many were already there.
+Importing a file SHALL add the routines that are not on the device, with their own durations and the order of their exercises, and SHALL leave existing ones unchanged. Afterwards the application SHALL say how many routines were added and how many were already there.
 
 #### Scenario: Another device
-- **WHEN** the phone has the routine Monday and its backup is imported on a computer without routines
-- **THEN** the computer has Monday with the same exercises and durations
+- **WHEN** the phone has the routine Monday with Squats before Push-ups and its backup is imported on a computer without routines
+- **THEN** the computer has Monday with the same exercises in the same order and with the same durations
 
 #### Scenario: Routine changed on this device
 - **WHEN** the file holds an older state of a routine that is on the device

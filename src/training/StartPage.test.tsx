@@ -71,15 +71,45 @@ test('plans the strength exercises on the first visit', async () => {
   expect(getPlan().getByText(/About 22 min .* comes on top/)).toBeVisible();
 });
 
-test('replaces the selection with a preset and marks it as active', async () => {
+async function press(name: string) {
+  await userEvent.click(screen.getByRole('button', { name }));
+}
+
+function getActivePresets() {
+  return within(screen.getByRole('region', { name: 'Presets' }))
+    .getAllByRole('button', { pressed: true })
+    .map((button) => button.textContent);
+}
+
+test('adds a second group and removes the first one again', async () => {
   await openStartPage();
-  await userEvent.click(screen.getByRole('button', { name: 'Mobility' }));
+  await press('Cardio');
 
   expect(getPlan().getByText('7 exercises')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Mobility' })).toHaveAttribute('aria-pressed', 'true');
+  expect(getActivePresets()).toEqual(['Strength', 'Cardio']);
 
+  await press('Strength');
+  expect(getPlan().getByText('2 exercises')).toBeVisible();
+  expect(getActivePresets()).toEqual(['Cardio']);
+});
+
+test('keeps the other groups marked when an exercise of one is removed', async () => {
+  await openStartPage();
+  await press('Mobility');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Cat-Cow' }));
-  expect(screen.getByRole('button', { name: 'Mobility' })).toHaveAttribute('aria-pressed', 'false');
+
+  expect(getActivePresets()).toEqual(['Strength']);
+});
+
+test('selects everything and removes it again', async () => {
+  await openStartPage();
+  await press('Everything');
+
+  expect(getPlan().getByText('14 exercises')).toBeVisible();
+  expect(getActivePresets()).toEqual(['Strength', 'Mobility', 'Cardio', 'Everything']);
+
+  await press('Everything');
+  expect(getPlan().getByText(/Choose exercises from the list/)).toBeVisible();
 });
 
 test('explains what to do and cannot start when nothing is selected', async () => {
@@ -134,7 +164,8 @@ function getStartBar() {
 
 test('shows the same time in the start bar as in the plan', async () => {
   await openStartPage();
-  await userEvent.click(screen.getByRole('button', { name: 'Mobility' }));
+  await press('Clear');
+  await press('Mobility');
 
   expect(getPlan().getByText(/^About 9 min with/)).toBeVisible();
   expect(getStartBar().getByText('7 exercises')).toBeInTheDocument();

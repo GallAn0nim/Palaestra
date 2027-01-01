@@ -45,6 +45,12 @@ export const en: Dictionary = {
     edit: 'Edit',
     editRoutine: (name) => `Edit: ${name}`,
     deleteRoutine: (name) => `Delete: ${name}`,
+    details: {
+      exercises: 'Order of exercises',
+      moveUp: (exercise) => `Move up: ${exercise}`,
+      moveDown: (exercise) => `Move down: ${exercise}`,
+      moved: (exercise, place, total) => `${exercise}: place ${place} of ${total}.`,
+    },
     form: {
       newTitle: 'New routine',
       editTitle: 'Edit routine',

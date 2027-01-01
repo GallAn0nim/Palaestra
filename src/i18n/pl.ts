@@ -47,6 +47,12 @@ export const pl = {
     edit: 'Edytuj',
     editRoutine: (name: string) => `Edytuj: ${name}`,
     deleteRoutine: (name: string) => `Usuń: ${name}`,
+    details: {
+      exercises: 'Kolejność ćwiczeń',
+      moveUp: (exercise: string) => `Przesuń wyżej: ${exercise}`,
+      moveDown: (exercise: string) => `Przesuń niżej: ${exercise}`,
+      moved: (exercise: string, place: number, total: number) => `${exercise}: miejsce ${place} z ${total}.`,
+    },
     form: {
       newTitle: 'Nowy plan',
       editTitle: 'Edycja planu',

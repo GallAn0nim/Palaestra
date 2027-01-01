@@ -4,6 +4,7 @@ import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { useWorkouts } from '@/history/useWorkouts';
 import { useLanguage } from '@/i18n/useLanguage';
 import { getSessionSettings } from '@/routines/getSessionSettings';
+import { orderExercises } from '@/routines/orderExercises';
 import type { Routine } from '@/routines/routine';
 import { buildStages } from '@/session/buildStages';
 import type { Stage } from '@/session/types';
@@ -13,7 +14,7 @@ import { ExerciseDetails } from './ExerciseDetails';
 import { PlanPanel } from './PlanPanel';
 import { PresetBar } from './PresetBar';
 import { RoutineChoice } from './RoutineChoice';
-import { getActivePreset, getPresetExercises, toggleExercise } from './selection';
+import { getPresetExercises, toggleExercise } from './selection';
 import { StartBar } from './StartBar';
 import styles from './StartPage.module.css';
 import { WeekGuide } from './WeekGuide';
@@ -52,9 +53,14 @@ export function StartPage({
 
   const { groups } = EXERCISE_TEXTS[language];
   const showsWeek = settings.hasWeeklyTargets && history.state === 'ready' && history.workouts.length > 0;
-  const activePreset = getActivePreset(selected, chosenRoutine !== undefined);
+  // A chosen routine is marked instead of a preset, and a preset chosen then starts a new selection.
+  const selectedWithoutRoutine = chosenRoutine === undefined ? selected : [];
+  const ordered = orderExercises({
+    ids: selected.map(({ id }) => id),
+    routineIds: chosenRoutine?.exerciseIds,
+  });
   const sessionSettings = getSessionSettings(settings, chosenRoutine);
-  const stages = buildStages(selected, sessionSettings);
+  const stages = buildStages(ordered, sessionSettings);
 
   function toggle(exercise: Exercise) {
     onChangeSelection(toggleExercise(exercise.id, selected));
@@ -78,16 +84,21 @@ export function StartPage({
       <div className={styles.layout}>
         <div>
           {showsWeek && (
-            <WeekGuide workouts={history.workouts} activePreset={activePreset} onChooseExercises={onChooseExercises} />
+            <WeekGuide
+              workouts={history.workouts}
+              selected={selectedWithoutRoutine}
+              onChooseExercises={onChooseExercises}
+            />
           )}
           <RoutineChoice
             routines={routines}
             chosenRoutine={chosenRoutine}
             selected={selected}
             onChoose={onChooseRoutine}
+            onEndChoice={() => onChooseExercises([])}
           />
           <PresetBar
-            activePreset={activePreset}
+            selected={selectedWithoutRoutine}
             canClear={selected.length > 0 || chosenRoutine !== undefined}
             onChange={onChooseExercises}
           />
@@ -117,7 +128,7 @@ export function StartPage({
         <PlanPanel
           // A wrong number left in the plan is replaced by the value chosen in the settings.
           key={settingsClosedCount}
-          selected={selected}
+          selected={ordered}
           stages={stages}
           chosenRoutine={chosenRoutine}
           settings={sessionSettings}

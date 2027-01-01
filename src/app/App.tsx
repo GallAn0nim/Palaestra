@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
-import type { Exercise } from '@/exercises/exercises';
+import type { Exercise, ExerciseId } from '@/exercises/exercises';
 import { readSnapshot } from '@/history/sessionSnapshot';
 import { UnfinishedSession } from '@/history/UnfinishedSession';
 import type { Workout } from '@/history/workout';
 import { UpdateNotice } from '@/offline/UpdateNotice';
+import { moveExercise } from '@/routines/moveExercise';
 import { getRoutineExercises, type Routine } from '@/routines/routine';
+import { RoutineDetails } from '@/routines/RoutineDetails';
+import { parseRoutineHash } from '@/routines/routinesAddress';
 import { RoutinesPage } from '@/routines/RoutinesPage';
 import { deleteRoutines, saveRoutine } from '@/routines/routineStore';
 import { useRoutines } from '@/routines/useRoutines';
@@ -30,7 +33,9 @@ export function App() {
   const routines = useRoutines();
   const chosenRoutine = routines.find(({ id }) => id === chosenRoutineId);
   const mainRef = useRef<HTMLElement>(null);
-  const page = getPage(useHash());
+  const hash = useHash();
+  const page = getPage(hash);
+  const detailedRoutine = routines.find(({ id }) => id === parseRoutineHash(hash));
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
   const [settingsClosedCount, setSettingsClosedCount] = useState(0);
   const [session, setSession] = useState<SessionState>();
@@ -81,6 +86,11 @@ export function App() {
     }
   }
 
+  /** Exercises changed on the start page for one session stay changed. */
+  function moveRoutineExercise(routine: Routine, id: ExerciseId, place: number) {
+    saveRoutine({ ...routine, exerciseIds: moveExercise(routine.exerciseIds, id, place) });
+  }
+
   function deleteRoutineAndChoice({ id }: Routine) {
     deleteRoutines([id]);
 
@@ -128,12 +138,21 @@ export function App() {
           />
         )}
         {session === undefined && unfinished === undefined && <UpdateNotice />}
-        {session === undefined && unfinished === undefined && page === 'routines' && (
+        {session === undefined && unfinished === undefined && page === 'routines' && detailedRoutine === undefined && (
           <RoutinesPage
             routines={routines}
             settings={settings}
             onSave={saveRoutineAndSelection}
             onDelete={deleteRoutineAndChoice}
+          />
+        )}
+        {session === undefined && unfinished === undefined && detailedRoutine !== undefined && (
+          <RoutineDetails
+            key={detailedRoutine.id}
+            routine={detailedRoutine}
+            settings={settings}
+            onSave={saveRoutineAndSelection}
+            onMoveExercise={(id, place) => moveRoutineExercise(detailedRoutine, id, place)}
           />
         )}
         {session === undefined && unfinished === undefined && page === 'statistics' && (

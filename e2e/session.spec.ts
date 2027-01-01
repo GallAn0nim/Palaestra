@@ -115,6 +115,7 @@ test.describe('a running session', () => {
   test.beforeEach(async ({ page }) => {
     await openWithStoppedClock(page);
     await page.goto('#/somewhere');
+    await page.getByRole('button', { name: 'Clear' }).click();
     await page.getByRole('button', { name: 'Cardio' }).click();
     await page.getByRole('button', { name: /^Start/ }).click();
     await page.clock.runFor('00:10');
