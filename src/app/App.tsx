@@ -1,11 +1,17 @@
 import { useRef, useState } from 'react';
+import type { Exercise } from '@/exercises/exercises';
 import { readSnapshot } from '@/history/sessionSnapshot';
 import { UnfinishedSession } from '@/history/UnfinishedSession';
 import type { Workout } from '@/history/workout';
 import { UpdateNotice } from '@/offline/UpdateNotice';
+import { getRoutineExercises, type Routine } from '@/routines/routine';
+import { RoutinesPage } from '@/routines/RoutinesPage';
+import { deleteRoutines, saveRoutine } from '@/routines/routineStore';
+import { useRoutines } from '@/routines/useRoutines';
 import { SessionPage } from '@/session/SessionPage';
 import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
+import type { Stage } from '@/session/types';
 import { SettingsDialog } from '@/settings/SettingsDialog';
 import { useSettings } from '@/settings/useSettings';
 import { replaceHash, useHash } from '@/shared/useHash';
@@ -20,7 +26,9 @@ import { getPage, PAGE_HASHES } from './pages';
 
 export function App() {
   const { settings, changeSettings, restoreDefaults } = useSettings();
-  const { selected, changeSelection } = useSelection();
+  const { selected, chosenRoutineId, changeSelection, changeChosenRoutine } = useSelection();
+  const routines = useRoutines();
+  const chosenRoutine = routines.find(({ id }) => id === chosenRoutineId);
   const mainRef = useRef<HTMLElement>(null);
   const page = getPage(useHash());
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
@@ -39,11 +47,46 @@ export function App() {
     setSession(opened);
   }
 
+  function startWorkout(stages: readonly Stage[]) {
+    openSession(startSession(crypto.randomUUID(), stages, Date.now()));
+
+    // Exercises changed after choosing a routine are meant only for this session.
+    if (chosenRoutine !== undefined) {
+      changeSelection(getRoutineExercises(chosenRoutine));
+    }
+  }
+
   /** Back may have changed the address during the session, but the way out always leads to training. */
   function closeSession(unsaved?: SessionState) {
     replaceHash(PAGE_HASHES.training);
     setSession(undefined);
     setUnfinished(unsaved);
+  }
+
+  function chooseExercises(exercises: Exercise[]) {
+    changeSelection(exercises);
+    changeChosenRoutine(undefined);
+  }
+
+  function chooseRoutine(routine: Routine) {
+    changeSelection(getRoutineExercises(routine));
+    changeChosenRoutine(routine.id);
+  }
+
+  function saveRoutineAndSelection(routine: Routine) {
+    saveRoutine(routine);
+
+    if (routine.id === chosenRoutineId) {
+      changeSelection(getRoutineExercises(routine));
+    }
+  }
+
+  function deleteRoutineAndChoice({ id }: Routine) {
+    deleteRoutines([id]);
+
+    if (id === chosenRoutineId) {
+      changeChosenRoutine(undefined);
+    }
   }
 
   function closeUndoMessage(workout: Workout, hadFocus: boolean) {
@@ -72,6 +115,7 @@ export function App() {
             initialState={session}
             hasSounds={settings.hasSounds}
             hasAnimations={settings.hasAnimations}
+            hasWeeklyTargets={settings.hasWeeklyTargets}
             onChangeSounds={(hasSounds) => changeSettings({ hasSounds })}
             onClose={closeSession}
           />
@@ -84,17 +128,29 @@ export function App() {
           />
         )}
         {session === undefined && unfinished === undefined && <UpdateNotice />}
+        {session === undefined && unfinished === undefined && page === 'routines' && (
+          <RoutinesPage
+            routines={routines}
+            settings={settings}
+            onSave={saveRoutineAndSelection}
+            onDelete={deleteRoutineAndChoice}
+          />
+        )}
         {session === undefined && unfinished === undefined && page === 'statistics' && (
-          <StatisticsPage onDelete={removeWorkout} />
+          <StatisticsPage hasWeeklyTargets={settings.hasWeeklyTargets} onDelete={removeWorkout} />
         )}
         {session === undefined && unfinished === undefined && page === 'training' && (
           <StartPage
             selected={selected}
+            routines={routines}
+            chosenRoutine={chosenRoutine}
             settings={settings}
             settingsClosedCount={settingsClosedCount}
             onChangeSelection={changeSelection}
+            onChooseExercises={chooseExercises}
+            onChooseRoutine={chooseRoutine}
             onChangeSettings={changeSettings}
-            onStart={(stages) => openSession(startSession(crypto.randomUUID(), stages, Date.now()))}
+            onStart={startWorkout}
           />
         )}
       </main>

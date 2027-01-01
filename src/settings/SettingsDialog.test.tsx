@@ -53,6 +53,16 @@ test('remembers changes without a save action', async () => {
   expect(screen.queryByText(/does not allow saving/)).not.toBeInTheDocument();
 });
 
+test('hides the weekly targets until they are switched on, and remembers the choice', async () => {
+  const { unmount } = openSettings();
+  expect(screen.getByRole('checkbox', { name: 'Weekly targets' })).not.toBeChecked();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Weekly targets' }));
+
+  unmount();
+  openSettings();
+  expect(screen.getByRole('checkbox', { name: 'Weekly targets' })).toBeChecked();
+});
+
 test('explains the allowed range and keeps the last correct value in use', async () => {
   const { unmount } = openSettings();
   await enter(/Strength rest/, '5');
@@ -63,7 +73,7 @@ test('explains the allowed range and keeps the last correct value in use', async
   expect(screen.getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
 });
 
-test('restores durations, sounds and animations but not the language', async () => {
+test('restores durations, sounds, animations and hidden weekly targets but not the language', async () => {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['pl']);
   openSettings();
   await userEvent.click(screen.getByRole('radio', { name: 'English' }));
@@ -71,6 +81,7 @@ test('restores durations, sounds and animations but not the language', async () 
   await enter(/Walk or treadmill/, '999');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Sounds' }));
   await userEvent.click(screen.getByRole('checkbox', { name: 'Animations' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Weekly targets' }));
   await userEvent.click(screen.getByRole('button', { name: 'Restore defaults' }));
 
   expect(screen.getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
@@ -78,6 +89,7 @@ test('restores durations, sounds and animations but not the language', async () 
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(screen.getByRole('checkbox', { name: 'Sounds' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Animations' })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: 'Weekly targets' })).not.toBeChecked();
   expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
 });
 

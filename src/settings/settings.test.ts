@@ -10,6 +10,7 @@ test('has the default values and limits of the specification', () => {
     walkMinutes: 5,
     hasSounds: true,
     hasAnimations: true,
+    hasWeeklyTargets: false,
   });
   expect(DURATION_LIMITS).toEqual({
     strengthRestSeconds: { min: 10, max: 300 },
@@ -37,10 +38,11 @@ test('keeps correct stored values and drops damaged ones', () => {
     walkMinutes: null,
     hasSounds: false,
     hasAnimations: 'yes',
+    hasWeeklyTargets: true,
     unknown: 1,
   };
 
-  expect(parseChoices(stored)).toEqual({ strengthRestSeconds: 60, hasSounds: false });
+  expect(parseChoices(stored)).toEqual({ strengthRestSeconds: 60, hasSounds: false, hasWeeklyTargets: true });
 });
 
 test.each([undefined, null, 'text', 5, []])('uses no choices when %j is stored', (stored) => {

@@ -1,13 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { isStorageAvailable, readStorage, writeStorage } from './storage';
+import { isStorageAvailable, listenToOtherTabs, readStorage, writeStorage } from './storage';
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 test('returns a stored value', () => {
-  writeStorage('example', { rest: 60 });
-
+  expect(writeStorage('example', { rest: 60 })).toBe(true);
   expect(isStorageAvailable()).toBe(true);
   expect(readStorage('example')).toEqual({ rest: 60 });
 });
@@ -33,7 +32,7 @@ test('reports that the browser refuses to store and does not fail', () => {
     throw new DOMException('Denied', 'QuotaExceededError');
   });
 
-  expect(() => writeStorage('example', 1)).not.toThrow();
+  expect(writeStorage('example', 1)).toBe(false);
   expect(isStorageAvailable()).toBe(false);
 });
 
@@ -45,4 +44,16 @@ test('works when the browser refuses all access to storage', () => {
   expect(readStorage('example')).toBeUndefined();
   expect(() => writeStorage('example', 1)).not.toThrow();
   expect(isStorageAvailable()).toBe(false);
+});
+
+test.each([
+  { name: 'its own value', key: 'palaestra:example', callCount: 1 },
+  { name: 'another value', key: 'palaestra:other', callCount: 0 },
+  { name: 'the whole storage', key: null, callCount: 1 },
+])('tells about a change of $name in another tab $callCount times', ({ key, callCount }) => {
+  const listener = vi.fn();
+  listenToOtherTabs('example', listener);
+  window.dispatchEvent(new StorageEvent('storage', { key }));
+
+  expect(listener).toHaveBeenCalledTimes(callCount);
 });

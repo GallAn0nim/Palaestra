@@ -1,0 +1,79 @@
+.title {
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-field);
+  font-weight: var(--font-weight-bold);
+}
+
+.name {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-small);
+  background: var(--color-panel-sunken);
+  font-size: var(--font-size-field);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-attention);
+}
+
+.hint,
+.error {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-compact);
+}
+
+.error {
+  color: var(--color-attention);
+}
+
+.durations {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.nameError {
+  composes: error;
+  min-height: 1lh;
+}
+
+.exercises {
+  min-width: 0;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.group {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-size-body);
+}
+
+.exercise {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}

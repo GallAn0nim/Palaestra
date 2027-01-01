@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ImportProgress } from '@/backup/ImportButton';
 import { useWorkouts } from '@/history/useWorkouts';
 import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
@@ -21,17 +22,20 @@ import { useStatisticsAddress } from './useStatisticsAddress';
 import { WeekPanel } from './WeekPanel';
 
 type StatisticsPageProps = {
+  hasWeeklyTargets: boolean;
   /** Fails when the browser refuses to delete the workout. */
   onDelete: (workout: Workout) => Promise<void>;
 };
 
-export function StatisticsPage({ onDelete }: StatisticsPageProps) {
+export function StatisticsPage({ hasWeeklyTargets, onDelete }: StatisticsPageProps) {
   const { texts } = useLanguage();
   const headingRef = useScreenHeading();
   const history = useWorkouts();
   const today = useToday();
   const { view, openMonth, chooseDay } = useStatisticsAddress(today);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  // Kept here, because the import of a workout replaces the empty page.
+  const [importProgress, setImportProgress] = useState<ImportProgress>();
   const openForm = () => setIsFormOpen(true);
 
   function showSavedWorkout(day: string) {
@@ -44,6 +48,11 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
       <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
         {texts.statistics.title}
       </h1>
+      {importProgress?.state === 'imported' && (
+        <output className={styles.imported}>
+          {texts.backup.imported(importProgress.workouts, importProgress.routines)}
+        </output>
+      )}
       {history.state === 'loading' && <output className={styles.loading}>{texts.statistics.loading}</output>}
       {history.state === 'failed' && (
         <div className={styles.failure} role="alert">
@@ -51,16 +60,20 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
           <Button onClick={history.retry}>{texts.statistics.retry}</Button>
         </div>
       )}
-      {history.state === 'ready' && history.workouts.length === 0 && <EmptyHistory onAdd={openForm} />}
+      {history.state === 'ready' && history.workouts.length === 0 && (
+        <EmptyHistory importProgress={importProgress} onImportProgress={setImportProgress} onAdd={openForm} />
+      )}
       {history.state === 'ready' && history.workouts.length > 0 && (
         <div className={styles.layout}>
-          <div className={styles.week}>
-            <WeekPanel
-              progress={getWeekProgress(history.workouts, today)}
-              streaks={getStreaks(history.workouts, today)}
-              streakStart={getStreakStart(history.workouts, today)}
-            />
-          </div>
+          {hasWeeklyTargets && (
+            <div className={styles.week}>
+              <WeekPanel
+                progress={getWeekProgress(history.workouts, today)}
+                streaks={getStreaks(history.workouts, today)}
+                streakStart={getStreakStart(history.workouts, today)}
+              />
+            </div>
+          )}
           <div className={styles.month}>
             <MonthCalendar
               month={view.month}

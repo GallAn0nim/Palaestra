@@ -4,9 +4,11 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { NumberField } from './NumberField';
 
 const onChange = vi.fn();
+const onType = vi.fn();
 
 beforeEach(() => {
   onChange.mockReset();
+  onType.mockReset();
   render(
     <NumberField
       label="Rest"
@@ -16,6 +18,7 @@ beforeEach(() => {
       max={300}
       rangeMessage="Enter 10 to 300."
       onChange={onChange}
+      onType={onType}
     />,
   );
 });
@@ -68,4 +71,10 @@ test.each(['10', '300'])('accepts the limit %s', async (text) => {
   await userEvent.tab();
 
   expect(onChange).toHaveBeenCalledExactlyOnceWith(Number(text));
+});
+
+test('reports every edit, also a wrong one', async () => {
+  await type('50');
+
+  expect(onType.mock.calls).toEqual([[undefined], [undefined], [50]]);
 });

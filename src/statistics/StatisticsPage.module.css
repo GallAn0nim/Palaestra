@@ -36,9 +36,9 @@
   grid-row: 1 / span 2;
 }
 
+/* Takes the first free row: under the week, or at the top when the week is hidden. */
 .history {
   grid-column: 2;
-  grid-row: 2;
 }
 
 .noDay {
@@ -52,6 +52,12 @@
 .hint {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.imported {
+  display: block;
+  margin-bottom: var(--space-4);
+  color: var(--color-accent);
 }
 
 /* As high as the calendar that replaces it. */

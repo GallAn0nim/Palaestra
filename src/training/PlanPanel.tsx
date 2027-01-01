@@ -3,6 +3,7 @@ import { describeLength } from '@/exercises/describeLength';
 import type { Exercise } from '@/exercises/exercises';
 import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { useLanguage } from '@/i18n/useLanguage';
+import type { Routine } from '@/routines/routine';
 import { estimateTime, isExerciseStage } from '@/session/buildStages';
 import type { Stage } from '@/session/types';
 import { DurationField } from '@/settings/DurationField';
@@ -17,13 +18,23 @@ import styles from './PlanPanel.module.css';
 type PlanPanelProps = {
   selected: readonly Exercise[];
   stages: readonly Stage[];
+  chosenRoutine: Routine | undefined;
+  /** The settings of this session, with the durations of the chosen routine. */
   settings: Settings;
   onChangeSettings: (changes: SettingsChoices) => void;
   onRemove: (exercise: Exercise) => void;
   onStart: () => void;
 };
 
-export function PlanPanel({ selected, stages, settings, onChangeSettings, onRemove, onStart }: PlanPanelProps) {
+export function PlanPanel({
+  selected,
+  stages,
+  chosenRoutine,
+  settings,
+  onChangeSettings,
+  onRemove,
+  onStart,
+}: PlanPanelProps) {
   const { language, texts } = useLanguage();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { exercises } = EXERCISE_TEXTS[language];
@@ -41,6 +52,7 @@ export function PlanPanel({ selected, stages, settings, onChangeSettings, onRemo
       <h2 id="plan-title" ref={headingRef} className={styles.title} tabIndex={-1}>
         {texts.plan.title}
       </h2>
+      {chosenRoutine !== undefined && <p className={styles.routine}>{chosenRoutine.name}</p>}
       <p className={styles.totals} aria-live="polite">
         <span>{texts.exerciseCount(selected.length)}</span>
         <span>{texts.stageCount(stages.filter(isExerciseStage).length)}</span>
@@ -64,11 +76,18 @@ export function PlanPanel({ selected, stages, settings, onChangeSettings, onRemo
       )}
       <div className={styles.settings}>
         <StorageNotice />
-        <DurationField
-          name="strengthRestSeconds"
-          value={settings.strengthRestSeconds}
-          onChange={(strengthRestSeconds) => onChangeSettings({ strengthRestSeconds })}
-        />
+        {chosenRoutine?.durations === undefined ? (
+          <DurationField
+            name="strengthRestSeconds"
+            value={settings.strengthRestSeconds}
+            onChange={(strengthRestSeconds) => onChangeSettings({ strengthRestSeconds })}
+          />
+        ) : (
+          <p className={styles.rest}>
+            {texts.settings.durations.strengthRestSeconds.label}
+            <span>{texts.length.seconds(settings.strengthRestSeconds)}</span>
+          </p>
+        )}
         <Switch
           label={texts.settings.sounds}
           isOn={settings.hasSounds}

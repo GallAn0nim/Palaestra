@@ -13,6 +13,12 @@
   line-height: var(--line-height-compact);
 }
 
+.routine {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-medium);
+}
+
 .totals {
   display: flex;
   justify-content: space-between;
@@ -54,6 +60,15 @@
   padding: var(--space-3) 0;
   border: solid var(--color-line);
   border-width: 1px 0;
+}
+
+.rest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--touch-target);
+  margin: 0;
 }
 
 .note {

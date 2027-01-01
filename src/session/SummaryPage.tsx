@@ -18,7 +18,7 @@ type SummaryPageProps = {
   session: SessionState;
   /** Undefined until the history is read. */
   earlierWorkouts: readonly Workout[] | undefined;
-  /** The week of this workout; undefined until the workout is in the history. */
+  /** The week of this workout; undefined until the workout is in the history, or when the targets are hidden. */
   weekProgress: WeekProgress | undefined;
   onRecordReps: (stageIndex: number, reps: number | undefined) => void;
   saving: SavingProgress;

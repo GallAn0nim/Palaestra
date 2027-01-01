@@ -20,9 +20,10 @@ export const en: Dictionary = {
   },
   header: {
     tagline: 'Home workouts',
+    home: 'Palaestra, start page',
     openSettings: 'Settings',
     navigation: 'Pages',
-    pages: { training: 'Training', statistics: 'Statistics' },
+    pages: { training: 'Training', routines: 'Routines', statistics: 'Statistics' },
   },
   start: {
     title: 'Your workout.',
@@ -31,6 +32,38 @@ export const en: Dictionary = {
     everything: 'Everything',
     clear: 'Clear',
     openDetails: (exercise) => `Details: ${exercise}`,
+  },
+  routines: {
+    title: 'Your routines',
+    empty:
+      'A routine is a workout you repeat: a name, chosen exercises and, if you want, its own durations. Later you choose it on the start page with one tap.',
+    startHint: 'Save the workouts you repeat as routines.',
+    canBeChanged: 'You can still change the exercises for this session.',
+    changed: (name) => `${name} was changed for this session.`,
+    addFirst: 'Add the first routine',
+    add: 'Add routine',
+    edit: 'Edit',
+    editRoutine: (name) => `Edit: ${name}`,
+    deleteRoutine: (name) => `Delete: ${name}`,
+    form: {
+      newTitle: 'New routine',
+      editTitle: 'Edit routine',
+      close: 'Close without saving',
+      basics: 'Name and settings',
+      name: 'Name',
+      ownDurations: 'Own durations',
+      followsSettings: 'Without own durations, the routine follows the general settings.',
+      exercises: 'Exercises',
+      save: 'Save routine',
+      nameWrong: (maxLength) => `Enter a name of up to ${maxLength} characters.`,
+      exercisesMissing: 'Choose at least one exercise.',
+    },
+    deleteQuestion: {
+      title: 'Delete the routine?',
+      message: (name) => `The routine “${name}” will be deleted. Workouts done with it stay in the history.`,
+      keep: 'Keep',
+      confirm: 'Delete routine',
+    },
   },
   details: {
     close: 'Close details',
@@ -124,8 +157,8 @@ export const en: Dictionary = {
   },
   backup: {
     title: 'Your data',
-    location: 'The history of your workouts is kept only in this browser, on this device.',
-    howTo: 'To move or protect it, save a backup file here and import it on the other device.',
+    location: 'Your workouts and routines are kept only in this browser, on this device.',
+    howTo: 'To move or protect them, save a backup file here and import it on the other device.',
     protected: 'The browser protects this data from automatic removal.',
     notProtected: 'The browser may remove this data when space runs low, so save a backup regularly.',
     save: 'Save backup',
@@ -133,17 +166,18 @@ export const en: Dictionary = {
     import: 'Import backup',
     importing: 'Importing…',
     chooseFile: 'Backup file',
-    empty: 'There are no workouts yet, so there is nothing to back up.',
+    empty: 'There are no workouts or routines yet, so there is nothing to back up.',
     unreadable: 'The browser does not give access to the history, so a backup cannot be made now. Reload the page.',
     shareFailed: 'Sharing did not work. Save the backup to a file instead.',
-    imported: (addedCount, existingCount) => `Import finished. Added: ${addedCount}. Already there: ${existingCount}.`,
+    imported: (workouts, routines) =>
+      `Import finished. Workouts added: ${workouts.addedCount}, already there: ${workouts.existingCount}. Routines added: ${routines.addedCount}, already there: ${routines.existingCount}.`,
     refusals: {
       tooLarge: 'This file is larger than 20 MB, so it is not a Palaestra backup. Choose another file.',
       notBackup: 'This is not a Palaestra backup, or the file is incomplete. Choose another file or make a new backup.',
       newerVersion:
         'This backup was made by a newer version of Palaestra. Update the application on this device and try again.',
       damaged: 'This backup is damaged, so nothing was imported. Make a new one on the other device.',
-      storageFailed: 'The browser did not store the workouts, so nothing was imported. Free some space and try again.',
+      storageFailed: 'The browser did not store the data, so nothing was imported. Free some space and try again.',
     },
   },
   saveFailure: {
@@ -295,9 +329,10 @@ export const en: Dictionary = {
     allowedRange: (min, max, unit) => `Enter a whole number from ${min} to ${max} ${unit}.`,
     sounds: 'Sounds',
     animations: 'Animations',
+    weeklyTargets: 'Weekly targets',
     language: 'Language',
     hint: 'You end strength sets yourself. Settings and chosen exercises are kept in this browser.',
     notRemembered:
-      'The browser does not allow saving. Your settings and chosen exercises work, but will be gone after you close the page.',
+      'The browser does not allow saving. Your settings, routines and chosen exercises work, but will be gone after you close the page.',
   },
 };

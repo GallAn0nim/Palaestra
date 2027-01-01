@@ -1,11 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import { importWorkouts } from './importWorkouts';
 import { readWorkouts } from './readWorkouts';
+import { showWeeklyTargets } from './showWeeklyTargets';
 
 test.use({ locale: 'en-GB', timezoneId: 'Europe/Warsaw' });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2027-01-15T18:00:00') });
+  await showWeeklyTargets(page);
 });
 
 function getWeek(page: Page) {

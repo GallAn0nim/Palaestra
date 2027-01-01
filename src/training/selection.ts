@@ -10,10 +10,15 @@ export function getPresetExercises(preset: Preset): Exercise[] {
   return EXERCISES.filter((exercise) => preset === 'everything' || exercise.group === preset);
 }
 
-export function isPresetActive(preset: Preset, selected: readonly Exercise[]): boolean {
-  const exercises = getPresetExercises(preset);
+/** A chosen routine is marked instead of a preset, also when it has the same exercises. */
+export function getActivePreset(selected: readonly Exercise[], hasChosenRoutine: boolean): Preset | undefined {
+  return hasChosenRoutine
+    ? undefined
+    : PRESETS.find((preset) => haveSameExercises(getPresetExercises(preset), selected));
+}
 
-  return exercises.length === selected.length && exercises.every((exercise) => selected.includes(exercise));
+export function haveSameExercises(exercises: readonly Exercise[], others: readonly Exercise[]): boolean {
+  return exercises.length === others.length && exercises.every((exercise) => others.includes(exercise));
 }
 
 /** Adds the exercise or removes it, and keeps the order of the catalogue. */

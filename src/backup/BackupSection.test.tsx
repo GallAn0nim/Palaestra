@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { deleteWorkout, getAllWorkouts } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { buildRoutine } from '@/routines/fixtures/buildRoutine';
+import { saveRoutine } from '@/routines/routineStore';
 import { importBackup } from './backupFile';
 import { BackupSection } from './BackupSection';
 import versionOneBackup from './fixtures/version-1.json';
@@ -45,7 +47,7 @@ async function chooseFile(file: File) {
 test('cannot export an empty history and says why', async () => {
   openSection();
 
-  expect(await screen.findByText(/There are no workouts yet/)).toBeVisible();
+  expect(await screen.findByText(/There are no workouts or routines yet/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Save backup' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Import backup' })).toBeEnabled();
 });
@@ -63,6 +65,27 @@ test('saves the whole history to a file', async () => {
     workouts: versionOneBackup.workouts,
   });
   expect(screen.queryByRole('button', { name: 'Share backup' })).not.toBeInTheDocument();
+});
+
+test('saves routines when there are no workouts', async () => {
+  saveRoutine(buildRoutine());
+  openSection();
+  await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Save backup' })).toBeEnabled());
+  await userEvent.click(screen.getByRole('button', { name: 'Save backup' }));
+
+  const file = vi.mocked(saveFile).mock.lastCall?.[0];
+  expect(JSON.parse((await file?.text()) ?? '')).toMatchObject({ workouts: [], routines: [buildRoutine()] });
+});
+
+test('offers no backup without the workouts when the history cannot be read', async () => {
+  vi.spyOn(IDBIndex.prototype, 'getAll').mockImplementation(() => {
+    throw new DOMException('Denied', 'UnknownError');
+  });
+  saveRoutine(buildRoutine());
+  openSection();
+
+  expect(await screen.findByText(/a backup cannot be made now/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Save backup' })).toBeDisabled();
 });
 
 test('shares the file, and closing the share sheet is not an error', async () => {
@@ -93,11 +116,13 @@ test('recommends saving to a file when sharing fails', async () => {
 test('says how many workouts were added and how many were there, also for the same file again', async () => {
   openSection();
   await chooseFile(backup);
-  expect(await screen.findByText('Import finished. Added: 2. Already there: 0.')).toBeVisible();
+  expect(
+    await screen.findByText(/Workouts added: 2, already there: 0\. Routines added: 0, already there: 0\./),
+  ).toBeVisible();
   await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Save backup' })).toBeEnabled());
 
   await chooseFile(backup);
-  expect(await screen.findByText('Import finished. Added: 0. Already there: 2.')).toBeVisible();
+  expect(await screen.findByText(/Workouts added: 0, already there: 2\./)).toBeVisible();
 });
 
 test.each([
@@ -116,6 +141,7 @@ test('changes nothing but the history', async () => {
   localStorage.setItem('palaestra:settings', '{"strengthRestSeconds":60}');
   localStorage.setItem('palaestra:language', '"en"');
   localStorage.setItem('palaestra:selection', '["cat"]');
+  localStorage.setItem('palaestra:chosenRoutine', JSON.stringify(buildRoutine().id));
   localStorage.setItem('palaestra:session', '{"unfinished":true}');
   const before = { ...localStorage };
   openSection();

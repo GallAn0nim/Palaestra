@@ -22,6 +22,8 @@ window.matchMedia = (query) => Object.assign(new EventTarget(), { matches: false
 
 beforeEach(() => {
   localStorage.clear();
+  // What is kept in memory is read again, as after clearing the storage in another tab.
+  window.dispatchEvent(new StorageEvent('storage'));
 });
 
 // jsdom has no layout, so there is nothing to scroll.
