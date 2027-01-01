@@ -73,7 +73,7 @@ test('uses the own durations of the routine', () => {
 
 test('shows the changes made in the form', async () => {
   openDetails(buildRoutine());
-  await userEvent.click(getButton('Edit routine'));
+  await userEvent.click(getButton('Edit: Monday'));
   const form = within(screen.getByRole('dialog', { name: 'Edit routine' }));
   await userEvent.clear(form.getByRole('textbox', { name: 'Name' }));
   await userEvent.type(form.getByRole('textbox', { name: 'Name' }), 'Tuesday');

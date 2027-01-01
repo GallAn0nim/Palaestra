@@ -18,7 +18,6 @@
   z-index: 1;
   border-color: var(--color-accent);
   background: var(--color-panel-raised);
-  box-shadow: var(--shadow-raised);
 }
 
 /* Only the handle drags; a finger anywhere else scrolls the page. */

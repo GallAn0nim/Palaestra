@@ -80,7 +80,9 @@ export function RoutineDetails({ routine, settings, onSave, onMoveExercise }: Ro
           </div>
         ))}
       </dl>
-      <Button onClick={() => setIsFormOpen(true)}>{texts.routines.form.editTitle}</Button>
+      <Button aria-label={texts.routines.editRoutine(routine.name)} onClick={() => setIsFormOpen(true)}>
+        {texts.routines.edit}
+      </Button>
       <section aria-labelledby="routine-exercises">
         <h2 id="routine-exercises" className={styles.subtitle}>
           {texts.routines.details.exercises}
