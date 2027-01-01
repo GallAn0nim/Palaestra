@@ -11,12 +11,14 @@ export function readStorage(key: string): unknown {
   }
 }
 
-/** Does nothing when the browser refuses; `isStorageAvailable` lets the interface say so. */
-export function writeStorage(key: string, value: unknown): void {
+/** Returns false when the browser refuses; `isStorageAvailable` lets the interface say so. */
+export function writeStorage(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(KEY_PREFIX + key, JSON.stringify(value));
+
+    return true;
   } catch {
-    return;
+    return false;
   }
 }
 
@@ -39,4 +41,13 @@ export function isStorageAvailable(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Calls the listener when another tab changes the value or clears the whole storage. */
+export function listenToOtherTabs(key: string, listener: () => void): void {
+  window.addEventListener('storage', (event) => {
+    if (event.key === KEY_PREFIX + key || event.key === null) {
+      listener();
+    }
+  });
 }
