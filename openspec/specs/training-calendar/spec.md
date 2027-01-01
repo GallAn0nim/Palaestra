@@ -40,11 +40,15 @@ Marks of the groups SHALL differ in shape as well as colour, SHALL be explained 
 - **THEN** it reads the date, both groups and the number of workouts
 
 ### Requirement: Moving between months
-The person SHALL be able to go to the previous and next month and back to the current one. Months after the current one SHALL NOT be available.
+The person SHALL be able to go to the previous and next month and back to the current one. Months after the current one SHALL NOT be available. The way back to the current month SHALL be shown only while another month is shown.
 
 #### Scenario: Current month
 - **WHEN** the current month is shown
-- **THEN** going to the next month is unavailable
+- **THEN** going to the next month is unavailable and no button for returning to the current month is shown
+
+#### Scenario: Back to the current month
+- **WHEN** an earlier month is shown and the person chooses to return to the current month with the keyboard
+- **THEN** the current month is shown, the button disappears and the focus is on today in the calendar
 
 ### Requirement: Details of a day
 Choosing a day SHALL show its workouts with start time, duration, complete or partial, and for each exercise the sets or sides done, repetitions, hold times and what was skipped.
