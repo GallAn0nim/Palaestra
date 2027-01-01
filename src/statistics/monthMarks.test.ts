@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildDoneStage, buildWorkout } from './fixtures/buildWorkout';
+import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { getMonthMarks } from './monthMarks';
 
 test('joins the groups of all workouts of a day', () => {

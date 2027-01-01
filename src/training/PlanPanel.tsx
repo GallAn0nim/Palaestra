@@ -14,8 +14,6 @@ import { IconButton } from '@/shared/IconButton';
 import { Switch } from '@/shared/Switch';
 import styles from './PlanPanel.module.css';
 
-const SECONDS_PER_MINUTE = 60;
-
 type PlanPanelProps = {
   selected: readonly Exercise[];
   stages: readonly Stage[];
@@ -31,8 +29,7 @@ export function PlanPanel({ selected, stages, settings, onChangeSettings, onRemo
   const { exercises } = EXERCISE_TEXTS[language];
 
   const isEmpty = selected.length === 0;
-  const { seconds, hasOpenSets } = estimateTime(stages);
-  const minutes = Math.ceil(seconds / SECONDS_PER_MINUTE);
+  const { minutes, hasOpenSets } = estimateTime(stages);
 
   function removeAndKeepFocus(exercise: Exercise) {
     onRemove(exercise);

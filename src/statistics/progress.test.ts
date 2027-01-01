@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildDoneStage, buildPushUps, buildWorkout } from './fixtures/buildWorkout';
+import { buildDoneStage, buildPushUps, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { EXERCISES_WITH_PROGRESS, getProgress } from './progress';
 
 const [pushUps] = EXERCISES_WITH_PROGRESS;

@@ -1,6 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
+import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
+import type { Workout } from '@/history/workout';
+import * as workoutStore from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { applyDefaults } from '@/settings/settings';
 import { StartPage } from './StartPage';
@@ -15,12 +18,14 @@ function Example({ onStart }: { onStart: () => void }) {
       settings={applyDefaults({}, false)}
       onChangeSelection={changeSelection}
       onChangeSettings={() => {}}
+      settingsClosedCount={0}
       onStart={onStart}
     />
   );
 }
 
-function openStartPage(browserLanguage = 'en') {
+/** The exercises appear once the history is read. */
+async function openStartPage(browserLanguage = 'en') {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browserLanguage]);
   const onStart = vi.fn();
   render(
@@ -29,15 +34,21 @@ function openStartPage(browserLanguage = 'en') {
     </LanguageProvider>,
   );
 
+  await screen.findAllByRole('checkbox');
+
   return { onStart };
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function getPlan() {
   return within(screen.getByRole('region', { name: /Session plan|Plan sesji/ }));
 }
 
-test('shows three groups with 5, 7 and 2 exercises and their doses', () => {
-  openStartPage();
+test('shows three groups with 5, 7 and 2 exercises and their doses', async () => {
+  await openStartPage();
 
   const counts = ['Strength', 'Mobility', 'Cardio'].map(
     (name) => within(screen.getByRole('region', { name })).getAllByRole('checkbox').length,
@@ -46,8 +57,8 @@ test('shows three groups with 5, 7 and 2 exercises and their doses', () => {
   expect(screen.getByRole('checkbox', { name: 'Downward Dog' })).toHaveAccessibleDescription('45–60 s');
 });
 
-test('plans the strength exercises on the first visit', () => {
-  openStartPage();
+test('plans the strength exercises on the first visit', async () => {
+  await openStartPage();
 
   expect(getPlan().getByText('5 exercises')).toBeVisible();
   expect(getPlan().getByText('15 stages')).toBeVisible();
@@ -55,7 +66,7 @@ test('plans the strength exercises on the first visit', () => {
 });
 
 test('replaces the selection with a preset and marks it as active', async () => {
-  openStartPage();
+  await openStartPage();
   await userEvent.click(screen.getByRole('button', { name: 'Mobility' }));
 
   expect(getPlan().getByText('7 exercises')).toBeVisible();
@@ -66,7 +77,7 @@ test('replaces the selection with a preset and marks it as active', async () => 
 });
 
 test('explains what to do and cannot start when nothing is selected', async () => {
-  const { onStart } = openStartPage();
+  const { onStart } = await openStartPage();
   await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
   expect(getPlan().getByText(/Choose exercises from the list/)).toBeVisible();
@@ -76,7 +87,7 @@ test('explains what to do and cannot start when nothing is selected', async () =
 });
 
 test('removes an exercise from the plan', async () => {
-  openStartPage();
+  await openStartPage();
   await userEvent.click(screen.getByRole('button', { name: 'Remove from session: Push-ups' }));
 
   expect(screen.getByRole('checkbox', { name: 'Push-ups' })).not.toBeChecked();
@@ -84,7 +95,7 @@ test('removes an exercise from the plan', async () => {
 });
 
 test('shows the details without changing the selection and can add the exercise', async () => {
-  openStartPage();
+  await openStartPage();
   await userEvent.click(screen.getByRole('button', { name: 'Details: Couch Stretch' }));
 
   const details = within(screen.getByRole('dialog', { name: 'Couch Stretch' }));
@@ -99,7 +110,7 @@ test('shows the details without changing the selection and can add the exercise'
 });
 
 test('uses the right Polish forms for the number of exercises', async () => {
-  openStartPage('pl');
+  await openStartPage('pl');
   expect(getPlan().getByText('5 ćwiczeń')).toBeVisible();
 
   await userEvent.click(screen.getByRole('checkbox', { name: 'Pompki' }));
@@ -109,4 +120,64 @@ test('uses the right Polish forms for the number of exercises', async () => {
   await userEvent.click(screen.getByRole('checkbox', { name: 'Hollow Hold' }));
   await userEvent.click(screen.getByRole('checkbox', { name: 'Zwis na drążku' }));
   expect(getPlan().getByText('1 ćwiczenie')).toBeVisible();
+});
+
+function getStartBar() {
+  return within(screen.getByRole('button', { name: 'Start' }).parentElement ?? document.body);
+}
+
+test('shows the same time in the start bar as in the plan', async () => {
+  await openStartPage();
+  await userEvent.click(screen.getByRole('button', { name: 'Mobility' }));
+
+  expect(getPlan().getByText(/^About 9 min with/)).toBeVisible();
+  expect(getStartBar().getByText('7 exercises')).toBeInTheDocument();
+  expect(getStartBar().getByText('About 9 min')).toBeInTheDocument();
+});
+
+test('says in the start bar that the time of sets comes on top', async () => {
+  await openStartPage();
+
+  expect(getStartBar().getByText('5 exercises')).toBeInTheDocument();
+  expect(getStartBar().getByText('About 22 min + time of sets')).toBeInTheDocument();
+});
+
+test('shows no time in the start bar when nothing is selected', async () => {
+  await openStartPage();
+  await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+  expect(getStartBar().getByText('0 exercises')).toBeInTheDocument();
+  expect(getStartBar().queryByText(/min/)).not.toBeInTheDocument();
+});
+
+test('shows no progress of the week before the first workout', async () => {
+  await openStartPage();
+
+  expect(screen.queryByRole('region', { name: 'This week' })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Suggestion/)).not.toBeInTheDocument();
+});
+
+test('shows no progress of the week when the history cannot be read, and can still start', async () => {
+  vi.spyOn(workoutStore, 'getAllWorkouts').mockRejectedValue(new DOMException('Denied', 'InvalidStateError'));
+  const { onStart } = await openStartPage();
+  await userEvent.click(screen.getByRole('button', { name: 'Start workout' }));
+
+  expect(screen.queryByRole('region', { name: 'This week' })).not.toBeInTheDocument();
+  expect(onStart).toHaveBeenCalledOnce();
+});
+
+test('shows nothing but the title until the history is read, so nothing moves afterwards', async () => {
+  let finishReading = (_workouts: Workout[]) => {};
+  vi.spyOn(workoutStore, 'getAllWorkouts').mockReturnValue(
+    new Promise((resolve) => {
+      finishReading = resolve;
+    }),
+  );
+  const opening = openStartPage();
+  expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+
+  finishReading([buildWorkout('2027-01-12', [buildDoneStage('cat')])]);
+  await opening;
+  expect(screen.getByRole('region', { name: 'This week' })).toBeVisible();
 });

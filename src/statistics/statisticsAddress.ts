@@ -1,5 +1,5 @@
 import { isCalendarDate } from '@/history/parseWorkout';
-import { getFirstDay, getMonth } from './calendarDays';
+import { getFirstDay, getMonth } from '@/shared/calendarDays';
 
 export const STATISTICS_HASH = '#/statistics';
 

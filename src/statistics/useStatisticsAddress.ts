@@ -1,5 +1,5 @@
+import { getMonth } from '@/shared/calendarDays';
 import { openHash, replaceHash, useHash } from '@/shared/useHash';
-import { getMonth } from './calendarDays';
 import { formatStatisticsHash, parseStatisticsHash } from './statisticsAddress';
 
 /** Keeps the shown month and day in the address. Back moves between months, not between days. */

@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { buildPushUps } from '@/history/fixtures/buildWorkout';
 import { saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { buildPushUps } from './fixtures/buildWorkout';
 import { UndoMessage } from './UndoMessage';
 
 vi.mock('@/history/workoutStore');

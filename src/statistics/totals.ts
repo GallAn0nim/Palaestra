@@ -1,6 +1,7 @@
 import { type Exercise, EXERCISES } from '@/exercises/exercises';
+import { getRecordedValue } from '@/history/getRecordedValue';
 import type { StageResult, Workout } from '@/history/workout';
-import { getMonth } from './calendarDays';
+import { getMonth } from '@/shared/calendarDays';
 
 export type MonthTotals = { workoutCount: number; dayCount: number; seconds: number };
 
@@ -38,9 +39,7 @@ export function getExerciseTotals(workouts: readonly Workout[]): ExerciseTotals[
 }
 
 function getAmount({ measure }: Exercise, stages: readonly StageResult[]): ExerciseAmount | undefined {
-  const values = stages
-    .map(({ reps, seconds }) => (measure === 'reps' ? reps : seconds))
-    .filter((value) => value !== undefined);
+  const values = stages.map((stage) => getRecordedValue(measure, stage)).filter((value) => value !== undefined);
 
   if (values.length === 0) {
     return undefined;

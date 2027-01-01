@@ -8,6 +8,7 @@ import { Button } from '@/shared/Button';
 import { Icon } from '@/shared/Icon';
 import { IconButton } from '@/shared/IconButton';
 import { useScreenHeading } from '@/shared/useScreenHeading';
+import { getWeekProgress, type WeekProgress } from '@/week/weeklyTargets';
 import { isExerciseStage } from './buildStages';
 import { describeStage } from './describeStage';
 import { EndQuestion } from './EndQuestion';
@@ -21,6 +22,7 @@ import {
   type SessionState,
 } from './sessionReducer';
 import { SetRepPicker } from './SetRepPicker';
+import { BREAK_EXTENSION_SECONDS } from './settings';
 import { unlockSounds } from './sounds';
 import { StageQueue } from './StageQueue';
 import { SummaryPage } from './SummaryPage';
@@ -50,6 +52,15 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
   const cannotKeepScreenOn = useWakeLock(state.status === 'running');
   const [isNoticeClosed, setIsNoticeClosed] = useState(false);
   const [endQuestion, setEndQuestion] = useState<{ resumesAfterwards: boolean }>();
+
+  const stageIndex = state.finishedStages.length;
+
+  // The buttons of a break disappear with it, and would take the focus with them.
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }, [stageIndex, headingRef]);
 
   function togglePause() {
     if (isPaused && hasSounds) {
@@ -109,6 +120,7 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
       <SummaryPage
         session={state}
         earlierWorkouts={earlierWorkouts}
+        weekProgress={getWeekOfSession(history, state)}
         onRecordReps={recordReps}
         saving={saving}
         onRetrySaving={retry}
@@ -119,6 +131,7 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
 
   const { phase, title, detail, cue, clockCaption, completeLabel } = describeStage(stage, language, texts);
   const isExercise = stage.kind === 'exercise';
+  const isBreak = stage.kind === 'break';
   const { exerciseId, side } = isExercise ? stage : stage.next;
   const clockSeconds = remainingSeconds ?? Math.floor(getElapsedSeconds(state));
   const repetition = getCurrentRepetition(state);
@@ -197,14 +210,30 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
               />
             </div>
           )}
-          <div className={styles.controls}>
+          <div className={isBreak ? `${styles.controls} ${styles.breakControls}` : styles.controls}>
             <Button onClick={togglePause}>
-              <Icon name={isPaused ? 'play' : 'pause'} />
+              {!isBreak && <Icon name={isPaused ? 'play' : 'pause'} />}
               {isPaused ? texts.session.resume : texts.session.pause}
             </Button>
-            <Button variant="primary" disabled={isPaused} onClick={() => leaveStage('complete')}>
-              {completeLabel}
-            </Button>
+            {isBreak && (
+              <>
+                <Button
+                  aria-label={texts.session.extendBreak(BREAK_EXTENSION_SECONDS)}
+                  disabled={isPaused}
+                  onClick={() => send('extendBreak')}
+                >
+                  +{texts.length.seconds(BREAK_EXTENSION_SECONDS)}
+                </Button>
+                <Button aria-label={completeLabel} disabled={isPaused} onClick={() => leaveStage('complete')}>
+                  {texts.session.skip}
+                </Button>
+              </>
+            )}
+            {!isBreak && (
+              <Button variant="primary" disabled={isPaused} onClick={() => leaveStage('complete')}>
+                {completeLabel}
+              </Button>
+            )}
             {isExercise && (
               <Button variant="ghost" disabled={isPaused} onClick={() => leaveStage('skip')}>
                 {texts.session.skipStage}
@@ -231,4 +260,11 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
 /** Leaves out the workout of this session, which is in the history as soon as the summary is shown. */
 function getEarlierWorkouts(history: WorkoutHistory, sessionId: string): Workout[] {
   return history.state === 'ready' ? history.workouts.filter(({ id }) => id !== sessionId) : [];
+}
+
+/** Returns undefined until the workout of this session is in the history, so an unsaved one is never counted. */
+function getWeekOfSession(history: WorkoutHistory, { id, date }: SessionState): WeekProgress | undefined {
+  const isSaved = history.state === 'ready' && history.workouts.some((workout) => workout.id === id);
+
+  return isSaved ? getWeekProgress(history.workouts, date) : undefined;
 }

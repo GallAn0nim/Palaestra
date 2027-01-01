@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { buildDoneStage, buildPushUps, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { buildDoneStage, buildPushUps, buildWorkout } from './fixtures/buildWorkout';
 import { StatisticsPage } from './StatisticsPage';
 
 beforeEach(async () => {
@@ -87,8 +87,39 @@ test('shows the week against its targets, with a mark for the reached ones', asy
     'MobilityTarget reached5 of 3 days',
     'Cardio0 of 1 days',
   ]);
-  expect(getFigure('This week', 'Now')).toHaveTextContent('0 weeks');
+  expect(week.getByText('Still missing to start one this week: Strength – 2 days, Cardio – 1 day.')).toBeVisible();
+  expect(week.queryByText(/0 weeks/)).not.toBeInTheDocument();
+  expect(week.queryByText('Longest')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'January 15, 2027, Mobility, Cardio, 2 workouts' })).toBeVisible();
+});
+
+async function saveWeekOnTarget(days: [string, string, string]) {
+  const [first, second, third] = days;
+  await saveWorkout(buildWorkout(first, [buildDoneStage('push'), buildDoneStage('cat'), buildDoneStage('run')]));
+  await saveWorkout(buildWorkout(second, [buildDoneStage('push'), buildDoneStage('cat')]));
+  await saveWorkout(buildWorkout(third, [buildDoneStage('cat')]));
+}
+
+test('shows the current and the longest row of weeks', async () => {
+  await saveWeekOnTarget(['2027-01-04', '2027-01-05', '2027-01-06']);
+  openPage();
+  await screen.findByRole('region', { name: 'This week' });
+
+  expect(getFigure('This week', 'Now')).toHaveTextContent('1 week');
+  expect(getFigure('This week', 'Longest')).toHaveTextContent('1 week');
+  expect(screen.queryByText(/to start one/)).not.toBeInTheDocument();
+});
+
+test('names Monday when a row cannot start this week any more, and keeps the longest row', async () => {
+  vi.setSystemTime(new Date('2027-01-17T12:00:00'));
+  await saveWeekOnTarget(['2026-12-28', '2026-12-29', '2026-12-30']);
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('cat')]));
+  openPage();
+  const week = within(await screen.findByRole('region', { name: 'This week' }));
+
+  expect(week.getByText('The next chance to start one is on Monday.')).toBeVisible();
+  expect(week.queryByText('Now')).not.toBeInTheDocument();
+  expect(getFigure('This week', 'Longest')).toHaveTextContent('1 week');
 });
 
 test('puts this week before the calendar', async () => {

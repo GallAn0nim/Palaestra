@@ -25,6 +25,9 @@ for (const texts of [
     start: /^Start/,
     skipCountdown: 'Skip countdown',
     endSet: 'End set',
+    pause: 'Pause',
+    resume: 'Resume',
+    longer: '+30 s of break',
     question: /How many repetitions/,
   },
   {
@@ -34,6 +37,9 @@ for (const texts of [
     start: /^Rozpocznij/,
     skipCountdown: 'Pomiń odliczanie',
     endSet: 'Zakończ serię',
+    pause: 'Pauza',
+    resume: 'Wznów',
+    longer: '+30 s przerwy',
     question: /Ile powtórzeń/,
   },
 ]) {
@@ -58,6 +64,22 @@ for (const texts of [
         const box = await control.boundingBox();
         expect(box?.width).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
         expect(box?.height).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+      }
+
+      for (const pauseOrResume of [texts.pause, texts.resume]) {
+        const controls = [pauseOrResume, texts.longer, texts.skipCountdown].map((name) =>
+          page.getByRole('button', { name, exact: true }),
+        );
+        const boxes = await Promise.all(controls.map((control) => control.boundingBox()));
+        expect(new Set(boxes.map((box) => box?.y)).size).toBe(1);
+        expect(Math.min(...boxes.map((box) => box?.height ?? 0))).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+
+        for (const control of controls) {
+          await expect(control).toBeInViewport({ ratio: 1 });
+          expect(await control.evaluate((button) => button.scrollWidth <= button.clientWidth)).toBe(true);
+        }
+
+        await controls[0]?.click();
       }
 
       await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });

@@ -1,6 +1,6 @@
 import { countsTowardTarget, EXERCISES, type Group, GROUPS } from '@/exercises/exercises';
 import type { Workout } from '@/history/workout';
-import { addWeeks, getMonday } from './calendarDays';
+import { addWeeks, getMonday } from '@/shared/calendarDays';
 import { WEEKLY_TARGET_DAYS } from './settings';
 
 /** On how many days each group was trained in a way that counts towards its target. */
@@ -32,7 +32,17 @@ export function getStreaks(workouts: readonly Workout[], today: string): Streaks
 }
 
 export function isTargetReached(progress: WeekProgress, group: Group): boolean {
-  return progress[group] >= WEEKLY_TARGET_DAYS[group];
+  return getMissingDays(progress, group) === 0;
+}
+
+/** How many more days the group needs to reach its target. */
+export function getMissingDays(progress: WeekProgress, group: Group): number {
+  return Math.max(0, WEEKLY_TARGET_DAYS[group] - progress[group]);
+}
+
+/** A day counts once, so a group trained on it cannot get closer to its target on the same day. */
+export function isTrainedOn(workouts: readonly Workout[], group: Group, day: string): boolean {
+  return countTrainedDays(workouts.filter(({ date }) => date === day))[group] > 0;
 }
 
 /** Returns the Mondays from the oldest. */

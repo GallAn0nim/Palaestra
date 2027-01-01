@@ -5,7 +5,7 @@ test('has the default values and limits of the specification', () => {
   expect(applyDefaults({}, false)).toEqual({
     strengthRestSeconds: 90,
     transitionSeconds: 8,
-    preparationSeconds: 3,
+    preparationSeconds: 10,
     runMinutes: 25,
     walkMinutes: 5,
     hasSounds: true,
@@ -45,4 +45,8 @@ test('keeps correct stored values and drops damaged ones', () => {
 
 test.each([undefined, null, 'text', 5, []])('uses no choices when %j is stored', (stored) => {
   expect(parseChoices(stored)).toEqual({});
+});
+
+test('keeps an own preparation time when the default is different', () => {
+  expect(applyDefaults(parseChoices({ preparationSeconds: 5 }), false).preparationSeconds).toBe(5);
 });

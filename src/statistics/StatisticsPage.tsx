@@ -4,6 +4,9 @@ import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { useScreenHeading } from '@/shared/useScreenHeading';
+import { getStreakStart } from '@/week/getStreakStart';
+import { useToday } from '@/week/useToday';
+import { getStreaks, getWeekProgress } from '@/week/weeklyTargets';
 import { AddWorkoutDialog } from './AddWorkoutDialog';
 import { DayDetails } from './DayDetails';
 import { EmptyHistory } from './EmptyHistory';
@@ -15,8 +18,6 @@ import { ProgressPanel } from './ProgressPanel';
 import styles from './StatisticsPage.module.css';
 import { getExerciseTotals, getMonthTotals } from './totals';
 import { useStatisticsAddress } from './useStatisticsAddress';
-import { useToday } from './useToday';
-import { getStreaks, getWeekProgress } from './weeklyTargets';
 import { WeekPanel } from './WeekPanel';
 
 type StatisticsPageProps = {
@@ -57,6 +58,7 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
             <WeekPanel
               progress={getWeekProgress(history.workouts, today)}
               streaks={getStreaks(history.workouts, today)}
+              streakStart={getStreakStart(history.workouts, today)}
             />
           </div>
           <div className={styles.month}>

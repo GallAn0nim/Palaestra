@@ -78,3 +78,12 @@ test.each([
 
   expect(readSnapshot()).toBeUndefined();
 });
+
+test('keeps the time added to the interrupted rest', () => {
+  const resting = sessionReducer(start(['push'], { preparationSeconds: 0 }), { type: 'complete', now: START + 30_000 });
+  writeSnapshot(sessionReducer(resting, { type: 'extendBreak', now: START + 40_000 }));
+
+  const restored = readSnapshot();
+  expect(restored?.status).toBe('paused');
+  expect(restored && getCurrentStage(restored)).toMatchObject({ kind: 'break', seconds: 120 });
+});

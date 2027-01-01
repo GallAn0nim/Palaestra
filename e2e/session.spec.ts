@@ -11,6 +11,7 @@ const LANGUAGES = [
     settings: 'Settings',
     completeSet: 'End set',
     rest: 'Rest',
+    longer: '+30 s of break',
     skipStage: 'Skip stage',
     changeSides: 'Change sides',
     summary: 'Well done!',
@@ -26,6 +27,7 @@ const LANGUAGES = [
     settings: 'Ustawienia',
     completeSet: 'Zakończ serię',
     rest: 'Odpocznij',
+    longer: '+30 s przerwy',
     skipStage: 'Pomiń etap',
     changeSides: 'Zmień stronę',
     summary: 'Dobra robota!',
@@ -75,7 +77,7 @@ for (const texts of LANGUAGES) {
       await expectReadableScreen(page, texts.locale);
       await expect(page.getByRole('button', { name: texts.settings })).toBeHidden();
 
-      await page.clock.runFor('00:03');
+      await page.clock.runFor('00:10');
       await expectTitle(page, pushUps);
 
       await page.clock.runFor('00:20');
@@ -83,7 +85,10 @@ for (const texts of LANGUAGES) {
       await expectTitle(page, texts.rest);
       await expectReadableScreen(page, texts.locale);
 
+      await page.getByRole('button', { name: texts.longer }).click();
       await page.clock.runFor('01:30');
+      await expectTitle(page, texts.rest);
+      await page.clock.runFor('00:30');
       await page.getByRole('button', { name: texts.skipStage }).click();
       await page.clock.runFor('01:30');
       await page.getByRole('button', { name: texts.completeSet }).click();
@@ -112,7 +117,7 @@ test.describe('a running session', () => {
     await page.goto('#/somewhere');
     await page.getByRole('button', { name: 'Cardio' }).click();
     await page.getByRole('button', { name: /^Start/ }).click();
-    await page.clock.runFor('00:03');
+    await page.clock.runFor('00:10');
     await expect(page.getByRole('timer')).toHaveText('25:00');
   });
 

@@ -1,7 +1,7 @@
 import { isCountedInReps } from '@/exercises/exercises';
 import { formatLocalDate } from '@/shared/formatLocalDate';
 import { getPlannedSeconds, isExerciseStage } from './buildStages';
-import { LATE_COUNTDOWN_SECONDS } from './settings';
+import { BREAK_EXTENSION_SECONDS, LATE_COUNTDOWN_SECONDS } from './settings';
 import type { ExerciseStage, Stage } from './types';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -15,7 +15,7 @@ export type FinishedStage = {
 
 /** `now` is always the wall clock, `Date.now()`, so a sleeping phone does not stretch a timer. */
 export type TimedEvent = {
-  type: 'tick' | 'complete' | 'skip' | 'pause' | 'resume' | 'end';
+  type: 'tick' | 'complete' | 'skip' | 'extendBreak' | 'pause' | 'resume' | 'end';
   now: number;
 };
 
@@ -105,6 +105,8 @@ export function sessionReducer(state: SessionState, event: SessionEvent): Sessio
       return hasMovedOn ? current : finishStage(current, 'done');
     case 'skip':
       return hasMovedOn ? current : finishStage(current, 'skipped');
+    case 'extendBreak':
+      return hasMovedOn ? current : extendBreak(current);
     case 'pause':
       return current.status === 'running' ? { ...current, status: 'paused' } : current;
     case 'end':
@@ -226,6 +228,19 @@ function finishStage(state: SessionState, outcome: FinishedStage['outcome']): Se
     stageMilliseconds: 0,
     finishedMilliseconds: state.finishedMilliseconds + state.stageMilliseconds,
   };
+}
+
+/** The stage itself gets longer, so everything that reads its length follows. */
+function extendBreak(state: SessionState): SessionState {
+  const stage = getCurrentStage(state);
+
+  if (stage?.kind !== 'break') {
+    return state;
+  }
+
+  const extended = { ...stage, seconds: stage.seconds + BREAK_EXTENSION_SECONDS };
+
+  return { ...state, stages: state.stages.with(state.finishedStages.length, extended) };
 }
 
 function endEarly(state: SessionState): SessionState {

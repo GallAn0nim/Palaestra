@@ -56,6 +56,15 @@ test('resumes a rest an hour later, paused, and keeps the workout for the next d
   expect(workouts[0]?.activeSeconds).toBeLessThan(5 * 60);
 });
 
+test('resumes a longer rest with the added time', async ({ page }) => {
+  await press(page, '+30 s of break');
+  await page.reload();
+  await press(page, 'Resume workout');
+
+  await expect(page.getByRole('timer')).toHaveText('02:00');
+  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+});
+
 test('offers the session again until a choice is made, and saves what was done', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Unfinished workout' })).toBeVisible();
