@@ -1,6 +1,6 @@
 import { countsTowardTarget, EXERCISES, type Group, GROUPS } from '@/exercises/exercises';
 import type { Workout } from '@/history/workout';
-import { addWeeks, getMonday } from './calendarDays';
+import { addWeeks, getMonday } from '@/shared/calendarDays';
 import { WEEKLY_TARGET_DAYS } from './settings';
 
 /** On how many days each group was trained in a way that counts towards its target. */

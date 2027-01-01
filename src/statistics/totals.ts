@@ -1,6 +1,6 @@
 import { type Exercise, EXERCISES } from '@/exercises/exercises';
 import type { StageResult, Workout } from '@/history/workout';
-import { getMonth } from './calendarDays';
+import { getMonth } from '@/shared/calendarDays';
 
 export type MonthTotals = { workoutCount: number; dayCount: number; seconds: number };
 

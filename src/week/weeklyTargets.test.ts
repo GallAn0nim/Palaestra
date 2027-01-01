@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
+import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import type { Workout } from '@/history/workout';
-import { addDays, addWeeks } from './calendarDays';
-import { buildDoneStage, buildWorkout } from './fixtures/buildWorkout';
+import { addDays, addWeeks } from '@/shared/calendarDays';
 import { getStreaks, getWeekProgress, isTargetReached } from './weeklyTargets';
 
 const MONDAY = '2027-01-11';

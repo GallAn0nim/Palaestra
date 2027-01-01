@@ -1,10 +1,7 @@
-import { GROUPS } from '@/exercises/exercises';
-import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { useLanguage } from '@/i18n/useLanguage';
-import { GroupMark } from './GroupMark';
+import type { Streaks, WeekProgress } from '@/week/weeklyTargets';
+import { WeekTargets } from '@/week/WeekTargets';
 import { Panel } from './Panel';
-import { WEEKLY_TARGET_DAYS } from './settings';
-import { isTargetReached, type Streaks, type WeekProgress } from './weeklyTargets';
 import styles from './WeekPanel.module.css';
 
 type WeekPanelProps = {
@@ -13,21 +10,11 @@ type WeekPanelProps = {
 };
 
 export function WeekPanel({ progress, streaks }: WeekPanelProps) {
-  const { language, texts } = useLanguage();
-  const { groups } = EXERCISE_TEXTS[language];
+  const { texts } = useLanguage();
 
   return (
     <Panel title={texts.week.title}>
-      <ul className={styles.targets}>
-        {GROUPS.map((group) => (
-          <li key={group} className={styles.target}>
-            <GroupMark group={group} />
-            <span className={styles.name}>{groups[group].name}</span>
-            {isTargetReached(progress, group) && <span className={styles.reached}>{texts.week.reached}</span>}
-            <span className={styles.days}>{texts.week.days(progress[group], WEEKLY_TARGET_DAYS[group])}</span>
-          </li>
-        ))}
-      </ul>
+      <WeekTargets progress={progress} />
       <h3 className={styles.streakTitle}>{texts.week.streakTitle}</h3>
       <dl className={styles.streaks}>
         <div className={styles.streak}>

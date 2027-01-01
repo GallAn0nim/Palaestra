@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildDoneStage, buildPushUps, buildWorkout } from './fixtures/buildWorkout';
+import { buildDoneStage, buildPushUps, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { getExerciseTotals, getMonthTotals } from './totals';
 
 test('adds up the workouts, days and time of one month', () => {

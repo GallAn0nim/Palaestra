@@ -1,6 +1,6 @@
 import { formatMonthOfDay, formatNumber } from '@/i18n/formatting';
 import { useLanguage } from '@/i18n/useLanguage';
-import { getFirstDay } from './calendarDays';
+import { getFirstDay } from '@/shared/calendarDays';
 import { formatHours } from './formatHours';
 import styles from './MonthPanel.module.css';
 import { Panel } from './Panel';
