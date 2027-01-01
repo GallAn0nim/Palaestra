@@ -23,7 +23,13 @@ afterEach(() => {
 function showChoice(routines: Routine[], chosenRoutine?: Routine, selected = getRoutineExercises(monday)) {
   render(
     <LanguageProvider>
-      <RoutineChoice routines={routines} chosenRoutine={chosenRoutine} selected={selected} onChoose={onChoose} />
+      <RoutineChoice
+        routines={routines}
+        chosenRoutine={chosenRoutine}
+        selected={selected}
+        onChoose={onChoose}
+        onEndChoice={() => {}}
+      />
     </LanguageProvider>,
   );
 }

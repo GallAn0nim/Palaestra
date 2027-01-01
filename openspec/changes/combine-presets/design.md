@@ -21,6 +21,11 @@ A preset is marked when all its exercises are selected. A click on a marked pres
 While a routine is chosen, they get an empty selection. No preset is marked then, and a click starts a new selection, without a separate rule for routines in each component.
 - *Adding the group to the exercises of the routine:* rejected, the choice of the routine ends with the click, and its exercises would stay behind without their name and durations.
 
+### A routine follows the same rule as a preset
+A click on a chosen routine with all its exercises switches it off; a click on a changed one brings its exercises back first. The start page already knows whether the routine was changed.
+- *Switching a changed routine off at once:* rejected, bringing its exercises back with one click is an accepted requirement.
+- *Returning to the selection from before the routine:* rejected, it would need to be stored, and the presets do not do it either.
+
 ### The suggestion replaces the selection
 It answers what to do today, so accepting it leaves exactly that group. It is marked only when the selection equals the group.
 - *Adding the group like a preset:* rejected, on the first visit of the day yesterday's selection would stay in the session.

@@ -200,6 +200,7 @@ test('keeps the routine and its durations when an exercise is removed, and bring
   expect(getRoutines()).toEqual([monday]);
 
   await press('Monday');
+  expect(isPressed('Monday')).toBe(true);
   expect(screen.getByRole('checkbox', { name: 'Squats' })).toBeChecked();
   expect(screen.queryByText(/was changed/)).not.toBeInTheDocument();
 });
@@ -227,6 +228,19 @@ test.each(['Strength', 'Clear'])('%s ends the choice of a routine and brings bac
   await press(name);
 
   expect(isPressed('Monday')).toBe(false);
+  expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
+});
+
+test('a second click switches the chosen routine off and leaves nothing selected', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press('Monday');
+
+  expect(isPressed('Monday')).toBe(false);
+  expect((await getPlan()).getByText(/Choose exercises from the list/)).toBeVisible();
+
+  await press('Strength');
   expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
 });
 

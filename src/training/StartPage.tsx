@@ -90,6 +90,7 @@ export function StartPage({
             chosenRoutine={chosenRoutine}
             selected={selected}
             onChoose={onChooseRoutine}
+            onEndChoice={() => onChooseExercises([])}
           />
           <PresetBar
             selected={selectedWithoutRoutine}
