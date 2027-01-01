@@ -29,7 +29,11 @@ flowchart LR
   figures --> session
   session -->|finished workout| history[history: IndexedDB]
   session -->|snapshot after each stage| recovery[recovery: localStorage]
-  history --> statistics[statistics: calendar, targets, progress]
+  history --> statistics[statistics: calendar, streaks, progress]
+  history --> week[week: targets, suggestion]
+  week --> training
+  week --> session
+  week --> statistics
   history <--> backup[backup: export, import]
   settings[settings] --> session
 ```
@@ -45,7 +49,8 @@ flowchart LR
 | `figures/` | Body model, poses, projection to SVG, animation |
 | `history/` | Workout types, IndexedDB access, saving, recovery, reps |
 | `backup/` | Backup file format, validation, export, import |
-| `statistics/` | Statistics page and all calculations on the history |
+| `week/` | Weekly targets, the progress of a week, streaks, the suggested group, today's date |
+| `statistics/` | Statistics page and the other calculations on the history |
 | `offline/` | Service worker registration, update notice, install hints |
 | `shared/` | Only what two or more features use: storage helper, dialog, buttons, icons, tokens |
 
@@ -92,6 +97,9 @@ type StageResult = {
 - **Dialogs:** every dialog uses `shared/Dialog.tsx`. Its title and buttons stay in place and only the content scrolls; on screens lower than 400 px the whole dialog scrolls. The content can take the focus, because Safari scrolls with the keyboard only what has the focus.
 - **Lengths of time:** `formatClock` writes running time, `formatDuration` finished lengths with units, and `formatHours` the totals of a month in full minutes.
 - **Branches:** pull requests go to `develop`; publishing happens from `master`.
+- **Start page:** nothing is drawn below the title until the history is read or fails, so the week does not push the presets down under the finger.
+- **Longer breaks:** adding time replaces the current break in the stages of the session with a longer one, so the clock, late countdowns, signals and the kept progress follow without a special case.
+- **Comparison on the summary:** the same sets are compared with the latest workout that started earlier, and a record is a best set better than in all earlier workouts.
 
 ## Illustrations
 One 3D body with fixed bone lengths is posed per exercise by targets for pelvis, trunk, hands and feet. Inverse kinematics finds the elbows and knees. Every view is a projection of that same pose, so views cannot contradict each other and planted hands and feet do not slide. The result is drawn as layered SVG: shaped limbs, clothing, soft light, depth, highlighted muscles.
@@ -104,7 +112,7 @@ One 3D body with fixed bone lengths is posed per exercise by targets for pelvis,
 ## Statistics
 Everything is calculated from the whole history each time the page is drawn. Nothing calculated is stored, so it cannot disagree with the history after an import or a deletion.
 
-- **Days:** a day is a text such as `2027-01-12` and is compared as text. Weeks and months are calculated in UTC in `calendarDays.ts`, so a clock change cannot skip or repeat a day. Only "today" comes from the time zone of the device.
+- **Days:** a day is a text such as `2027-01-12` and is compared as text. Weeks and months are calculated in UTC in `shared/calendarDays.ts`, so a clock change cannot skip or repeat a day. Only "today" comes from the time zone of the device, and an open page checks it every minute.
 - **Address:** choosing a day in the shown month replaces the address entry, and changing the month adds one. An impossible or future view leads to the current month.
 - **Undo:** a workout is deleted at once and kept in memory by `App`, so undoing also works on the training page. Starting a session or closing the application ends the offer.
 - **Workouts added by hand:** repetitions are typed into small optional fields, because the rep picker of the session is too large for several sets at once. A stage gets a time only when a run or a walk was added alone.
