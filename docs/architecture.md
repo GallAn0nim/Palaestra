@@ -111,6 +111,7 @@ type Routine = {
 - **Lengths of time:** `formatClock` writes running time, `formatDuration` finished lengths with units, and `formatHours` the totals of a month in full minutes.
 - **Branches:** pull requests go to `develop`; publishing happens from `master`.
 - **Start page:** nothing is drawn below the title until the history is read or fails, so the week does not push the presets down under the finger.
+- **Presets:** which presets are active is calculated from the selected exercises and never stored. While a routine is chosen, no preset is active, and choosing one starts a new selection.
 - **Choosing a routine:** the id of the chosen routine is stored next to the selection. Exercises changed on the start page count for the next session only; starting it brings back those of the routine. `getSessionSettings` puts the own durations of the routine in the place of the general ones.
 - **Routines in two tabs:** every change writes the whole list, and the other tabs follow it through the `storage` event. When the browser refuses to store the list, it works until the page is closed and the page says so.
 - **Routines in a backup:** the list is an optional part of format version 1, so older files stay usable. An import adds only missing routines. It writes them before the workouts and removes them again when the workouts cannot be saved.
