@@ -16,7 +16,7 @@ Palaestra guides one person through short home workouts (strength, mobility, car
 
 ## Non-goals
 - **Accounts and automatic sync:** they need a server; a backup file moves the history instead.
-- **Editing exercises or building plans:** the draft's fixed set is enough for the MVP.
+- **Editing exercises:** the draft's fixed set is enough. Own routines, built from this set, were added after the MVP.
 - **Heart rate, GPS, calories, wearables:** outside the purpose, and unreliable from a web page.
 - **Reminders and push notifications:** they need a server.
 - **Social features and sharing results:** a personal tool.
