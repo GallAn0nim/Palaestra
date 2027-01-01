@@ -1,8 +1,15 @@
 /** A row of the list where it stands before dragging, in the coordinates of the page. */
 export type RowBox = { top: number; height: number };
 
+export type DraggedRow = {
+  rows: readonly RowBox[];
+  /** The place of the dragged row before dragging, counted from 0. */
+  start: number;
+  distance: number;
+};
+
 /** Keeps the dragged row inside the list. */
-export function limitDistance(rows: readonly RowBox[], start: number, distance: number): number {
+export function limitDistance({ rows, start, distance }: DraggedRow): number {
   const dragged = rows[start];
   const first = rows[0];
   const last = rows.at(-1);
@@ -18,7 +25,7 @@ export function limitDistance(rows: readonly RowBox[], start: number, distance: 
 }
 
 /** The place, counted from 0, of a row that was moved by the distance. It passes another row at the middle of it. */
-export function findPlace(rows: readonly RowBox[], start: number, distance: number): number {
+export function findPlace({ rows, start, distance }: DraggedRow): number {
   const dragged = rows[start];
 
   if (dragged === undefined) {
@@ -37,7 +44,9 @@ export function findPlace(rows: readonly RowBox[], start: number, distance: numb
 }
 
 /** How far another row moves to make room for the dragged one. */
-export function findShift(rows: readonly RowBox[], start: number, place: number, index: number): number {
+export function findShift(draggedRow: DraggedRow, index: number): number {
+  const { rows, start } = draggedRow;
+  const place = findPlace(draggedRow);
   const dragged = rows[start];
   const [first, second] = rows;
 

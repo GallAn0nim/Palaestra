@@ -3,7 +3,7 @@ import type { ExerciseId } from '@/exercises/exercises';
 import { orderExercises } from './orderExercises';
 
 function order(ids: ExerciseId[], routineIds?: ExerciseId[]) {
-  return orderExercises(ids, routineIds).map(({ id }) => id);
+  return orderExercises({ ids, routineIds }).map(({ id }) => id);
 }
 
 test('follows the catalogue without a routine', () => {

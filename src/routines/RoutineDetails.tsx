@@ -37,21 +37,23 @@ export function RoutineDetails({ routine, settings, onSave, onMoveExercise }: Ro
   const listRef = useRef<HTMLOListElement>(null);
   const { draggedIndex, getShift, getHandleEvents } = useExerciseDrag(listRef, routine.exerciseIds, moveAndAnnounce);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
+  const [movedId, setMovedId] = useState<ExerciseId>();
 
   const exerciseTexts = EXERCISE_TEXTS[language].exercises;
   const exercises = getRoutineExercises(routine);
   const sessionSettings = getSessionSettings(settings, routine);
   const stages = buildStages(exercises, sessionSettings);
   const { minutes, hasOpenSets } = estimateTime(stages);
+  const moved = exercises.find(({ id }) => id === movedId);
 
   function moveAndAnnounce(id: ExerciseId, place: number) {
     onMoveExercise(id, place);
-    setAnnouncement(texts.routines.details.moved(exerciseTexts[id].name, place + 1, exercises.length));
+    setMovedId(id);
   }
 
   function saveAndClose(changed: Routine) {
     onSave(changed);
+    setMovedId(undefined);
     setIsFormOpen(false);
   }
 
@@ -103,7 +105,8 @@ export function RoutineDetails({ routine, settings, onSave, onMoveExercise }: Ro
           ))}
         </ol>
         <p className={styles.announcement} aria-live="polite">
-          {announcement}
+          {moved !== undefined &&
+            texts.routines.details.moved(exerciseTexts[moved.id].name, exercises.indexOf(moved) + 1, exercises.length)}
         </p>
       </section>
       {isFormOpen && (

@@ -1,6 +1,6 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import type { ExerciseId } from '@/exercises/exercises';
-import { findPlace, findShift, limitDistance, type RowBox } from './dragPosition';
+import { type DraggedRow, findPlace, findShift, limitDistance, type RowBox } from './dragPosition';
 
 /** Within this distance from the upper or lower edge of the window, the page scrolls. */
 const SCROLL_ZONE_PIXELS = 72;
@@ -9,13 +9,10 @@ const SCROLL_START_PIXELS = 8;
 const SCROLL_PIXELS_PER_SECOND = 480;
 const MILLISECONDS_PER_SECOND = 1000;
 
-type Drag = {
+type Drag = DraggedRow & {
   exerciseIds: readonly ExerciseId[];
-  start: number;
-  rows: readonly RowBox[];
   /** In the coordinates of the page, so that scrolling counts as dragging. */
   startY: number;
-  distance: number;
 };
 
 /**
@@ -39,7 +36,7 @@ export function useExerciseDrag(
     }
 
     function followScrolling() {
-      setStarted((current) => current && { ...current, distance: getDistance(current, pointerYRef.current) });
+      setStarted((current) => current && followTo(current, pointerYRef.current));
     }
 
     function cancelWithEscape(event: KeyboardEvent) {
@@ -64,6 +61,8 @@ export function useExerciseDrag(
       return;
     }
 
+    // Safari would select the text of the rows that the mouse passes.
+    event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     pointerYRef.current = event.clientY;
     setStarted({
@@ -78,7 +77,7 @@ export function useExerciseDrag(
   function followPointer(event: PointerEvent<HTMLElement>) {
     if (drag !== undefined && event.isPrimary) {
       pointerYRef.current = event.clientY;
-      setStarted({ ...drag, distance: getDistance(drag, event.clientY) });
+      setStarted(followTo(drag, event.clientY));
     }
   }
 
@@ -87,7 +86,7 @@ export function useExerciseDrag(
       return;
     }
 
-    const place = findPlace(drag.rows, drag.start, getDistance(drag, event.clientY));
+    const place = findPlace(followTo(drag, event.clientY));
     const id = exerciseIds[drag.start];
     setStarted(undefined);
 
@@ -104,9 +103,7 @@ export function useExerciseDrag(
         return undefined;
       }
 
-      return index === drag.start
-        ? drag.distance
-        : findShift(drag.rows, drag.start, findPlace(drag.rows, drag.start, drag.distance), index);
+      return index === drag.start ? drag.distance : findShift(drag, index);
     },
     getHandleEvents: (index: number) => ({
       onPointerDown: (event: PointerEvent<HTMLElement>) => startDragging(event, index),
@@ -117,8 +114,8 @@ export function useExerciseDrag(
   };
 }
 
-function getDistance({ rows, start, startY }: Drag, pointerY: number): number {
-  return limitDistance(rows, start, pointerY + window.scrollY - startY);
+function followTo(drag: Drag, pointerY: number): Drag {
+  return { ...drag, distance: limitDistance({ ...drag, distance: pointerY + window.scrollY - drag.startY }) };
 }
 
 function measureRow(row: Element): RowBox {

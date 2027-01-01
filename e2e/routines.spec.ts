@@ -246,6 +246,16 @@ test('Escape and dropping in the same place leave the order', async ({ page }) =
   await expect(page.getByText(/place \d of 3/)).toHaveCount(0);
 });
 
+test('dragging with a mouse that leaves the handle selects no text', async ({ page }) => {
+  await openDetails(page, ['push', 'row', 'squat']);
+  await startDragging(page, 'Push-ups', 100);
+  const handle = await getRows(page).first().boundingBox();
+  await page.mouse.move((handle?.x ?? 0) + 180, (handle?.y ?? 0) + 100, { steps: 5 });
+
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
+  await page.mouse.up();
+});
+
 test('a change in another tab ends the dragging', async ({ page, context }) => {
   await openDetails(page, ['push', 'row', 'squat']);
   const otherTab = await context.newPage();

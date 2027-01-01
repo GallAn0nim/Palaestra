@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EXERCISES } from '@/exercises/exercises';
 import type { Workout } from '@/history/workout';
 import { useLanguage } from '@/i18n/useLanguage';
 import { describeStage } from './describeStage';
@@ -12,10 +13,11 @@ type RecordedRepsProps = {
   onRecord: (stageIndex: number, reps: number | undefined) => void;
 };
 
-/** Lists the counted sets of a finished session. One of them at a time can be answered or corrected. */
+/** Lists the counted sets of a finished session, in the order of the catalogue like the comparison next to it. One of them at a time can be answered or corrected. */
 export function RecordedReps({ session, earlierWorkouts, onRecord }: RecordedRepsProps) {
   const { language, texts } = useLanguage();
   const countedSets = getCountedSets(session);
+  const listedSets = EXERCISES.flatMap(({ id }) => countedSets.filter(({ stage }) => stage.exerciseId === id));
   const [openStageIndex, setOpenStageIndex] = useState(() => findUnaskedSet(session));
 
   if (countedSets.length === 0) {
@@ -28,7 +30,7 @@ export function RecordedReps({ session, earlierWorkouts, onRecord }: RecordedRep
         {texts.reps.summaryTitle}
       </h2>
       <ul className={styles.sets}>
-        {countedSets.map((countedSet) => {
+        {listedSets.map((countedSet) => {
           const { stageIndex, stage, reps } = countedSet;
           const { title, detail } = describeStage(stage, language, texts);
           const isOpen = stageIndex === openStageIndex;

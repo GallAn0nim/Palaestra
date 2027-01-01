@@ -14,7 +14,7 @@ test.each([
   { start: 2, distance: -500, expected: -140 },
   { start: 1, distance: 20, expected: 20 },
 ])('moves row $start by $expected when dragged by $distance', ({ start, distance, expected }) => {
-  expect(limitDistance(rows, start, distance)).toBe(expected);
+  expect(limitDistance({ rows, start, distance })).toBe(expected);
 });
 
 test.each([
@@ -28,10 +28,10 @@ test.each([
   { start: 1, distance: -36, place: 0 },
   { start: 1, distance: 36, place: 2 },
 ])('row $start dragged by $distance lands in place $place', ({ start, distance, place }) => {
-  expect(findPlace(rows, start, distance)).toBe(place);
+  expect(findPlace({ rows, start, distance })).toBe(place);
 });
 
 test('the passed rows make room for the dragged one', () => {
-  expect([1, 2].map((index) => findShift(rows, 0, 1, index))).toEqual([-60, 0]);
-  expect([0, 1].map((index) => findShift(rows, 2, 0, index))).toEqual([60, 60]);
+  expect([1, 2].map((index) => findShift({ rows, start: 0, distance: 60 }, index))).toEqual([-60, 0]);
+  expect([0, 1].map((index) => findShift({ rows, start: 2, distance: -140 }, index))).toEqual([60, 60]);
 });

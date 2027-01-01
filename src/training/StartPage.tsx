@@ -55,10 +55,10 @@ export function StartPage({
   const showsWeek = settings.hasWeeklyTargets && history.state === 'ready' && history.workouts.length > 0;
   // A chosen routine is marked instead of a preset, and a preset chosen then starts a new selection.
   const selectedWithoutRoutine = chosenRoutine === undefined ? selected : [];
-  const ordered = orderExercises(
-    selected.map(({ id }) => id),
-    chosenRoutine?.exerciseIds,
-  );
+  const ordered = orderExercises({
+    ids: selected.map(({ id }) => id),
+    routineIds: chosenRoutine?.exerciseIds,
+  });
   const sessionSettings = getSessionSettings(settings, chosenRoutine);
   const stages = buildStages(ordered, sessionSettings);
 

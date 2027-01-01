@@ -15,5 +15,5 @@ export type Routine = {
 };
 
 export function getRoutineExercises({ exerciseIds }: Routine): Exercise[] {
-  return orderExercises(exerciseIds, exerciseIds);
+  return orderExercises({ ids: exerciseIds, routineIds: exerciseIds });
 }

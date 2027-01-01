@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -91,6 +91,24 @@ test('moves an exercise, saves the order at once and says the new place', async 
   expect(getRows().map((row) => row?.slice(0, 4))).toEqual(['1Pus', '2Squ', '3Doo']);
   expect(screen.getByText('Squats: place 2 of 3.')).toBeVisible();
   expect(getButton('Move up: Squats')).toHaveFocus();
+});
+
+test('forgets the announced place when the routine is changed in the form', async () => {
+  openDetails(buildRoutine({ exerciseIds: ['push', 'row', 'squat'] }));
+  await userEvent.click(getButton('Move down: Push-ups'));
+  await userEvent.click(getButton('Edit: Monday'));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Push-ups' }));
+  await userEvent.click(getButton('Save routine'));
+
+  expect(screen.queryByText(/place \d/)).not.toBeInTheDocument();
+});
+
+test('follows a moved exercise that another tab moves again', async () => {
+  openDetails(buildRoutine({ exerciseIds: ['push', 'row', 'squat'] }));
+  await userEvent.click(getButton('Move down: Push-ups'));
+  act(() => saveRoutine(buildRoutine({ exerciseIds: ['row', 'squat', 'push'] })));
+
+  expect(screen.getByText('Push-ups: place 3 of 3.')).toBeVisible();
 });
 
 test('keeps the focus on the moved exercise at both ends of the list', async () => {

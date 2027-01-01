@@ -60,7 +60,7 @@ export function RoutineDialog({ routine, generalDurations, onSave, onClose }: Ro
     const entered = parseRoutine({
       ...entry,
       id: routine?.id ?? crypto.randomUUID(),
-      exerciseIds: orderExercises(exerciseIds, routine?.exerciseIds).map(({ id }) => id),
+      exerciseIds: orderExercises({ ids: exerciseIds, routineIds: routine?.exerciseIds }).map(({ id }) => id),
     });
 
     if (entered === undefined) {
