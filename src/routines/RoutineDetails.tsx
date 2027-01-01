@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { describeLength } from '@/exercises/describeLength';
 import type { ExerciseId } from '@/exercises/exercises';
 import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
@@ -16,6 +16,7 @@ import styles from './RoutineDetails.module.css';
 import { RoutineDialog } from './RoutineDialog';
 import { ROUTINES_HASH } from './routinesAddress';
 import { areRoutinesStored, subscribeToRoutines } from './routineStore';
+import { useExerciseDrag } from './useExerciseDrag';
 
 const BREAK_NAMES: readonly DurationName[] = ['strengthRestSeconds', 'transitionSeconds', 'preparationSeconds'];
 
@@ -33,6 +34,8 @@ export function RoutineDetails({ routine, settings, onSave, onMoveExercise }: Ro
   const { language, texts } = useLanguage();
   const headingRef = useScreenHeading();
   const areStored = useSyncExternalStore(subscribeToRoutines, areRoutinesStored);
+  const listRef = useRef<HTMLOListElement>(null);
+  const { draggedIndex, getShift, getHandleEvents } = useExerciseDrag(listRef, routine.exerciseIds, moveAndAnnounce);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
@@ -82,7 +85,7 @@ export function RoutineDetails({ routine, settings, onSave, onMoveExercise }: Ro
         <h2 id="routine-exercises" className={styles.subtitle}>
           {texts.routines.details.exercises}
         </h2>
-        <ol className={styles.exercises}>
+        <ol ref={listRef} className={styles.exercises}>
           {exercises.map((exercise, place) => (
             <ExerciseRow
               key={exercise.id}
@@ -90,6 +93,9 @@ export function RoutineDetails({ routine, settings, onSave, onMoveExercise }: Ro
               length={describeLength(exercise, sessionSettings, texts)}
               place={place}
               exerciseCount={exercises.length}
+              isDragged={place === draggedIndex}
+              shift={getShift(place)}
+              handleEvents={getHandleEvents(place)}
               onMove={(newPlace) => moveAndAnnounce(exercise.id, newPlace)}
             />
           ))}

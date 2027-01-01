@@ -13,6 +13,7 @@ const ICON_SHAPES = {
     </>
   ),
   down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  drag: <path d="M5 9h14M5 15h14" />,
   forward: <path d="m9 6 6 6-6 6" />,
   logo: <path d="M4 9l8-5 8 5zM6 12v6M12 12v6M18 12v6M4 21h16" />,
   pause: <path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor" stroke="none" />,

@@ -8,6 +8,37 @@
   background: var(--color-panel);
 }
 
+/* Only while a row is dragged, so that after dropping the others do not glide from their old places. */
+.makesRoom {
+  transition: transform var(--duration-short);
+}
+
+.isDragged {
+  position: relative;
+  z-index: 1;
+  border-color: var(--color-accent);
+  background: var(--color-panel-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Only the handle drags; a finger anywhere else scrolls the page. */
+.handle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.isDragged .handle {
+  cursor: grabbing;
+}
+
 .place {
   min-width: var(--space-6);
   color: var(--color-text-muted);
