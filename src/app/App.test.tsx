@@ -188,6 +188,47 @@ test('starts a session with exactly the exercises and the durations of the chose
   expect(screen.getByRole('timer')).toHaveTextContent('00:15');
 });
 
+async function getPlannedExercises() {
+  return (await getPlan()).getAllByRole('button', { name: /^Remove/ }).map(({ title }) => title.split(': ')[1]);
+}
+
+test('plans and trains in the order of the routine, with added exercises at the end', async () => {
+  saveRoutine(buildRoutine({ exerciseIds: ['squat', 'row'] }));
+  openApp();
+  await press('Monday');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Push-ups' }));
+  expect(await getPlannedExercises()).toEqual(['Squats', 'Door Frame Rows', 'Push-ups']);
+
+  await press('Start workout');
+  const queue = within(screen.getByRole('region', { name: 'Remaining exercises' }));
+  expect(queue.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    'Squats3 sets',
+    'Door Frame Rows3 sets',
+    'Push-ups3 sets',
+  ]);
+  expect(getRoutines()).toEqual([buildRoutine({ exerciseIds: ['squat', 'row'] })]);
+});
+
+test('an exercise removed and added again keeps its place in the routine', async () => {
+  saveRoutine(buildRoutine({ exerciseIds: ['squat', 'row'] }));
+  openApp();
+  await press('Monday');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Squats' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Squats' }));
+
+  expect(await getPlannedExercises()).toEqual(['Squats', 'Door Frame Rows']);
+  expect(screen.queryByText(/was changed/)).not.toBeInTheDocument();
+});
+
+test('plans in the order of the catalogue without a routine', async () => {
+  openApp();
+  await press('Clear');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Squats' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Push-ups' }));
+
+  expect(await getPlannedExercises()).toEqual(['Push-ups', 'Squats']);
+});
+
 test('keeps the routine and its durations when an exercise is removed, and brings all back on request', async () => {
   saveRoutine(monday);
   openApp();

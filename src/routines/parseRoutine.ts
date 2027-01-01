@@ -1,10 +1,10 @@
-import { EXERCISES } from '@/exercises/exercises';
+import { isExerciseId } from '@/exercises/exercises';
 import { isUuid } from '@/history/parseWorkout';
 import { DURATION_NAMES, type Durations, parseDurations } from '@/settings/settings';
 import { isRecord } from '@/shared/isRecord';
 import { type Routine, ROUTINE_NAME_MAX_LENGTH } from './routine';
 
-/** Checks a routine from the storage or a file. Drops unknown exercises; returns undefined when the rest is wrong. */
+/** Checks a routine from the storage or a file. Drops unknown and repeated exercises; returns undefined when the rest is wrong. */
 export function parseRoutine(value: unknown): Routine | undefined {
   if (!isRecord(value) || !Array.isArray(value.exerciseIds)) {
     return undefined;
@@ -13,7 +13,7 @@ export function parseRoutine(value: unknown): Routine | undefined {
   const { id, durations } = value;
   const name = parseRoutineName(value.name);
   const storedIds: unknown[] = value.exerciseIds;
-  const exerciseIds = EXERCISES.map((exercise) => exercise.id).filter((exerciseId) => storedIds.includes(exerciseId));
+  const exerciseIds = [...new Set(storedIds.filter(isExerciseId))];
 
   if (!isUuid(id) || name === undefined || exerciseIds.length === 0) {
     return undefined;
