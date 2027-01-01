@@ -7,17 +7,17 @@ import { suggestGroup } from '@/week/suggestGroup';
 import { useToday } from '@/week/useToday';
 import { getWeekProgress } from '@/week/weeklyTargets';
 import { WeekTargets } from '@/week/WeekTargets';
-import { getPresetExercises, isPresetActive } from './selection';
+import { getPresetExercises, type Preset } from './selection';
 import styles from './WeekGuide.module.css';
 
 type WeekGuideProps = {
   workouts: readonly Workout[];
-  selected: readonly Exercise[];
-  onChangeSelection: (exercises: Exercise[]) => void;
+  activePreset: Preset | undefined;
+  onChooseExercises: (exercises: Exercise[]) => void;
 };
 
 /** Shows how the week is going and what is worth doing today. */
-export function WeekGuide({ workouts, selected, onChangeSelection }: WeekGuideProps) {
+export function WeekGuide({ workouts, activePreset, onChooseExercises }: WeekGuideProps) {
   const { language, texts } = useLanguage();
   const today = useToday();
   const suggestion = suggestGroup(workouts, today);
@@ -32,8 +32,8 @@ export function WeekGuide({ workouts, selected, onChangeSelection }: WeekGuidePr
         <button
           type="button"
           className={styles.suggestion}
-          aria-pressed={isPresetActive(suggestion.group, selected)}
-          onClick={() => onChangeSelection(getPresetExercises(suggestion.group))}
+          aria-pressed={suggestion.group === activePreset}
+          onClick={() => onChooseExercises(getPresetExercises(suggestion.group))}
         >
           {texts.week.suggestion(EXERCISE_TEXTS[language].groups[suggestion.group].name)}
           <span className={styles.check}>

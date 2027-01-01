@@ -1,9 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import versionOneBackup from '@/backup/fixtures/version-1.json';
 import { buildDoneStage, buildPushUps, buildWorkout } from '@/history/fixtures/buildWorkout';
 import { deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { buildRoutine } from '@/routines/fixtures/buildRoutine';
 import { StatisticsPage } from './StatisticsPage';
 
 beforeEach(async () => {
@@ -21,10 +23,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function openPage() {
+function openPage({ hasWeeklyTargets = true } = {}) {
   render(
     <LanguageProvider>
-      <StatisticsPage onDelete={({ id }) => deleteWorkout(id)} />
+      <StatisticsPage hasWeeklyTargets={hasWeeklyTargets} onDelete={({ id }) => deleteWorkout(id)} />
     </LanguageProvider>,
   );
 }
@@ -52,6 +54,17 @@ test('explains a refused file on the empty page', async () => {
   await userEvent.upload(await screen.findByLabelText('Backup file'), new File(['{}'], 'file.json'));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('This is not a Palaestra backup');
+});
+
+test.each([
+  { name: 'only routines', workouts: [], message: /Workouts added: 0, .* Routines added: 1, / },
+  { name: 'workouts too', workouts: versionOneBackup.workouts, message: /Workouts added: 2, .* Routines added: 1, / },
+])('says what was added from a file with $name', async ({ workouts, message }) => {
+  openPage();
+  const content = JSON.stringify({ ...versionOneBackup, workouts, routines: [buildRoutine()] });
+  await userEvent.upload(await screen.findByLabelText('Backup file'), new File([content], 'file.json'));
+
+  expect(await screen.findByText(message)).toBeVisible();
 });
 
 test('does not show an unreadable history as an empty one, and reads it again on request', async () => {
@@ -128,6 +141,17 @@ test('puts this week before the calendar', async () => {
   const week = await screen.findByRole('region', { name: 'This week' });
 
   expect(week.compareDocumentPosition(screen.getByRole('grid'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test('shows everything but the week when the weekly targets are switched off', async () => {
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push', { reps: 12 })]));
+  openPage({ hasWeeklyTargets: false });
+
+  expect(await screen.findByRole('grid', { name: 'January 2027' })).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Totals: January 2027' })).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Progress' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'This week' })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Weeks in a row/)).not.toBeInTheDocument();
 });
 
 test('shows the totals of the month in the calendar', async () => {

@@ -45,6 +45,7 @@ function openSession(ids: ExerciseId[], { preparationSeconds = 0, hasSounds = tr
         )}
         hasSounds={hasSounds}
         hasAnimations={hasAnimations}
+        hasWeeklyTargets
         onChangeSounds={onChangeSounds}
         onClose={onClose}
       />

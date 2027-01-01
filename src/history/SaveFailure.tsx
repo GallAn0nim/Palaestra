@@ -18,7 +18,7 @@ export function SaveFailure({ workout, onRetry }: SaveFailureProps) {
       <p className={styles.message}>{texts.saveFailure.message}</p>
       <div className={styles.actions}>
         <Button onClick={onRetry}>{texts.saveFailure.retry}</Button>
-        <Button onClick={() => saveFile(createBackupFile([workout], new Date()))}>
+        <Button onClick={() => saveFile(createBackupFile([workout], [], new Date()))}>
           {texts.saveFailure.saveToFile}
         </Button>
       </div>

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { importWorkouts } from './importWorkouts';
+import { showWeeklyTargets } from './showWeeklyTargets';
 
 const MIN_TOUCH_TARGET = 44;
 
@@ -7,6 +8,7 @@ test.use({ locale: 'en-GB' });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2027-01-15T18:00:00') });
+  await showWeeklyTargets(page);
 });
 
 async function importWeek(page: Page) {

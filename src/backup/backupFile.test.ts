@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Workout } from '@/history/workout';
 import { addMissingWorkouts, deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
+import { buildRoutine, OWN_DURATIONS } from '@/routines/fixtures/buildRoutine';
+import { deleteRoutines, getRoutines, saveRoutine } from '@/routines/routineStore';
 import { createBackupFile, importBackup } from './backupFile';
 import versionOneBackup from './fixtures/version-1.json';
 import { MAX_BACKUP_BYTES } from './settings';
@@ -14,6 +16,9 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+const monday = buildRoutine({ durations: OWN_DURATIONS });
+const friday = buildRoutine({ id: '6c1d7a4f-3a1f-4a68-8e1d-2b3c4d5e6f70', name: 'Friday', exerciseIds: ['run'] });
 
 function createWorkouts(count: number): Workout[] {
   return Array.from({ length: count }, (_, index) => ({
@@ -32,7 +37,7 @@ function createFile(content: unknown) {
 }
 
 test('is named after the day on which it is made', () => {
-  expect(createBackupFile([], new Date(2027, 0, 15, 23, 59)).name).toBe('palaestra-2027-01-15.json');
+  expect(createBackupFile([], [], new Date(2027, 0, 15, 23, 59)).name).toBe('palaestra-2027-01-15.json');
 });
 
 test('adds missing workouts and leaves the existing ones unchanged', async () => {
@@ -43,18 +48,58 @@ test('adds missing workouts and leaves the existing ones unchanged', async () =>
   }
 
   await addMissingWorkouts([a, b]);
-  const file = createBackupFile([{ ...b, activeSeconds: 1 }, c], new Date());
+  const file = createBackupFile([{ ...b, activeSeconds: 1 }, c], [], new Date());
 
-  expect(await importBackup(file)).toEqual({ state: 'imported', addedCount: 1, existingCount: 1 });
+  expect(await importBackup(file)).toMatchObject({
+    state: 'imported',
+    workouts: { addedCount: 1, existingCount: 1 },
+  });
   expect(await getAllWorkouts()).toEqual([a, b, c]);
 
-  expect(await importBackup(file)).toEqual({ state: 'imported', addedCount: 0, existingCount: 2 });
+  expect(await importBackup(file)).toMatchObject({
+    state: 'imported',
+    workouts: { addedCount: 0, existingCount: 2 },
+  });
   expect(await getAllWorkouts()).toEqual([a, b, c]);
 });
 
-test('imports a backup made by version 1', async () => {
-  expect(await importBackup(createFile(versionOneBackup))).toMatchObject({ state: 'imported', addedCount: 2 });
+test('imports a backup made by version 1, before routines existed', async () => {
+  saveRoutine(monday);
+
+  expect(await importBackup(createFile(versionOneBackup))).toEqual({
+    state: 'imported',
+    workouts: { addedCount: 2, existingCount: 0 },
+    routines: { addedCount: 0, existingCount: 0 },
+  });
   expect(await getAllWorkouts()).toEqual(versionOneBackup.workouts);
+  expect(getRoutines()).toEqual([monday]);
+});
+
+test('brings the routines with their exercises and durations to another device', async () => {
+  const result = await importBackup(createBackupFile([], [monday, friday], new Date()));
+
+  expect(result).toMatchObject({ state: 'imported', routines: { addedCount: 2, existingCount: 0 } });
+  expect(getRoutines()).toEqual([monday, friday]);
+});
+
+test('leaves a routine on the device as it is, and adds another one with the same name', async () => {
+  const otherMonday = { ...friday, name: monday.name };
+  saveRoutine(monday);
+  const result = await importBackup(
+    createBackupFile([], [{ ...monday, name: 'Older', exerciseIds: ['cat'] }, otherMonday], new Date()),
+  );
+
+  expect(result).toMatchObject({ state: 'imported', routines: { addedCount: 1, existingCount: 1 } });
+  expect(getRoutines()).toEqual([monday, otherMonday]);
+});
+
+test('brings back a deleted routine', async () => {
+  saveRoutine(monday);
+  const file = createBackupFile([], [monday], new Date());
+  deleteRoutines([monday.id]);
+  await importBackup(file);
+
+  expect(getRoutines()).toEqual([monday]);
 });
 
 const fifty = createWorkouts(50);
@@ -83,6 +128,21 @@ test.each([
     reason: 'damaged',
   },
   {
+    name: 'a routine without a name',
+    file: createFile({ ...versionOneBackup, routines: [friday, { ...monday, name: undefined }] }),
+    reason: 'damaged',
+  },
+  {
+    name: 'the same routine twice',
+    file: createFile({ ...versionOneBackup, routines: [friday, friday] }),
+    reason: 'damaged',
+  },
+  {
+    name: 'routines that are not a list',
+    file: createFile({ ...versionOneBackup, routines: { friday } }),
+    reason: 'damaged',
+  },
+  {
     name: 'the same workout twice',
     file: createFile({ ...versionOneBackup, workouts: [...fifty, fifty[0]] }),
     reason: 'damaged',
@@ -90,9 +150,11 @@ test.each([
 ])('refuses $name as a whole', async ({ file, reason }) => {
   const [existing] = versionOneBackup.workouts;
   await importBackup(createFile({ ...versionOneBackup, workouts: [existing] }));
+  saveRoutine(monday);
 
   expect(await importBackup(file)).toEqual({ state: 'refused', reason });
   expect(await getAllWorkouts()).toEqual([existing]);
+  expect(getRoutines()).toEqual([monday]);
 });
 
 test('keeps nothing from the file when the device runs out of space', async () => {
@@ -103,6 +165,7 @@ test('keeps nothing from the file when the device runs out of space', async () =
   }
 
   await saveWorkout(existing);
+  saveRoutine(monday);
   const put = IDBObjectStore.prototype.put;
   vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value: unknown) {
     const request = put.call(this, value);
@@ -114,9 +177,23 @@ test('keeps nothing from the file when the device runs out of space', async () =
     return request;
   });
 
-  expect(await importBackup(createBackupFile(others, new Date()))).toEqual({
+  expect(await importBackup(createBackupFile(others, [friday], new Date()))).toEqual({
     state: 'refused',
     reason: 'storageFailed',
   });
   expect(await getAllWorkouts()).toEqual([existing]);
+  expect(getRoutines()).toEqual([monday]);
+});
+
+test('adds no workout when the browser refuses to store the routines', async () => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('No space left', 'QuotaExceededError');
+  });
+
+  expect(await importBackup(createBackupFile(createWorkouts(1), [monday], new Date()))).toEqual({
+    state: 'refused',
+    reason: 'storageFailed',
+  });
+  expect(await getAllWorkouts()).toEqual([]);
+  expect(getRoutines()).toEqual([]);
 });

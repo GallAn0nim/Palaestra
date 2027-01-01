@@ -5,7 +5,7 @@ import type { ExerciseId } from '@/exercises/exercises';
 import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import type { Workout } from '@/history/workout';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { toggleExercise } from './selection';
+import { getActivePreset, toggleExercise } from './selection';
 import { useSelection } from './useSelection';
 import { WeekGuide } from './WeekGuide';
 
@@ -35,7 +35,11 @@ function Example({ workouts }: { workouts: readonly Workout[] }) {
 
   return (
     <>
-      <WeekGuide workouts={workouts} selected={selected} onChangeSelection={changeSelection} />
+      <WeekGuide
+        workouts={workouts}
+        activePreset={getActivePreset(selected, false)}
+        onChooseExercises={changeSelection}
+      />
       <output aria-label="Selected">{selected.map(({ id }) => id).join(' ')}</output>
     </>
   );

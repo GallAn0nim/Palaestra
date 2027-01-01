@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { importWorkouts } from './importWorkouts';
+import { showWeeklyTargets } from './showWeeklyTargets';
 
 const MIN_TOUCH_TARGET = 44;
 const PANEL_GAP = 16;
@@ -84,6 +85,7 @@ async function getPanelBox(page: Page, name: string) {
 }
 
 test('starts with this week on a phone', async ({ page }) => {
+  await showWeeklyTargets(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await openHistory(page);
   const week = await getPanelBox(page, 'This week');
@@ -95,6 +97,7 @@ test('starts with this week on a phone', async ({ page }) => {
 });
 
 test('shows the calendar and this week next to each other on a wide screen, without gaps', async ({ page }) => {
+  await showWeeklyTargets(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openHistory(page);
 
@@ -112,6 +115,21 @@ test('shows the calendar and this week next to each other on a wide screen, with
   await page.locator('[data-day="2027-01-12"]').click();
   await expect(page.getByRole('article')).toHaveCount(2);
   await expectTwoFullColumns();
+});
+
+test('starts with the calendar and leaves no gap when the weekly targets are switched off', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openHistory(page);
+  const calendar = await getPanelBox(page, 'January 2027');
+  const progress = await getPanelBox(page, 'Progress');
+
+  await expect(page.getByRole('region').first()).toHaveAccessibleName('January 2027');
+  await expect(page.getByRole('region', { name: 'This week' })).toHaveCount(0);
+  expect(progress.y).toBe(calendar.y);
+  expect(progress.x).toBeGreaterThan(calendar.right);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByRole('region').first()).toHaveAccessibleName('January 2027');
 });
 
 test('gives the focus to today after returning to the current month', async ({ page }) => {

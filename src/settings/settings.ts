@@ -1,9 +1,14 @@
+import { isRecord } from '@/shared/isRecord';
+
 export type DurationName =
   'strengthRestSeconds' | 'transitionSeconds' | 'preparationSeconds' | 'runMinutes' | 'walkMinutes';
 
-export type Settings = Record<DurationName, number> & {
+export type Durations = Record<DurationName, number>;
+
+export type Settings = Durations & {
   hasSounds: boolean;
   hasAnimations: boolean;
+  hasWeeklyTargets: boolean;
 };
 
 /** Only what the person changed, so everything else keeps following the defaults. */
@@ -17,7 +22,7 @@ export const DURATION_LIMITS: Record<DurationName, { min: number; max: number }>
   walkMinutes: { min: 1, max: 180 },
 };
 
-const DURATION_NAMES: readonly DurationName[] = [
+export const DURATION_NAMES: readonly DurationName[] = [
   'strengthRestSeconds',
   'transitionSeconds',
   'preparationSeconds',
@@ -34,30 +39,21 @@ export function applyDefaults(choices: SettingsChoices, prefersReducedMotion: bo
     walkMinutes: 5,
     hasSounds: true,
     hasAnimations: !prefersReducedMotion,
+    hasWeeklyTargets: false,
     ...choices,
   };
 }
 
 /** Checks every stored value separately, so one damaged value does not lose the others. */
 export function parseChoices(stored: unknown): SettingsChoices {
-  if (typeof stored !== 'object' || stored === null) {
+  if (!isRecord(stored)) {
     return {};
   }
 
-  const values = new Map<string, unknown>(Object.entries(stored));
-  const choices: SettingsChoices = {};
+  const choices: SettingsChoices = parseDurations(stored);
 
-  for (const name of DURATION_NAMES) {
-    const value = values.get(name);
-    const { min, max } = DURATION_LIMITS[name];
-
-    if (typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max) {
-      choices[name] = value;
-    }
-  }
-
-  for (const name of ['hasSounds', 'hasAnimations'] as const) {
-    const value = values.get(name);
+  for (const name of ['hasSounds', 'hasAnimations', 'hasWeeklyTargets'] as const) {
+    const value = stored[name];
 
     if (typeof value === 'boolean') {
       choices[name] = value;
@@ -65,4 +61,20 @@ export function parseChoices(stored: unknown): SettingsChoices {
   }
 
   return choices;
+}
+
+/** Keeps the durations that are within their limits. */
+export function parseDurations(stored: Record<string, unknown>): Partial<Durations> {
+  const durations: Partial<Durations> = {};
+
+  for (const name of DURATION_NAMES) {
+    const value = stored[name];
+    const { min, max } = DURATION_LIMITS[name];
+
+    if (typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max) {
+      durations[name] = value;
+    }
+  }
+
+  return durations;
 }

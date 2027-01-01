@@ -34,12 +34,20 @@ type SessionPageProps = {
   initialState: SessionState;
   hasSounds: boolean;
   hasAnimations: boolean;
+  hasWeeklyTargets: boolean;
   onChangeSounds: (hasSounds: boolean) => void;
   /** Gives back a session that could not be saved, so that it is not lost. */
   onClose: (unsaved?: SessionState) => void;
 };
 
-export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSounds, onClose }: SessionPageProps) {
+export function SessionPage({
+  initialState,
+  hasSounds,
+  hasAnimations,
+  hasWeeklyTargets,
+  onChangeSounds,
+  onClose,
+}: SessionPageProps) {
   const { language, texts } = useLanguage();
   const { state, remainingSeconds, send, recordReps } = useSession(initialState, hasSounds);
   const { stages } = state;
@@ -120,7 +128,7 @@ export function SessionPage({ initialState, hasSounds, hasAnimations, onChangeSo
       <SummaryPage
         session={state}
         earlierWorkouts={earlierWorkouts}
-        weekProgress={getWeekOfSession(history, state)}
+        weekProgress={hasWeeklyTargets ? getWeekOfSession(history, state) : undefined}
         onRecordReps={recordReps}
         saving={saving}
         onRetrySaving={retry}
