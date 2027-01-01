@@ -47,6 +47,8 @@ export const en: Dictionary = {
     estimate: (minutes) => `About ${minutes} min with preparation and rests.`,
     estimateWithOpenSets: (minutes) =>
       `About ${minutes} min with preparation and rests. The time of the sets, which you end yourself, comes on top.`,
+    shortEstimate: (minutes) => `About ${minutes} min`,
+    shortEstimateWithOpenSets: (minutes) => `About ${minutes} min + time of sets`,
     start: 'Start workout',
     startShort: 'Start',
   },
@@ -174,6 +176,9 @@ export const en: Dictionary = {
     title: 'This week',
     days: (count, target) => `${count} of ${target} days`,
     reached: 'Target reached',
+    suggestion: (group) => `Suggestion for today: ${group}`,
+    doneToday: 'Everything for today is done.',
+    complete: 'All targets of this week are reached.',
     streakTitle: 'Weeks in a row with all targets reached',
     currentStreak: 'Now',
     longestStreak: 'Longest',

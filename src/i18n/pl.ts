@@ -47,6 +47,8 @@ export const pl = {
     estimate: (minutes: number) => `Około ${minutes} min z przygotowaniem i przerwami.`,
     estimateWithOpenSets: (minutes: number) =>
       `Około ${minutes} min z przygotowaniem i przerwami. Do tego dochodzi czas serii, które kończysz samodzielnie.`,
+    shortEstimate: (minutes: number) => `Około ${minutes} min`,
+    shortEstimateWithOpenSets: (minutes: number) => `Około ${minutes} min + czas serii`,
     start: 'Rozpocznij trening',
     startShort: 'Rozpocznij',
   },
@@ -178,6 +180,9 @@ export const pl = {
     title: 'Ten tydzień',
     days: (count: number, target: number) => `${count} z ${target} ${target === 1 ? 'dnia' : 'dni'}`,
     reached: 'Cel osiągnięty',
+    suggestion: (group: string) => `Propozycja na dziś: ${group}`,
+    doneToday: 'Na dziś wszystko zrobione.',
+    complete: 'Wszystkie cele tego tygodnia osiągnięte.',
     streakTitle: 'Tygodnie z rzędu ze wszystkimi celami',
     currentStreak: 'Teraz',
     longestStreak: 'Najdłużej',

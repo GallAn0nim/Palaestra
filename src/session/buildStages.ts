@@ -31,12 +31,13 @@ export function buildStages(exercises: readonly Exercise[], durations: SessionDu
   return stages.filter((stage) => stage.kind === 'exercise' || stage.seconds > 0);
 }
 
-/** `hasOpenSets` tells that the time of sets ended by hand comes on top of `seconds`. */
-export function estimateTime(stages: readonly Stage[]): { seconds: number; hasOpenSets: boolean } {
+/** `hasOpenSets` tells that the time of sets ended by hand comes on top of `minutes`. */
+export function estimateTime(stages: readonly Stage[]): { minutes: number; hasOpenSets: boolean } {
   const plannedSeconds = stages.map(getPlannedSeconds);
+  const totalSeconds = plannedSeconds.reduce<number>((sum, seconds) => sum + (seconds ?? 0), 0);
 
   return {
-    seconds: plannedSeconds.reduce<number>((sum, seconds) => sum + (seconds ?? 0), 0),
+    minutes: Math.ceil(totalSeconds / SECONDS_PER_MINUTE),
     hasOpenSets: plannedSeconds.includes(undefined),
   };
 }
