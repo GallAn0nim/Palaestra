@@ -111,17 +111,17 @@ for (const locale of ['en-GB', 'pl-PL']) {
     test('a check mark shows a chosen group without moving the other buttons', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto('');
-      const cardio = page.getByRole('button', { name: 'Cardio', exact: true });
-      const everything = page.getByRole('button', { name: /^(Everything|Wszystko)$/ });
-      await expect(cardio.locator('svg')).toBeHidden();
-      const before = await everything.boundingBox();
+      const strength = page.getByRole('button', { name: /^(Strength|Siła)$/ });
+      const cardioInTheSameRow = page.getByRole('button', { name: 'Cardio', exact: true });
+      await expect(strength.locator('svg')).toBeVisible();
+      const before = await cardioInTheSameRow.boundingBox();
 
-      await cardio.click();
-      await expect(cardio.locator('svg')).toBeVisible();
-      expect(await everything.boundingBox()).toEqual(before);
+      await strength.click();
+      await expect(strength.locator('svg')).toBeHidden();
+      expect(await cardioInTheSameRow.boundingBox()).toEqual(before);
 
-      await cardio.click();
-      await expect(cardio.locator('svg')).toBeHidden();
+      await strength.click();
+      await expect(strength.locator('svg')).toBeVisible();
     });
   });
 }

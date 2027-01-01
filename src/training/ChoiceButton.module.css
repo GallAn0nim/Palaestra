@@ -1,6 +1,4 @@
 .button {
-  --check-size: 1.25em;
-
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -28,7 +26,7 @@
 .check {
   display: inline-flex;
   flex-shrink: 0;
-  width: var(--check-size);
+  width: var(--icon-size);
 }
 
 /* Keeps its room, so that the other buttons do not move under the finger. */
@@ -43,5 +41,5 @@
 
 /* Stands in the middle while there is no check mark next to it. */
 .button[aria-pressed='false'] .label {
-  transform: translateX(calc((var(--check-size) + var(--space-1)) / -2));
+  transform: translateX(calc((var(--icon-size) + var(--space-1)) / -2));
 }
