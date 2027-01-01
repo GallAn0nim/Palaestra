@@ -12,8 +12,10 @@ test.each([
   expect(parseRoutine(correct)).toEqual(correct);
 });
 
-test('drops unknown exercises and fields, and keeps the order of the catalogue', () => {
-  expect(parseRoutine({ ...routine, exerciseIds: ['squat', 'burpee', 'push', 'push'], note: 'x' })).toEqual(routine);
+test('drops unknown and repeated exercises and unknown fields, and keeps the order', () => {
+  expect(parseRoutine({ ...routine, exerciseIds: ['squat', 'burpee', 'push', 'push'], note: 'x' })).toEqual(
+    buildRoutine({ exerciseIds: ['squat', 'push'] }),
+  );
 });
 
 test('removes spaces around the name', () => {

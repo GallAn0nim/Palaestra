@@ -35,7 +35,10 @@ test('moves the history and the routines to an empty browser with other settings
   await press(page, 'Add the first routine');
   await page.getByRole('textbox', { name: 'Name' }).fill('Monday');
   await page.getByRole('checkbox', { name: 'Push-ups' }).check();
+  await page.getByRole('checkbox', { name: 'Squats' }).check();
   await press(page, 'Save routine');
+  await page.getByRole('link', { name: 'Monday' }).click();
+  await press(page, 'Move up: Squats');
   await press(page, 'Settings');
   const downloading = page.waitForEvent('download');
   await press(page, 'Save backup');
@@ -64,5 +67,8 @@ test('moves the history and the routines to an empty browser with other settings
   expect(await readWorkouts(otherPage)).toEqual(original);
   await press(otherPage, 'Gotowe');
   await expect(otherPage.getByRole('button', { name: 'Monday', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await otherPage.getByRole('link', { name: 'Plany' }).click();
+  await otherPage.getByRole('link', { name: 'Monday' }).click();
+  await expect(otherPage.getByRole('main').getByRole('listitem')).toHaveText([/Przysiady/, /Pompki/]);
   await otherContext.close();
 });

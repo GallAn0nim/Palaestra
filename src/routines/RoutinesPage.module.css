@@ -43,6 +43,13 @@
   line-height: var(--line-height-compact);
 }
 
+.link {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-accent);
+}
+
 .size {
   display: flex;
   flex-wrap: wrap;

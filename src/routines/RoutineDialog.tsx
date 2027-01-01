@@ -7,6 +7,7 @@ import { DURATION_NAMES, type DurationName, type Durations, parseDurations } fro
 import { Button } from '@/shared/Button';
 import { Dialog } from '@/shared/Dialog';
 import { Switch } from '@/shared/Switch';
+import { orderExercises } from './orderExercises';
 import { parseRoutine, parseRoutineName } from './parseRoutine';
 import { type Routine, ROUTINE_NAME_MAX_LENGTH } from './routine';
 import styles from './RoutineDialog.module.css';
@@ -56,7 +57,11 @@ export function RoutineDialog({ routine, generalDurations, onSave, onClose }: Ro
 
   function save(event: FormEvent) {
     event.preventDefault();
-    const entered = parseRoutine({ ...entry, id: routine?.id ?? crypto.randomUUID() });
+    const entered = parseRoutine({
+      ...entry,
+      id: routine?.id ?? crypto.randomUUID(),
+      exerciseIds: orderExercises({ ids: exerciseIds, routineIds: routine?.exerciseIds }).map(({ id }) => id),
+    });
 
     if (entered === undefined) {
       setWasSaveTried(true);

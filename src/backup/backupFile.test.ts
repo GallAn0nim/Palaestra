@@ -75,11 +75,12 @@ test('imports a backup made by version 1, before routines existed', async () => 
   expect(getRoutines()).toEqual([monday]);
 });
 
-test('brings the routines with their exercises and durations to another device', async () => {
-  const result = await importBackup(createBackupFile([], [monday, friday], new Date()));
+test('brings the routines with their exercises, order and durations to another device', async () => {
+  const wednesday = { ...friday, exerciseIds: ['squat', 'push'] as const };
+  const result = await importBackup(createBackupFile([], [monday, wednesday], new Date()));
 
   expect(result).toMatchObject({ state: 'imported', routines: { addedCount: 2, existingCount: 0 } });
-  expect(getRoutines()).toEqual([monday, friday]);
+  expect(getRoutines()).toEqual([monday, wednesday]);
 });
 
 test('leaves a routine on the device as it is, and adds another one with the same name', async () => {

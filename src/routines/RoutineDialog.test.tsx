@@ -38,7 +38,7 @@ async function save() {
   await userEvent.click(screen.getByRole('button', { name: 'Save routine' }));
 }
 
-test('saves the trimmed name and the exercises in the order of the catalogue', async () => {
+test('saves the trimmed name and the exercises of a new routine in the order of the catalogue', async () => {
   openForm();
   await userEvent.type(getField('Name'), ' Monday ');
   await choose('Squats');
@@ -50,6 +50,23 @@ test('saves the trimmed name and the exercises in the order of the catalogue', a
     name: 'Monday',
     exerciseIds: ['push', 'squat'],
   });
+});
+
+test('puts an added exercise after the others, which keep their order', async () => {
+  openForm(buildRoutine({ exerciseIds: ['squat', 'row'] }));
+  await choose('Push-ups');
+  await save();
+
+  expect(onSave).toHaveBeenCalledExactlyOnceWith(buildRoutine({ exerciseIds: ['squat', 'row', 'push'] }));
+});
+
+test('an exercise removed and added again returns to its place', async () => {
+  openForm(buildRoutine({ exerciseIds: ['squat', 'row'] }));
+  await choose('Squats');
+  await choose('Squats');
+  await save();
+
+  expect(onSave).toHaveBeenCalledExactlyOnceWith(buildRoutine({ exerciseIds: ['squat', 'row'] }));
 });
 
 test.each(['', '   '])('asks for a name instead of "%s" and saves nothing', async (name) => {

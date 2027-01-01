@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 function openSession(ids: ExerciseId[], { hasWeeklyTargets = true } = {}) {
-  const exercises = EXERCISES.filter(({ id }) => ids.includes(id));
+  const exercises = ids.flatMap((id) => EXERCISES.filter((exercise) => exercise.id === id));
   const stages = buildStages(exercises, applyDefaults({ preparationSeconds: 0 }, false));
   render(
     <LanguageProvider>
@@ -240,6 +240,24 @@ test('compares the workout with the last time and follows a correction', async (
 
   await press('12 last');
   expect(getItems('Compared with the last time')).toEqual(['Push-ups the same as the last time']);
+});
+
+test('lists the repetitions in the order of the catalogue after a session in another order', async () => {
+  openSession(['squat', 'push']);
+
+  for (let set = 1; set <= 3; set++) {
+    await press('End set', 'Skip countdown');
+  }
+
+  await press('End set', 'Skip countdown', 'End', 'End workout');
+
+  const sets = within(screen.getByRole('region', { name: 'Repetitions' })).getAllByRole('button', { expanded: false });
+  expect(sets.map(({ textContent }) => textContent?.split(' · ')[0])).toEqual([
+    'Push-ups',
+    'Squats',
+    'Squats',
+    'Squats',
+  ]);
 });
 
 test('shows no comparison for the first workout', async () => {

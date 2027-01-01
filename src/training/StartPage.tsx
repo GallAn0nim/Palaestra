@@ -4,6 +4,7 @@ import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { useWorkouts } from '@/history/useWorkouts';
 import { useLanguage } from '@/i18n/useLanguage';
 import { getSessionSettings } from '@/routines/getSessionSettings';
+import { orderExercises } from '@/routines/orderExercises';
 import type { Routine } from '@/routines/routine';
 import { buildStages } from '@/session/buildStages';
 import type { Stage } from '@/session/types';
@@ -54,8 +55,12 @@ export function StartPage({
   const showsWeek = settings.hasWeeklyTargets && history.state === 'ready' && history.workouts.length > 0;
   // A chosen routine is marked instead of a preset, and a preset chosen then starts a new selection.
   const selectedWithoutRoutine = chosenRoutine === undefined ? selected : [];
+  const ordered = orderExercises({
+    ids: selected.map(({ id }) => id),
+    routineIds: chosenRoutine?.exerciseIds,
+  });
   const sessionSettings = getSessionSettings(settings, chosenRoutine);
-  const stages = buildStages(selected, sessionSettings);
+  const stages = buildStages(ordered, sessionSettings);
 
   function toggle(exercise: Exercise) {
     onChangeSelection(toggleExercise(exercise.id, selected));
@@ -123,7 +128,7 @@ export function StartPage({
         <PlanPanel
           // A wrong number left in the plan is replaced by the value chosen in the settings.
           key={settingsClosedCount}
-          selected={selected}
+          selected={ordered}
           stages={stages}
           chosenRoutine={chosenRoutine}
           settings={sessionSettings}
