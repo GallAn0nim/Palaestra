@@ -3,15 +3,15 @@ import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import styles from './PresetBar.module.css';
-import { getPresetExercises, type Preset, PRESETS } from './selection';
+import { isPresetActive, PRESETS, togglePreset } from './selection';
 
 type PresetBarProps = {
-  activePreset: Preset | undefined;
+  selected: readonly Exercise[];
   canClear: boolean;
   onChange: (exercises: Exercise[]) => void;
 };
 
-export function PresetBar({ activePreset, canClear, onChange }: PresetBarProps) {
+export function PresetBar({ selected, canClear, onChange }: PresetBarProps) {
   const { language, texts } = useLanguage();
   const { groups } = EXERCISE_TEXTS[language];
 
@@ -22,8 +22,8 @@ export function PresetBar({ activePreset, canClear, onChange }: PresetBarProps) 
           key={preset}
           type="button"
           className={styles.preset}
-          aria-pressed={preset === activePreset}
-          onClick={() => onChange(getPresetExercises(preset))}
+          aria-pressed={isPresetActive(preset, selected)}
+          onClick={() => onChange(togglePreset(preset, selected))}
         >
           {preset === 'everything' ? texts.start.everything : groups[preset].name}
         </button>

@@ -200,6 +200,7 @@ test('keeps the routine and its durations when an exercise is removed, and bring
   expect(getRoutines()).toEqual([monday]);
 
   await press('Monday');
+  expect(isPressed('Monday')).toBe(true);
   expect(screen.getByRole('checkbox', { name: 'Squats' })).toBeChecked();
   expect(screen.queryByText(/was changed/)).not.toBeInTheDocument();
 });
@@ -230,6 +231,30 @@ test.each(['Strength', 'Clear'])('%s ends the choice of a routine and brings bac
   expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
 });
 
+test('a second click switches the chosen routine off and leaves nothing selected', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press('Monday');
+
+  expect(isPressed('Monday')).toBe(false);
+  expect((await getPlan()).getByText(/Choose exercises from the list/)).toBeVisible();
+
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Push-ups' }));
+  expect((await getPlan()).getByRole('textbox', { name: /Strength rest/ })).toHaveValue('90');
+});
+
+test('a preset chosen after a routine starts a new selection', async () => {
+  saveRoutine(monday);
+  openApp();
+  await press('Monday');
+  await press('Cardio');
+
+  expect(isPressed('Monday')).toBe(false);
+  expect(isPressed('Cardio')).toBe(true);
+  expect((await getPlan()).getByText('2 exercises')).toBeVisible();
+});
+
 test('the suggestion ends the choice of a routine', async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T12:00:00') });
   localStorage.setItem('palaestra:settings', JSON.stringify({ hasWeeklyTargets: true }));
@@ -241,6 +266,18 @@ test('the suggestion ends the choice of a routine', async () => {
 
   expect(isPressed('Monday')).toBe(false);
   expect(isPressed('Mobility')).toBe(true);
+});
+
+test('marks the routine and not the suggestion with the same exercises', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T12:00:00') });
+  localStorage.setItem('palaestra:settings', JSON.stringify({ hasWeeklyTargets: true }));
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  saveRoutine(buildRoutine({ exerciseIds: ['cat', 'thread', 'dog', 'couch', 'deep', 'horse', 'ninety'] }));
+  openApp();
+  await press('Monday');
+
+  expect(isPressed('Monday')).toBe(true);
+  expect(isPressed('Suggestion for today: Mobility')).toBe(false);
 });
 
 test('clears a routine from which all exercises were removed', async () => {

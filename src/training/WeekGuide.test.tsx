@@ -5,7 +5,7 @@ import type { ExerciseId } from '@/exercises/exercises';
 import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import type { Workout } from '@/history/workout';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { getActivePreset, toggleExercise } from './selection';
+import { getPresetExercises, toggleExercise, togglePreset } from './selection';
 import { useSelection } from './useSelection';
 import { WeekGuide } from './WeekGuide';
 
@@ -35,11 +35,7 @@ function Example({ workouts }: { workouts: readonly Workout[] }) {
 
   return (
     <>
-      <WeekGuide
-        workouts={workouts}
-        activePreset={getActivePreset(selected, false)}
-        onChooseExercises={changeSelection}
-      />
+      <WeekGuide workouts={workouts} selected={selected} onChooseExercises={changeSelection} />
       <output aria-label="Selected">{selected.map(({ id }) => id).join(' ')}</output>
     </>
   );
@@ -79,6 +75,20 @@ test('changes the selection only when the suggestion is accepted, and then marks
   );
   expect(suggestion).toHaveAttribute('aria-pressed', 'true');
   expect(suggestion).toHaveFocus();
+});
+
+test('leaves only the suggested group when it was selected among others', async () => {
+  const strengthAndMobility = togglePreset('mobility', getPresetExercises('strength'));
+  localStorage.setItem('palaestra:selection', JSON.stringify(strengthAndMobility.map(({ id }) => id)));
+  openGuide(`${WEDNESDAY}T18:00:00`, [train(MONDAY, 'push', 'cat', 'run')]);
+  const suggestion = screen.getByRole('button', { name: 'Suggestion for today: Mobility' });
+  expect(suggestion).toHaveAttribute('aria-pressed', 'false');
+
+  await userEvent.click(suggestion);
+  expect(screen.getByRole('status', { name: 'Selected' })).toHaveTextContent(
+    /^cat thread dog couch deep horse ninety$/,
+  );
+  expect(suggestion).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('says that the part of today is done', () => {

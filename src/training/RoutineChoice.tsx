@@ -10,10 +10,21 @@ type RoutineChoiceProps = {
   chosenRoutine: Routine | undefined;
   selected: readonly Exercise[];
   onChoose: (routine: Routine) => void;
+  onEndChoice: () => void;
 };
 
-export function RoutineChoice({ routines, chosenRoutine, selected, onChoose }: RoutineChoiceProps) {
+export function RoutineChoice({ routines, chosenRoutine, selected, onChoose, onEndChoice }: RoutineChoiceProps) {
   const { texts } = useLanguage();
+  const isUnchanged = chosenRoutine !== undefined && haveSameExercises(getRoutineExercises(chosenRoutine), selected);
+
+  /** A changed routine gets its exercises back first; an unchanged one is switched off. */
+  function toggleRoutine(routine: Routine) {
+    if (routine.id === chosenRoutine?.id && isUnchanged) {
+      onEndChoice();
+    } else {
+      onChoose(routine);
+    }
+  }
 
   return (
     <section className={styles.choice} aria-labelledby="routines-title">
@@ -35,7 +46,7 @@ export function RoutineChoice({ routines, chosenRoutine, selected, onChoose }: R
               type="button"
               className={styles.routine}
               aria-pressed={routine.id === chosenRoutine?.id}
-              onClick={() => onChoose(routine)}
+              onClick={() => toggleRoutine(routine)}
             >
               {routine.name}
             </button>
@@ -46,9 +57,7 @@ export function RoutineChoice({ routines, chosenRoutine, selected, onChoose }: R
       <div aria-live="polite">
         {chosenRoutine !== undefined && (
           <p className={styles.hint}>
-            {haveSameExercises(getRoutineExercises(chosenRoutine), selected)
-              ? texts.routines.canBeChanged
-              : texts.routines.changed(chosenRoutine.name)}
+            {isUnchanged ? texts.routines.canBeChanged : texts.routines.changed(chosenRoutine.name)}
           </p>
         )}
       </div>

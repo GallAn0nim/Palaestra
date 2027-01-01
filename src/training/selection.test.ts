@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { getActivePreset, getPresetExercises, parseSelection, toggleExercise } from './selection';
+import { getPresetExercises, isPresetActive, parseSelection, toggleExercise, togglePreset } from './selection';
 
 function idsOf(exercises: { id: string }[]) {
   return exercises.map((exercise) => exercise.id);
@@ -14,16 +14,21 @@ test('adds an exercise in catalogue order and removes it again', () => {
   expect(idsOf(toggleExercise('push', added))).toEqual(['cat']);
 });
 
-test('marks a preset as active exactly when the selection equals it', () => {
+test('marks a preset as active exactly when all its exercises are selected', () => {
   const mobility = getPresetExercises('mobility');
-  expect(getActivePreset(mobility, false)).toBe('mobility');
 
-  expect(getActivePreset(toggleExercise('cat', mobility), false)).toBeUndefined();
-  expect(getActivePreset(toggleExercise('push', mobility), false)).toBeUndefined();
+  expect(isPresetActive('mobility', mobility)).toBe(true);
+  expect(isPresetActive('mobility', toggleExercise('push', mobility))).toBe(true);
+  expect(isPresetActive('mobility', toggleExercise('cat', mobility))).toBe(false);
+  expect(isPresetActive('everything', mobility)).toBe(false);
 });
 
-test('marks no preset while a routine is chosen, also with the same exercises', () => {
-  expect(getActivePreset(getPresetExercises('mobility'), true)).toBeUndefined();
+test('adds the missing exercises of a preset in catalogue order and keeps the others', () => {
+  expect(idsOf(togglePreset('strength', parseSelection(['push', 'walk'])))).toEqual([...STRENGTH, 'walk']);
+});
+
+test('removes only the exercises of an active preset', () => {
+  expect(idsOf(togglePreset('strength', parseSelection([...STRENGTH, 'cat', 'walk'])))).toEqual(['cat', 'walk']);
 });
 
 test('selects strength on the first visit', () => {
