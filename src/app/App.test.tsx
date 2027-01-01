@@ -22,7 +22,7 @@ function openApp() {
 }
 
 async function press(name: string) {
-  await userEvent.click(screen.getByRole('button', { name }));
+  await userEvent.click(await screen.findByRole('button', { name }));
 }
 
 test('keeps the selection after a session when the browser refuses to store it', async () => {
@@ -38,13 +38,13 @@ test('keeps the selection after a session when the browser refuses to store it',
   await press('Back to the plan');
 
   expect(screen.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
-  expect(screen.getByRole('checkbox', { name: 'Cat-Cow' })).toBeChecked();
+  expect(await screen.findByRole('checkbox', { name: 'Cat-Cow' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Push-ups' })).not.toBeChecked();
 });
 
 test('replaces a wrong number in the plan with the value restored in the settings', async () => {
   openApp();
-  const plan = within(screen.getByRole('region', { name: 'Session plan' }));
+  const plan = within(await screen.findByRole('region', { name: 'Session plan' }));
   await userEvent.clear(plan.getByRole('textbox', { name: /Strength rest/ }));
   await userEvent.type(plan.getByRole('textbox', { name: /Strength rest/ }), '5');
   await press('Settings');

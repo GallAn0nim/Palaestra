@@ -61,7 +61,7 @@ test('a number typed just before Escape is used', async ({ page }) => {
 
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('textbox', { name: /Strength rest/ })).toHaveValue('60');
-  await expect(page.getByText(/About 15 min/)).toBeVisible();
+  await expect(page.getByText(/^About 15 min with/)).toBeVisible();
 });
 
 test('the language changes at once and stays with the selection after reopening', async ({ browser }) => {
@@ -85,3 +85,21 @@ test('the start page fits the screen', async ({ page }) => {
 
   await expectNoSidewaysScrolling(page);
 });
+
+for (const texts of [
+  { locale: 'en-GB', time: 'About 22 min + time of sets', start: 'Start' },
+  { locale: 'pl-PL', time: 'Około 22 min + czas serii', start: 'Rozpocznij' },
+]) {
+  test.describe(texts.locale, () => {
+    test.use({ locale: texts.locale });
+
+    test('the start bar with the time of a strength session fits a phone', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto('');
+
+      await expect(page.getByText(texts.time, { exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('button', { name: texts.start, exact: true })).toBeInViewport({ ratio: 1 });
+      await expectNoSidewaysScrolling(page);
+    });
+  });
+}

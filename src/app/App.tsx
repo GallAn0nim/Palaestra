@@ -89,10 +89,9 @@ export function App() {
         )}
         {session === undefined && unfinished === undefined && page === 'training' && (
           <StartPage
-            // A wrong number left in the plan is replaced by the value chosen in the settings.
-            key={settingsClosedCount}
             selected={selected}
             settings={settings}
+            settingsClosedCount={settingsClosedCount}
             onChangeSelection={changeSelection}
             onChangeSettings={changeSettings}
             onStart={(stages) => openSession(startSession(crypto.randomUUID(), stages, Date.now()))}

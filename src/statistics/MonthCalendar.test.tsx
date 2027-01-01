@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import type { Workout } from '@/history/workout';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { buildDoneStage, buildWorkout } from './fixtures/buildWorkout';
 import { MonthCalendar } from './MonthCalendar';
 import { getMonthMarks } from './monthMarks';
 

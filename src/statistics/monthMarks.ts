@@ -1,6 +1,6 @@
 import { EXERCISES, type Group, GROUPS } from '@/exercises/exercises';
 import type { Workout } from '@/history/workout';
-import { getMonth } from './calendarDays';
+import { getMonth } from '@/shared/calendarDays';
 
 export type DayMarks = { groups: readonly Group[]; workoutCount: number };
 

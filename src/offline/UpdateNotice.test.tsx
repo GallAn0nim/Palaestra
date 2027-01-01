@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 async function press(name: string) {
-  await userEvent.click(screen.getByRole('button', { name }));
+  await userEvent.click(await screen.findByRole('button', { name }));
 }
 
 test('offers a new version only after the session and its summary, on both pages', async () => {

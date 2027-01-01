@@ -4,9 +4,17 @@ import { EXERCISE_TEXTS } from '@/exercises/exerciseTexts';
 import { formatDay, formatDayOfMonth, formatMonthOfDay, formatWeekday } from '@/i18n/formatting';
 import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
+import {
+  addDays,
+  addMonths,
+  getFirstDay,
+  getMonday,
+  getMonth,
+  getMonthWeeks,
+  getWeekDays,
+} from '@/shared/calendarDays';
 import { IconButton } from '@/shared/IconButton';
-import { addDays, addMonths, getFirstDay, getMonday, getMonth, getMonthWeeks, getWeekDays } from './calendarDays';
-import { GroupMark } from './GroupMark';
+import { GroupMark } from '@/week/GroupMark';
 import styles from './MonthCalendar.module.css';
 import type { DayMarks } from './monthMarks';
 

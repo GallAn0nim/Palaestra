@@ -18,7 +18,7 @@ test('sends no request to any other address during a session', async ({ page, ba
   await page.getByRole('button', { name: 'Clear' }).click();
   await page.getByRole('checkbox', { name: 'Cat-Cow' }).check();
   await page.getByRole('button', { name: /^Start/ }).click();
-  await page.clock.runFor('00:51');
+  await page.clock.runFor('00:58');
   await expect(page.getByRole('heading', { name: 'Well done!' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to the plan' }).click();
 

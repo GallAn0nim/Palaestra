@@ -1,3 +1,4 @@
+import { createWorkout } from '@/history/createWorkout';
 import { SaveFailure } from '@/history/SaveFailure';
 import type { SavingProgress } from '@/history/useWorkoutSaving';
 import type { Workout } from '@/history/workout';
@@ -5,14 +6,20 @@ import { useLanguage } from '@/i18n/useLanguage';
 import { Button } from '@/shared/Button';
 import { formatDuration } from '@/shared/formatDuration';
 import { useScreenHeading } from '@/shared/useScreenHeading';
+import type { WeekProgress } from '@/week/weeklyTargets';
+import { WeekTargets } from '@/week/WeekTargets';
+import { compareResults } from './compareResults';
 import { RecordedReps } from './RecordedReps';
 import { type SessionState, summarize } from './sessionReducer';
+import { SessionResults } from './SessionResults';
 import styles from './SummaryPage.module.css';
 
 type SummaryPageProps = {
   session: SessionState;
   /** Undefined until the history is read. */
   earlierWorkouts: readonly Workout[] | undefined;
+  /** The week of this workout; undefined until the workout is in the history. */
+  weekProgress: WeekProgress | undefined;
   onRecordReps: (stageIndex: number, reps: number | undefined) => void;
   saving: SavingProgress;
   onRetrySaving: () => void;
@@ -22,6 +29,7 @@ type SummaryPageProps = {
 export function SummaryPage({
   session,
   earlierWorkouts,
+  weekProgress,
   onRecordReps,
   saving,
   onRetrySaving,
@@ -30,6 +38,8 @@ export function SummaryPage({
   const { texts } = useLanguage();
   const headingRef = useScreenHeading();
   const summary = summarize(session);
+  const workout = createWorkout(session);
+  const comparisons = workout && earlierWorkouts ? compareResults(workout, earlierWorkouts) : [];
   const { title, message } = summary.wasEndedEarly ? texts.summary.endedEarly : texts.summary.completed;
 
   return (
@@ -52,8 +62,17 @@ export function SummaryPage({
           <dd>{summary.skippedCount}</dd>
         </div>
       </dl>
+      <SessionResults comparisons={comparisons} />
       {earlierWorkouts !== undefined && (
         <RecordedReps session={session} earlierWorkouts={earlierWorkouts} onRecord={onRecordReps} />
+      )}
+      {weekProgress !== undefined && saving.state !== 'failed' && (
+        <section className={styles.week} aria-labelledby="workout-week-title">
+          <h2 id="workout-week-title" className={styles.weekTitle}>
+            {texts.summary.week}
+          </h2>
+          <WeekTargets progress={weekProgress} />
+        </section>
       )}
       {saving.state === 'failed' ? (
         <SaveFailure workout={saving.workout} onRetry={onRetrySaving} />

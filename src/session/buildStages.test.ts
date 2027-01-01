@@ -21,7 +21,7 @@ function describe(stage: Stage) {
 
 test('builds a mixed session with breaks between stages and none after the last', () => {
   expect(build(['couch', 'push']).map(describe)).toEqual([
-    'preparation 3',
+    'preparation 10',
     'push 1',
     'break 90',
     'push 2',
@@ -40,7 +40,7 @@ test('begins with the first exercise when there is no preparation time', () => {
 
 test('leaves out breaks of 0 seconds', () => {
   expect(build(['dog', 'couch'], { transitionSeconds: 0 }).map(describe)).toEqual([
-    'preparation 3',
+    'preparation 10',
     'dog 1',
     'couch left',
     'couch right',
@@ -57,17 +57,29 @@ test('marks only the break between two sides as a change of side', () => {
   ]);
 });
 
-test('plans 15 stages for strength, with the time of the sets on top', () => {
+test('plans 15 stages for strength', () => {
   const stages = build(['push', 'row', 'squat', 'hollow', 'hang']);
 
   expect(stages.filter(isExerciseStage)).toHaveLength(15);
-  expect(estimateTime(stages)).toEqual({ seconds: 3 + 14 * 90, hasOpenSets: true });
+});
+
+test('estimates full minutes of strength, with the time of the sets on top', () => {
+  const exactlyTwentyMinutes = build(['push', 'row', 'squat', 'hollow', 'hang'], { strengthRestSeconds: 85 });
+  const oneSecondMore = build(['push', 'row', 'squat', 'hollow', 'hang'], {
+    strengthRestSeconds: 85,
+    preparationSeconds: 11,
+  });
+
+  expect(estimateTime(exactlyTwentyMinutes)).toEqual({ minutes: 20, hasOpenSets: true });
+  expect(estimateTime(oneSecondMore)).toEqual({ minutes: 21, hasOpenSets: true });
 });
 
 test('estimates guided repetitions, sides and times from the settings', () => {
-  const stages = build(['thread', 'run'], { runMinutes: 10 });
+  const durations = { preparationSeconds: 30, transitionSeconds: 15, runMinutes: 10 };
 
-  expect(estimateTime(stages)).toEqual({ seconds: 3 + 30 + 8 + 30 + 8 + 600, hasOpenSets: false });
+  // 30 + 30 + 15 + 30 + 15 + 600 seconds are exactly 12 minutes.
+  expect(estimateTime(build(['thread', 'run'], durations))).toEqual({ minutes: 12, hasOpenSets: false });
+  expect(estimateTime(build(['thread', 'run'], { ...durations, transitionSeconds: 16 })).minutes).toBe(13);
 });
 
 test('has nothing to do without exercises', () => {

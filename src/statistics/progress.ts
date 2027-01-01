@@ -1,5 +1,6 @@
 import { type Exercise, EXERCISES } from '@/exercises/exercises';
 import { compareByStart } from '@/history/compareByStart';
+import { getRecordedValue } from '@/history/getRecordedValue';
 import type { Workout } from '@/history/workout';
 
 /** The best set or the longest hold of one workout. */
@@ -12,7 +13,7 @@ export function getProgress(workouts: readonly Workout[], { id, measure }: Exerc
   return [...workouts].sort(compareByStart).flatMap(({ id: workoutId, date, stages }) => {
     const values = stages
       .filter(({ exerciseId, result }) => exerciseId === id && result === 'done')
-      .map(({ reps, seconds }) => (measure === 'reps' ? reps : seconds))
+      .map((stage) => getRecordedValue(measure, stage))
       .filter((value) => value !== undefined);
 
     return values.length === 0 ? [] : [{ workoutId, date, value: Math.max(...values) }];
