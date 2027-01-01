@@ -2,9 +2,7 @@ import { useLanguage } from '@/i18n/useLanguage';
 import { Icon } from '@/shared/Icon';
 import { IconButton } from '@/shared/IconButton';
 import styles from './Header.module.css';
-import { type Page, PAGE_HASHES } from './pages';
-
-const PAGES: readonly Page[] = ['training', 'statistics'];
+import { type Page, PAGE_HASHES, PAGES } from './pages';
 
 type HeaderProps = {
   /** Undefined while an unfinished workout waits for a decision, so there is nowhere to go. */

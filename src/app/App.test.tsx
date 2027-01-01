@@ -97,6 +97,14 @@ test('leads to the statistics and back to training', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
 });
 
+test('leads to the routines and marks them as the current page', async () => {
+  openApp();
+  await userEvent.click(screen.getByRole('link', { name: 'Routines' }));
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Your routines' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Routines' })).toHaveAttribute('aria-current', 'page');
+});
+
 test('the logo leads to the start page and keeps the selection', async () => {
   openApp();
   await press('Mobility');

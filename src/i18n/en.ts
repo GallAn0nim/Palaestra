@@ -23,7 +23,7 @@ export const en: Dictionary = {
     home: 'Palaestra, start page',
     openSettings: 'Settings',
     navigation: 'Pages',
-    pages: { training: 'Training', statistics: 'Statistics' },
+    pages: { training: 'Training', routines: 'Routines', statistics: 'Statistics' },
   },
   start: {
     title: 'Your workout.',
@@ -32,6 +32,35 @@ export const en: Dictionary = {
     everything: 'Everything',
     clear: 'Clear',
     openDetails: (exercise) => `Details: ${exercise}`,
+  },
+  routines: {
+    title: 'Your routines',
+    empty:
+      'A routine is a workout you repeat: a name, chosen exercises and, if you want, its own durations. Later you choose it on the start page with one tap.',
+    addFirst: 'Add the first routine',
+    add: 'Add routine',
+    edit: 'Edit',
+    editRoutine: (name) => `Edit: ${name}`,
+    deleteRoutine: (name) => `Delete: ${name}`,
+    form: {
+      newTitle: 'New routine',
+      editTitle: 'Edit routine',
+      close: 'Close without saving',
+      basics: 'Name and settings',
+      name: 'Name',
+      ownDurations: 'Own durations',
+      followsSettings: 'Without own durations, the routine follows the general settings.',
+      exercises: 'Exercises',
+      save: 'Save routine',
+      nameMissing: 'Enter a name for the routine.',
+      exercisesMissing: 'Choose at least one exercise.',
+    },
+    deleteQuestion: {
+      title: 'Delete the routine?',
+      message: (name) => `The routine “${name}” will be deleted. Workouts done with it stay in the history.`,
+      keep: 'Keep',
+      confirm: 'Delete routine',
+    },
   },
   details: {
     close: 'Close details',
@@ -300,6 +329,6 @@ export const en: Dictionary = {
     language: 'Language',
     hint: 'You end strength sets yourself. Settings and chosen exercises are kept in this browser.',
     notRemembered:
-      'The browser does not allow saving. Your settings and chosen exercises work, but will be gone after you close the page.',
+      'The browser does not allow saving. Your settings, routines and chosen exercises work, but will be gone after you close the page.',
   },
 };

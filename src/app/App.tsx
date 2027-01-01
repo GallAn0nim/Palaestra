@@ -3,6 +3,9 @@ import { readSnapshot } from '@/history/sessionSnapshot';
 import { UnfinishedSession } from '@/history/UnfinishedSession';
 import type { Workout } from '@/history/workout';
 import { UpdateNotice } from '@/offline/UpdateNotice';
+import { RoutinesPage } from '@/routines/RoutinesPage';
+import { deleteRoutine, saveRoutine } from '@/routines/routineStore';
+import { useRoutines } from '@/routines/useRoutines';
 import { SessionPage } from '@/session/SessionPage';
 import { type SessionState, startSession } from '@/session/sessionReducer';
 import { unlockSounds } from '@/session/sounds';
@@ -21,6 +24,7 @@ import { getPage, PAGE_HASHES } from './pages';
 export function App() {
   const { settings, changeSettings, restoreDefaults } = useSettings();
   const { selected, changeSelection } = useSelection();
+  const routines = useRoutines();
   const mainRef = useRef<HTMLElement>(null);
   const page = getPage(useHash());
   const [areSettingsOpen, setAreSettingsOpen] = useState(false);
@@ -85,6 +89,14 @@ export function App() {
           />
         )}
         {session === undefined && unfinished === undefined && <UpdateNotice />}
+        {session === undefined && unfinished === undefined && page === 'routines' && (
+          <RoutinesPage
+            routines={routines}
+            settings={settings}
+            onSave={saveRoutine}
+            onDelete={({ id }) => deleteRoutine(id)}
+          />
+        )}
         {session === undefined && unfinished === undefined && page === 'statistics' && (
           <StatisticsPage hasWeeklyTargets={settings.hasWeeklyTargets} onDelete={removeWorkout} />
         )}

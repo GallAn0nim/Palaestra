@@ -23,7 +23,7 @@ export const pl = {
     home: 'Palaestra, strona startowa',
     openSettings: 'Ustawienia',
     navigation: 'Strony',
-    pages: { training: 'Trening', statistics: 'Statystyki' },
+    pages: { training: 'Trening', routines: 'Plany', statistics: 'Statystyki' },
   },
   start: {
     title: 'Twój trening.',
@@ -32,6 +32,35 @@ export const pl = {
     everything: 'Wszystko',
     clear: 'Wyczyść',
     openDetails: (exercise: string) => `Szczegóły: ${exercise}`,
+  },
+  routines: {
+    title: 'Twoje plany',
+    empty:
+      'Plan to trening, który powtarzasz: nazwa, wybrane ćwiczenia i, jeśli chcesz, własne czasy. Potem wybierasz go na stronie startowej jednym dotknięciem.',
+    addFirst: 'Dodaj pierwszy plan',
+    add: 'Dodaj plan',
+    edit: 'Edytuj',
+    editRoutine: (name: string) => `Edytuj: ${name}`,
+    deleteRoutine: (name: string) => `Usuń: ${name}`,
+    form: {
+      newTitle: 'Nowy plan',
+      editTitle: 'Edycja planu',
+      close: 'Zamknij bez zapisywania',
+      basics: 'Nazwa i ustawienia',
+      name: 'Nazwa',
+      ownDurations: 'Własne czasy',
+      followsSettings: 'Bez własnych czasów plan korzysta z ogólnych ustawień.',
+      exercises: 'Ćwiczenia',
+      save: 'Zapisz plan',
+      nameMissing: 'Wpisz nazwę planu.',
+      exercisesMissing: 'Wybierz co najmniej jedno ćwiczenie.',
+    },
+    deleteQuestion: {
+      title: 'Usunąć plan?',
+      message: (name: string) => `Plan „${name}” zostanie usunięty. Wykonane z nim treningi zostaną w historii.`,
+      keep: 'Zostaw',
+      confirm: 'Usuń plan',
+    },
   },
   details: {
     close: 'Zamknij szczegóły',
@@ -310,7 +339,7 @@ export const pl = {
     language: 'Język',
     hint: 'Serie siłowe kończysz samodzielnie. Ustawienia i wybór ćwiczeń zapisują się w tej przeglądarce.',
     notRemembered:
-      'Przeglądarka nie pozwala na zapis. Ustawienia i wybór ćwiczeń działają, ale znikną po zamknięciu strony.',
+      'Przeglądarka nie pozwala na zapis. Ustawienia, plany i wybór ćwiczeń działają, ale znikną po zamknięciu strony.',
   },
 };
 

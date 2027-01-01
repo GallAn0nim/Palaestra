@@ -3,6 +3,7 @@ import styles from './NumberField.module.css';
 import { parseWithinRange } from './parseWithinRange';
 
 type NumberFieldProps = {
+  name?: string;
   label: string;
   hint?: string;
   unit: string;
@@ -10,17 +11,37 @@ type NumberFieldProps = {
   min: number;
   max: number;
   rangeMessage: string;
+  isDisabled?: boolean;
   onChange: (value: number) => void;
+  /** Reports every edit, with undefined for a wrong number, so that a form is not saved with it. */
+  onType?: (value: number | undefined) => void;
 };
 
 /** Reports a new value when the person leaves the field, so a half-typed number is never used. */
-export function NumberField({ label, hint, unit, value, min, max, rangeMessage, onChange }: NumberFieldProps) {
+export function NumberField({
+  name,
+  label,
+  hint,
+  unit,
+  value,
+  min,
+  max,
+  rangeMessage,
+  isDisabled = false,
+  onChange,
+  onType,
+}: NumberFieldProps) {
   const id = useId();
   const [typedText, setTypedText] = useState<string>();
   const [wasLeft, setWasLeft] = useState(false);
 
   const typedNumber = typedText === undefined ? value : parseWithinRange(typedText, min, max);
   const hasError = wasLeft && typedNumber === undefined;
+
+  function type(text: string) {
+    setTypedText(text);
+    onType?.(parseWithinRange(text, min, max));
+  }
 
   function commit() {
     if (typedNumber === undefined) {
@@ -45,7 +66,7 @@ export function NumberField({ label, hint, unit, value, min, max, rangeMessage, 
 
   return (
     <div>
-      <div className={styles.row}>
+      <div className={isDisabled ? `${styles.row} ${styles.isDisabled}` : styles.row}>
         <label htmlFor={id}>
           {label}
           {hint !== undefined && <span className={styles.hint}>{hint}</span>}
@@ -53,14 +74,16 @@ export function NumberField({ label, hint, unit, value, min, max, rangeMessage, 
         <span className={styles.control}>
           <input
             id={id}
+            name={name}
             className={styles.input}
             type="text"
             inputMode="numeric"
             autoComplete="off"
             value={typedText ?? value}
+            disabled={isDisabled}
             aria-invalid={hasError}
             aria-describedby={hasError ? `${id}-unit ${id}-error` : `${id}-unit`}
-            onChange={(event) => setTypedText(event.target.value)}
+            onChange={(event) => type(event.target.value)}
             onBlur={commit}
             onKeyDown={commitOnEnter}
           />
