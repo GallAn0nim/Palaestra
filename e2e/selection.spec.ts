@@ -103,3 +103,25 @@ for (const texts of [
     });
   });
 }
+
+for (const locale of ['en-GB', 'pl-PL']) {
+  test.describe(locale, () => {
+    test.use({ locale });
+
+    test('a check mark shows a chosen group without moving the other buttons', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto('');
+      const strength = page.getByRole('button', { name: /^(Strength|Siła)$/ });
+      const cardioInTheSameRow = page.getByRole('button', { name: 'Cardio', exact: true });
+      await expect(strength.locator('svg')).toBeVisible();
+      const before = await cardioInTheSameRow.boundingBox();
+
+      await strength.click();
+      await expect(strength.locator('svg')).toBeHidden();
+      expect(await cardioInTheSameRow.boundingBox()).toEqual(before);
+
+      await strength.click();
+      await expect(strength.locator('svg')).toBeVisible();
+    });
+  });
+}

@@ -14,13 +14,6 @@
   gap: var(--space-2);
 }
 
-.routine {
-  composes: preset from './PresetBar.module.css';
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-align: left;
-}
-
 .hint {
   margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
