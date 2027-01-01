@@ -254,6 +254,18 @@ test('the suggestion ends the choice of a routine', async () => {
   expect(isPressed('Mobility')).toBe(true);
 });
 
+test('marks the routine and not the suggestion with the same exercises', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T12:00:00') });
+  localStorage.setItem('palaestra:settings', JSON.stringify({ hasWeeklyTargets: true }));
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  saveRoutine(buildRoutine({ exerciseIds: ['cat', 'thread', 'dog', 'couch', 'deep', 'horse', 'ninety'] }));
+  openApp();
+  await press('Monday');
+
+  expect(isPressed('Monday')).toBe(true);
+  expect(isPressed('Suggestion for today: Mobility')).toBe(false);
+});
+
 test('clears a routine from which all exercises were removed', async () => {
   saveRoutine(buildRoutine({ exerciseIds: ['run'] }));
   openApp();

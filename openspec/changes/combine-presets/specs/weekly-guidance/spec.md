@@ -21,6 +21,10 @@ When the weekly targets are switched on, the start page SHALL suggest one group:
 - **WHEN** Mobility is suggested and the presets Strength and Mobility are active
 - **THEN** the suggestion is not marked as chosen, and accepting it leaves exactly the 7 mobility exercises selected
 
+#### Scenario: Routine with the same exercises
+- **WHEN** Mobility is suggested and the person chooses a routine with exactly the 7 mobility exercises
+- **THEN** the routine is marked as chosen and the suggestion is not
+
 #### Scenario: Ignore
 - **WHEN** the person does not accept the suggestion and starts a session
 - **THEN** the session contains the exercises that were selected before
