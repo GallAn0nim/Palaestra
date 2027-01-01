@@ -5,17 +5,19 @@ import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
 import type { Workout } from '@/history/workout';
 import * as workoutStore from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { applyDefaults } from '@/settings/settings';
+import { applyDefaults, type SettingsChoices } from '@/settings/settings';
 import { StartPage } from './StartPage';
 import { useSelection } from './useSelection';
 
-function Example({ onStart }: { onStart: () => void }) {
+type ExampleProps = { choices: SettingsChoices; onStart: () => void };
+
+function Example({ choices, onStart }: ExampleProps) {
   const { selected, changeSelection } = useSelection();
 
   return (
     <StartPage
       selected={selected}
-      settings={applyDefaults({}, false)}
+      settings={applyDefaults(choices, false)}
       onChangeSelection={changeSelection}
       onChangeSettings={() => {}}
       settingsClosedCount={0}
@@ -25,12 +27,12 @@ function Example({ onStart }: { onStart: () => void }) {
 }
 
 /** The exercises appear once the history is read. */
-async function openStartPage(browserLanguage = 'en') {
+async function openStartPage(browserLanguage = 'en', choices: SettingsChoices = { hasWeeklyTargets: true }) {
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browserLanguage]);
   const onStart = vi.fn();
   render(
     <LanguageProvider>
-      <Example onStart={onStart} />
+      <Example choices={choices} onStart={onStart} />
     </LanguageProvider>,
   );
 
@@ -180,4 +182,12 @@ test('shows nothing but the title until the history is read, so nothing moves af
   finishReading([buildWorkout('2027-01-12', [buildDoneStage('cat')])]);
   await opening;
   expect(screen.getByRole('region', { name: 'This week' })).toBeVisible();
+});
+
+test('shows neither the week nor a suggestion when the weekly targets are switched off', async () => {
+  vi.spyOn(workoutStore, 'getAllWorkouts').mockResolvedValue([buildWorkout('2027-01-12', [buildDoneStage('cat')])]);
+  await openStartPage('en', {});
+
+  expect(screen.queryByRole('region', { name: 'This week' })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Suggestion/)).not.toBeInTheDocument();
 });

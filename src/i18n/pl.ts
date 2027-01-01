@@ -20,6 +20,7 @@ export const pl = {
   },
   header: {
     tagline: 'Trening w domu',
+    home: 'Palaestra, strona startowa',
     openSettings: 'Ustawienia',
     navigation: 'Strony',
     pages: { training: 'Trening', statistics: 'Statystyki' },
@@ -305,6 +306,7 @@ export const pl = {
     allowedRange: (min: number, max: number, unit: string) => `Wpisz liczbę całkowitą od ${min} do ${max} ${unit}.`,
     sounds: 'Sygnały dźwiękowe',
     animations: 'Animacje',
+    weeklyTargets: 'Cele tygodniowe',
     language: 'Język',
     hint: 'Serie siłowe kończysz samodzielnie. Ustawienia i wybór ćwiczeń zapisują się w tej przeglądarce.',
     notRemembered:

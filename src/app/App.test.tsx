@@ -1,15 +1,22 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { buildDoneStage, buildWorkout } from '@/history/fixtures/buildWorkout';
+import { deleteWorkout, getAllWorkouts, saveWorkout } from '@/history/workoutStore';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { App } from './App';
 
-beforeEach(() => {
+beforeEach(async () => {
   window.location.hash = '';
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en']);
+
+  for (const { id } of await getAllWorkouts()) {
+    await deleteWorkout(id);
+  }
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -90,6 +97,32 @@ test('leads to the statistics and back to training', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
 });
 
+test('the logo leads to the start page and keeps the selection', async () => {
+  openApp();
+  await press('Mobility');
+  await userEvent.click(screen.getByRole('link', { name: 'Statistics' }));
+  await screen.findByRole('heading', { level: 1, name: 'Your statistics' });
+  await userEvent.click(screen.getByRole('link', { name: /^Palaestra/ }));
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Mobility' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('shows the weekly targets at once when they are switched on, with earlier workouts counted', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T12:00:00') });
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push')]));
+  openApp();
+  await press('Settings');
+  expect(screen.queryByRole('region', { name: 'This week' })).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Weekly targets' }));
+  expect(screen.getByRole('region', { name: 'This week' })).toHaveTextContent('Strength1 of 2 days');
+
+  await press('Done');
+  await userEvent.click(screen.getByRole('link', { name: 'Statistics' }));
+  expect(await screen.findByRole('region', { name: 'This week' })).toHaveTextContent('Strength1 of 2 days');
+});
+
 test('keeps a session on the screen when the address changes, and leads back to training after it', async () => {
   openApp();
   await press('Start workout');
@@ -111,7 +144,7 @@ test('offers an unfinished workout before the statistics, without a way around i
   openApp();
 
   expect(screen.getByRole('heading', { level: 1, name: 'Unfinished workout' })).toBeVisible();
-  expect(screen.queryByRole('link', { name: 'Statistics' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
 
   await press('Discard');
   expect(screen.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();

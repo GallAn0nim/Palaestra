@@ -21,11 +21,12 @@ import { useStatisticsAddress } from './useStatisticsAddress';
 import { WeekPanel } from './WeekPanel';
 
 type StatisticsPageProps = {
+  hasWeeklyTargets: boolean;
   /** Fails when the browser refuses to delete the workout. */
   onDelete: (workout: Workout) => Promise<void>;
 };
 
-export function StatisticsPage({ onDelete }: StatisticsPageProps) {
+export function StatisticsPage({ hasWeeklyTargets, onDelete }: StatisticsPageProps) {
   const { texts } = useLanguage();
   const headingRef = useScreenHeading();
   const history = useWorkouts();
@@ -54,13 +55,15 @@ export function StatisticsPage({ onDelete }: StatisticsPageProps) {
       {history.state === 'ready' && history.workouts.length === 0 && <EmptyHistory onAdd={openForm} />}
       {history.state === 'ready' && history.workouts.length > 0 && (
         <div className={styles.layout}>
-          <div className={styles.week}>
-            <WeekPanel
-              progress={getWeekProgress(history.workouts, today)}
-              streaks={getStreaks(history.workouts, today)}
-              streakStart={getStreakStart(history.workouts, today)}
-            />
-          </div>
+          {hasWeeklyTargets && (
+            <div className={styles.week}>
+              <WeekPanel
+                progress={getWeekProgress(history.workouts, today)}
+                streaks={getStreaks(history.workouts, today)}
+                streakStart={getStreakStart(history.workouts, today)}
+              />
+            </div>
+          )}
           <div className={styles.month}>
             <MonthCalendar
               month={view.month}

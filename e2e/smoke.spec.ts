@@ -20,3 +20,11 @@ test('opens under the address of GitHub Pages and shows the same view after a re
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 19)');
   expect(failedAddresses).toEqual([]);
 });
+
+test('the logo leads to the start page with the keyboard', async ({ page }) => {
+  await page.goto('#/statistics');
+  await page.getByRole('link', { name: /^Palaestra/ }).focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Your workout.' })).toBeVisible();
+});

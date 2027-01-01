@@ -35,7 +35,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function openSession(ids: ExerciseId[]) {
+function openSession(ids: ExerciseId[], { hasWeeklyTargets = true } = {}) {
   const exercises = EXERCISES.filter(({ id }) => ids.includes(id));
   const stages = buildStages(exercises, applyDefaults({ preparationSeconds: 0 }, false));
   render(
@@ -44,6 +44,7 @@ function openSession(ids: ExerciseId[]) {
         initialState={startSession(SESSION_ID, stages, Date.now())}
         hasSounds={false}
         hasAnimations={false}
+        hasWeeklyTargets={hasWeeklyTargets}
         onChangeSounds={() => {}}
         onClose={onClose}
       />
@@ -268,6 +269,18 @@ test('shows the week of the workout, including this one, and marks a reached tar
     'Mobility0 of 3 days',
     'Cardio0 of 1 days',
   ]);
+});
+
+test('shows the comparison but no week when the weekly targets are switched off', async () => {
+  await saveWorkout(buildPushUps('2020-01-06', [10]));
+  openSession(['push'], { hasWeeklyTargets: false });
+  await press('End set');
+  await userEvent.click(await screen.findByRole('button', { name: /^10/ }));
+  await press('End', 'End workout');
+
+  expect(await screen.findByText('The workout is saved on this device.')).toBeVisible();
+  expect(await screen.findByText('Compared with the last time')).toBeVisible();
+  expect(screen.queryByText('The week of this workout')).not.toBeInTheDocument();
 });
 
 test('shows the week that ended on Sunday when the session ends on Monday', async () => {

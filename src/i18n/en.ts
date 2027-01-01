@@ -20,6 +20,7 @@ export const en: Dictionary = {
   },
   header: {
     tagline: 'Home workouts',
+    home: 'Palaestra, start page',
     openSettings: 'Settings',
     navigation: 'Pages',
     pages: { training: 'Training', statistics: 'Statistics' },
@@ -295,6 +296,7 @@ export const en: Dictionary = {
     allowedRange: (min, max, unit) => `Enter a whole number from ${min} to ${max} ${unit}.`,
     sounds: 'Sounds',
     animations: 'Animations',
+    weeklyTargets: 'Weekly targets',
     language: 'Language',
     hint: 'You end strength sets yourself. Settings and chosen exercises are kept in this browser.',
     notRemembered:

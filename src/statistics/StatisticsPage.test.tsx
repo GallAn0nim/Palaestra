@@ -21,10 +21,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function openPage() {
+function openPage({ hasWeeklyTargets = true } = {}) {
   render(
     <LanguageProvider>
-      <StatisticsPage onDelete={({ id }) => deleteWorkout(id)} />
+      <StatisticsPage hasWeeklyTargets={hasWeeklyTargets} onDelete={({ id }) => deleteWorkout(id)} />
     </LanguageProvider>,
   );
 }
@@ -128,6 +128,17 @@ test('puts this week before the calendar', async () => {
   const week = await screen.findByRole('region', { name: 'This week' });
 
   expect(week.compareDocumentPosition(screen.getByRole('grid'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test('shows everything but the week when the weekly targets are switched off', async () => {
+  await saveWorkout(buildWorkout('2027-01-12', [buildDoneStage('push', { reps: 12 })]));
+  openPage({ hasWeeklyTargets: false });
+
+  expect(await screen.findByRole('grid', { name: 'January 2027' })).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Totals: January 2027' })).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Progress' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'This week' })).not.toBeInTheDocument();
+  expect(screen.queryByText(/Weeks in a row/)).not.toBeInTheDocument();
 });
 
 test('shows the totals of the month in the calendar', async () => {

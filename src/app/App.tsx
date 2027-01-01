@@ -72,6 +72,7 @@ export function App() {
             initialState={session}
             hasSounds={settings.hasSounds}
             hasAnimations={settings.hasAnimations}
+            hasWeeklyTargets={settings.hasWeeklyTargets}
             onChangeSounds={(hasSounds) => changeSettings({ hasSounds })}
             onClose={closeSession}
           />
@@ -85,7 +86,7 @@ export function App() {
         )}
         {session === undefined && unfinished === undefined && <UpdateNotice />}
         {session === undefined && unfinished === undefined && page === 'statistics' && (
-          <StatisticsPage onDelete={removeWorkout} />
+          <StatisticsPage hasWeeklyTargets={settings.hasWeeklyTargets} onDelete={removeWorkout} />
         )}
         {session === undefined && unfinished === undefined && page === 'training' && (
           <StartPage

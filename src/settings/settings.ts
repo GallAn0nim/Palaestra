@@ -4,6 +4,7 @@ export type DurationName =
 export type Settings = Record<DurationName, number> & {
   hasSounds: boolean;
   hasAnimations: boolean;
+  hasWeeklyTargets: boolean;
 };
 
 /** Only what the person changed, so everything else keeps following the defaults. */
@@ -34,6 +35,7 @@ export function applyDefaults(choices: SettingsChoices, prefersReducedMotion: bo
     walkMinutes: 5,
     hasSounds: true,
     hasAnimations: !prefersReducedMotion,
+    hasWeeklyTargets: false,
     ...choices,
   };
 }
@@ -56,7 +58,7 @@ export function parseChoices(stored: unknown): SettingsChoices {
     }
   }
 
-  for (const name of ['hasSounds', 'hasAnimations'] as const) {
+  for (const name of ['hasSounds', 'hasAnimations', 'hasWeeklyTargets'] as const) {
     const value = values.get(name);
 
     if (typeof value === 'boolean') {

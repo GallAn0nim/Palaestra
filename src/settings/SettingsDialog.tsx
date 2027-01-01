@@ -81,6 +81,11 @@ export function SettingsDialog({ settings, onChange, onRestoreDefaults, onClose 
           isOn={settings.hasAnimations}
           onChange={(hasAnimations) => onChange({ hasAnimations })}
         />
+        <Switch
+          label={texts.settings.weeklyTargets}
+          isOn={settings.hasWeeklyTargets}
+          onChange={(hasWeeklyTargets) => onChange({ hasWeeklyTargets })}
+        />
       </div>
       <LanguageChoice />
       <p className={styles.hint}>{texts.settings.hint}</p>

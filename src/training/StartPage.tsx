@@ -37,6 +37,7 @@ export function StartPage({
   const [detailed, setDetailed] = useState<Exercise>();
 
   const { groups } = EXERCISE_TEXTS[language];
+  const showsWeek = settings.hasWeeklyTargets && history.state === 'ready' && history.workouts.length > 0;
   const stages = buildStages(selected, settings);
 
   function toggle(exercise: Exercise) {
@@ -60,7 +61,7 @@ export function StartPage({
       {hero}
       <div className={styles.layout}>
         <div>
-          {history.state === 'ready' && history.workouts.length > 0 && (
+          {showsWeek && (
             <WeekGuide workouts={history.workouts} selected={selected} onChangeSelection={onChangeSelection} />
           )}
           <PresetBar selected={selected} onChange={onChangeSelection} />

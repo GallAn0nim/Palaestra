@@ -36,9 +36,9 @@
   grid-row: 1 / span 2;
 }
 
+/* Takes the first free row: under the week, or at the top when the week is hidden. */
 .history {
   grid-column: 2;
-  grid-row: 2;
 }
 
 .noDay {
