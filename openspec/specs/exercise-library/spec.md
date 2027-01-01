@@ -61,7 +61,7 @@ The start page SHALL offer the presets Strength, Mobility, Cardio and Everything
 - **THEN** the routine is marked as chosen and the preset Strength is not marked
 
 ### Requirement: Session plan
-The start page SHALL show the chosen exercises in catalogue order, their number, the number of stages, and the estimated time. Stages SHALL be counted as sets for strength, sides for two-sided exercises, and one for the rest. When a routine is chosen, the plan SHALL show its name. When that routine has own durations, the plan SHALL use them and SHALL show its strength rest without a way to change it there.
+The start page SHALL show the chosen exercises in order, their number, the number of stages, and the estimated time. Stages SHALL be counted as sets for strength, sides for two-sided exercises, and one for the rest. Without a routine the order SHALL be that of the catalogue. When a routine is chosen, the plan SHALL show its name and follow its order. When that routine has own durations, the plan SHALL use them and SHALL show its strength rest without a way to change it there.
 
 #### Scenario: Strength plan
 - **WHEN** the 5 strength exercises are selected with the default settings
@@ -79,6 +79,14 @@ The start page SHALL show the chosen exercises in catalogue order, their number,
 #### Scenario: Routine with the general settings
 - **WHEN** the chosen routine follows the general durations and the person changes the rest in the plan
 - **THEN** the general strength rest changes, as without a routine
+
+#### Scenario: Order of a routine
+- **WHEN** the chosen routine Monday has Squats before Push-ups
+- **THEN** the plan shows Squats first and Push-ups second
+
+#### Scenario: Order without a routine
+- **WHEN** no routine is chosen and the person selects Squats and then Push-ups
+- **THEN** the plan shows Push-ups first and Squats second
 
 ### Requirement: Exercise details
 The person SHALL be able to open the details of an exercise with its name, dose, time in the session and three technique cues, without changing the selection.
